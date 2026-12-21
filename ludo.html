@@ -661,7 +661,7 @@ if($('mcStop'))$('mcStop').onclick=()=>{
 };
 $('music').ondblclick=e=>{
   musicOn=false;e.currentTarget.setAttribute('aria-pressed','false');
-  if(songAudio){songAudio.pause();songAudio.removeAttribute('src');}
+  if(ytPlayer&&ytReady)ytPlayer.stopVideo();
   if(songToast)songToast.style.opacity='0';
 };
 document.addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&rollResolver&&$('setup').classList.contains('hide')){e.preventDefault();onDiceClick()}});
