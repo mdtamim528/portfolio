@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf0d5">
+<title>লুডো গেম | মোঃ তামিম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf0d5; --panel:#ffffff; --ink:#1d1b2f; --muted:#6b6785; --gold:#ff7a45;
+  --red:#ef476f; --green:#06b88a; --yellow:#ffc233; --blue:#2b8de0;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);background-image:radial-gradient(#e9d6a8 1.4px,transparent 1.6px);background-size:22px 22px;color:var(--ink);
+  font-family:'Baloo Da 2','Noto Sans Bengali',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+  padding:10px 10px 18px;min-height:100%;overflow-x:hidden}
+header{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+h1{font-size:2rem;font-weight:800;letter-spacing:.5px;color:var(--ink);line-height:1.1;text-shadow:3px 3px 0 var(--yellow)}
+.tools{display:flex;gap:6px}
+.btn{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:12px;padding:3px 12px;background:#fff;color:var(--ink);cursor:pointer;font-size:1rem;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{background:#fff7e0}.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--gold);color:#fff;font-size:1.2rem;padding:8px 28px;text-shadow:1px 1px 0 var(--ink)}
+.btn.primary:hover{background:#ff8d5e}
+.btn[aria-pressed="false"]{background:#e8dfc8;opacity:.8}
+.players{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;opacity:.55;transition:all .2s;min-width:0}
+.chip i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);border:2px solid var(--ink)}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.on{opacity:1}
+.chip.turn{background:var(--c);color:#fff;box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px);text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.chip.turn i{background:#fff}
+.chip.off{display:none}
+#status{width:min(560px,100%);text-align:center;font-size:1.1rem;font-weight:800;line-height:1.25;min-height:2.6em;margin-bottom:6px}
+#status .nm{color:var(--ink);border:3px solid var(--ink);border-radius:9px;padding:0 8px;margin-right:2px}
+#status small{display:block;font-weight:600;color:var(--muted);font-size:.85rem}
+.stage{width:min(560px,100%,calc(100vh - 330px));min-width:300px}
+.drow{display:flex;justify-content:space-between;align-items:center;height:78px}
+.drow.bottom{margin-top:0}
+.pdock{display:flex;align-items:center;gap:8px;transition:opacity .2s,transform .2s;opacity:.45}
+.pdock.right{flex-direction:row-reverse}
+.pdock.hidden{visibility:hidden}
+.pdock.act{opacity:1;transform:scale(1.04)}
+.pdock .lbl{font-weight:800;font-size:.9rem;color:var(--ink);background:var(--c);border:3px solid var(--ink);border-radius:10px;padding:0 9px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.dice{width:60px;height:60px;flex:none;border:3px solid var(--ink);border-radius:14px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px;cursor:default;box-shadow:4px 4px 0 var(--c)}
+.dice.ready{cursor:pointer;animation:ready .7s ease-in-out infinite alternate;box-shadow:4px 4px 0 var(--ink),0 0 0 5px var(--c)}
+.dice.rolling{animation:shake .12s linear infinite}
+@keyframes ready{from{transform:scale(1)}to{transform:scale(1.12) rotate(-3deg)}}
+@keyframes shake{0%{transform:rotate(-10deg) translateY(-2px)}50%{transform:rotate(9deg) translateY(2px)}100%{transform:rotate(-10deg) translateY(-2px)}}
+.dice b{border-radius:50%}
+.dice b.d{background:var(--ink)}
+#board-wrap{width:100%;aspect-ratio:1;position:relative;border-radius:16px;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);background:#fff;overflow:hidden}
+#board{width:100%;height:100%;display:block}
+.tok{cursor:default;transition:transform .17s cubic-bezier(.3,.7,.4,1)}
+.tok.snap{transition:none}
+.tok .pulse{transform-box:fill-box;transform-origin:center}
+.tok.movable{cursor:pointer}
+.tok.movable .pulse{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-.12px) scale(1.2)}}
+.yard-active{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:0}to{opacity:.4}}
+.overlay{position:fixed;inset:0;background:rgba(253,240,213,.88);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;backdrop-filter:blur(3px)}
+.overlay.hide{display:none}
+.card{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:22px 20px;width:min(420px,100%);text-align:center;box-shadow:8px 8px 0 var(--ink);max-height:96vh;overflow:auto}
+.card h2{font-size:2rem;color:var(--ink);font-weight:800;text-shadow:3px 3px 0 var(--yellow)}
+.card p{color:var(--muted);margin:2px 0 14px;font-weight:600}
+.seat{display:flex;align-items:center;gap:10px;background:#fff7e0;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;margin-bottom:8px}
+.seat i{width:24px;height:24px;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
+.seat b{flex:1;text-align:left;font-size:1.15rem}
+.seat button{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:10px;padding:2px 0;width:120px;cursor:pointer;color:var(--ink);background:#e8dfc8;box-shadow:2px 2px 0 var(--ink)}
+.seat button[data-m=human]{background:#9be8c8}.seat button[data-m=cpu]{background:#a9d3ff}
+.card .btn.primary{margin-top:8px}
+.warn{color:#d62839;min-height:1.3em;font-size:.9rem;margin-top:4px;font-weight:700}
+.rank{display:flex;align-items:center;gap:10px;background:#fff7e0;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;margin-bottom:8px;font-size:1.15rem;font-weight:800;text-align:left}
+.rank i{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
+.rank em{font-style:normal;color:var(--gold);width:2.2em}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rules{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.45;font-weight:600}
+@media(max-width:420px){h1{font-size:1.5rem}.chip{font-size:.75rem;padding:2px 6px}.drow{height:70px}.dice{width:52px;height:52px;padding:7px}.pdock .lbl{font-size:.8rem;padding:0 6px}.pdock{gap:5px}}
+</style>
+
+<style>
+/* Mobile + fullscreen */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(18px + env(safe-area-inset-bottom,0px))}
+.stage{width:min(560px,100%,calc(100dvh - 330px))}
+@media(max-width:640px){
+  h1{font-size:1.6rem}
+  .stage{width:min(100%,calc(100dvh - 300px));min-width:0}
+  .players{grid-template-columns:repeat(2,1fr)}
+  .btn{padding:3px 9px;font-size:.92rem}
+}
+:fullscreen body,:-webkit-full-screen body{padding:8px}
+:fullscreen .stage,:-webkit-full-screen .stage{width:min(92dvh,100%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎲 লুডো</h1>
+  <div class="tools">
+    <a class="btn" href="index.html" style="text-decoration:none">🏠 হোম</a>
+    <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
+    <button class="btn" id="sfx" title="সাউন্ড" aria-label="সাউন্ড" aria-pressed="true">🔊</button>
+    <button class="btn" id="music" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
+    <button class="btn" id="menu" title="মেনু" aria-label="মেনু">☰</button>
+  </div>
+</header>
+<div class="players" id="players"></div>
+<div id="status">…</div>
+<div class="stage">
+  <div class="drow top">
+    <div class="pdock" id="dock-red"><span class="lbl">লাল</span><button class="dice" id="dice-red" aria-label="লাল ছক্কা"></button></div>
+    <div class="pdock right" id="dock-green"><span class="lbl">সবুজ</span><button class="dice" id="dice-green" aria-label="সবুজ ছক্কা"></button></div>
+  </div>
+  <div id="board-wrap"><svg id="board" viewBox="0 0 15 15" role="img" aria-label="লুডো বোর্ড"></svg></div>
+  <div class="drow bottom">
+    <div class="pdock" id="dock-blue"><button class="dice" id="dice-blue" aria-label="নীল ছক্কা"></button><span class="lbl">নীল</span></div>
+    <div class="pdock right" id="dock-yellow"><button class="dice" id="dice-yellow" aria-label="হলুদ ছক্কা"></button><span class="lbl">হলুদ</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="setup">
+  <div class="card">
+    <h2>🎲 লুডো</h2>
+    <p>কারা খেলবে বেছে নিন (কমপক্ষে ২ জন)</p>
+    <div id="seats"></div>
+    <div class="warn" id="warn"></div>
+    <button class="btn primary" id="start">খেলা শুরু</button>
+    <div class="rules">৬ পড়লে গুটি বের হয় ও আবার চাল পাওয়া যায়। প্রতিপক্ষের গুটিকে কাটলে বা গুটি ঘরে পৌঁছালেও আবার চাল। রঙিন ঘর ও তারা চিহ্নিত ঘরে গুটি নিরাপদ। টানা তিনটি ৬ পড়লে চাল বাতিল।</div>
+  </div>
+</div>
+<div class="overlay hide" id="result">
+  <div class="card">
+    <h2>🏆 খেলা শেষ</h2>
+    <p>ফলাফল</p>
+    <div id="ranks"></div>
+    <div class="row"><button class="btn primary" id="again">আবার খেলুন</button><button class="btn" id="tosetup">সেটিং</button></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg';
+const COLORS=['red','green','yellow','blue'];
+const NAMES={red:'লাল',green:'সবুজ',yellow:'হলুদ',blue:'নীল'};
+const HEX={red:'#ef476f',green:'#06b88a',yellow:'#ffc233',blue:'#2b8de0'};const INK='#1d1b2f';
+const START=[0,13,26,39];
+const SAFE=new Set([0,8,13,21,26,34,39,47]);
+const YARD_ORIGIN={red:[0,0],green:[9,0],yellow:[9,9],blue:[0,9]};
+const FIN={red:[6.55,7.5],green:[7.5,6.55],yellow:[8.45,7.5],blue:[7.5,8.45]};
+const HOMECOL={red:i=>[1+i,7],green:i=>[7,1+i],yellow:i=>[13-i,7],blue:i=>[7,13-i]};
+
+/* ring path (52 cells, clockwise) */
+const RING=[];
+(function(){
+  const add=(x,y)=>RING.push([x,y]);
+  for(let x=1;x<=5;x++)add(x,6);
+  for(let y=5;y>=0;y--)add(6,y);
+  add(7,0);add(8,0);
+  for(let y=1;y<=5;y++)add(8,y);
+  for(let x=9;x<=14;x++)add(x,6);
+  add(14,7);add(14,8);
+  for(let x=13;x>=9;x--)add(x,8);
+  for(let y=9;y<=14;y++)add(8,y);
+  add(7,14);add(6,14);
+  for(let y=13;y>=9;y--)add(6,y);
+  for(let x=5;x>=0;x--)add(x,8);
+  add(0,7);add(0,6);
+})();
+
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+
+/* ---------- Board ---------- */
+const svg=$('board');
+const yardGlow={};
+function drawBoard(){
+  svg.innerHTML='';
+  el('rect',{x:0,y:0,width:15,height:15,fill:'#fff'},svg);
+  COLORS.forEach(c=>{
+    const [ox,oy]=YARD_ORIGIN[c];
+    el('rect',{x:ox,y:oy,width:6,height:6,fill:HEX[c]},svg);
+    el('rect',{x:ox+.8,y:oy+.8,width:4.4,height:4.4,rx:.7,fill:'#fff',stroke:INK,'stroke-width':.1},svg);
+    yardGlow[c]=el('rect',{x:ox,y:oy,width:6,height:6,fill:'#fff',opacity:0,'pointer-events':'none'},svg);
+    [[2,2],[4,2],[2,4],[4,4]].forEach(([dx,dy])=>{
+      el('circle',{cx:ox+dx,cy:oy+dy,r:.62,fill:HEX[c],opacity:.3,stroke:INK,'stroke-width':.05,'stroke-dasharray':'.15 .12'},svg);
+    });
+  });
+  const g=el('g',{stroke:INK,'stroke-width':.06},svg);
+  const startCells={};COLORS.forEach((c,i)=>startCells[START[i]]=c);
+  RING.forEach(([x,y],i)=>{
+    el('rect',{x,y,width:1,height:1,fill:startCells[i]?HEX[startCells[i]]:'#fff'},g);
+  });
+  COLORS.forEach(c=>{for(let i=0;i<5;i++){const [x,y]=HOMECOL[c](i);el('rect',{x,y,width:1,height:1,fill:HEX[c]},g)}});
+  // stars on safe, non-start cells
+  RING.forEach(([x,y],i)=>{
+    if(SAFE.has(i)){
+      const t=el('text',{x:x+.5,y:y+.74,'text-anchor':'middle','font-size':.72,fill:startCells[i]?'#fff':INK,opacity:startCells[i]?1:.55},svg);
+      t.textContent='★';
+    }
+  });
+  // centre
+  const C='7.5,7.5';
+  el('polygon',{points:`6,6 9,6 ${C}`,fill:HEX.green},svg);
+  el('polygon',{points:`9,6 9,9 ${C}`,fill:HEX.yellow},svg);
+  el('polygon',{points:`9,9 6,9 ${C}`,fill:HEX.blue},svg);
+  el('polygon',{points:`6,9 6,6 ${C}`,fill:HEX.red},svg);
+  [[6,6,9,6],[9,6,9,9],[9,9,6,9],[6,9,6,6],[6,6,9,9],[9,6,6,9]].forEach(([a,b,c2,d])=>el('line',{x1:a,y1:b,x2:c2,y2:d,stroke:INK,'stroke-width':.08},svg));
+  el('rect',{x:6,y:6,width:3,height:3,fill:'none',stroke:INK,'stroke-width':.1},svg);
+  // quadrant frames
+  COLORS.forEach(c=>{const [ox,oy]=YARD_ORIGIN[c];el('rect',{x:ox,y:oy,width:6,height:6,fill:'none',stroke:INK,'stroke-width':.1},svg)});
+  // arrows on entry cells
+  [[0,7,'►'],[7,0,'▼'],[14,7,'◄'],[7,14,'▲']].forEach(([x,y,s])=>{
+    const t=el('text',{x:x+.5,y:y+.72,'text-anchor':'middle','font-size':.6,fill:'#fff',opacity:.9},svg);t.textContent=s;
+  });
+}
+
+/* ---------- Audio ---------- */
+let actx=null,sfxOn=true,musicOn=false,musicTimer=null,mstep=0;
+function initAudio(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume()}
+function beep(f,d=.1,type='square',v=.1,delay=0,force=false){
+  if(!actx||(!sfxOn&&!force))return;
+  const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02);
+}
+const snd={
+  tick:()=>beep(1100+Math.random()*500,.03,'square',.05),
+  step:()=>beep(440,.06,'triangle',.12),
+  out:()=>{beep(520,.08,'triangle',.14);beep(780,.12,'triangle',.14,.08)},
+  cut:()=>{[500,380,260,160].forEach((f,i)=>beep(f,.14,'sawtooth',.13,i*.07))},
+  home:()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.16,'triangle',.15,i*.1))},
+  win:()=>{[523,659,784,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.14))},
+  none:()=>beep(180,.2,'sawtooth',.1)
+};
+const MEL=[392,0,440,494,523,0,494,440,392,330,0,392,440,0,330,0];
+function startMusic(){stopMusic();musicTimer=setInterval(()=>{const f=MEL[mstep++%MEL.length];if(f)beep(f,.22,'sine',.05,0,true)},260)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+
+/* ---------- State ---------- */
+let seats={red:'human',green:'cpu',yellow:'cpu',blue:'cpu'};
+let active=[],tokens={},turn=0,ranks=[],gid=0,sixes=0;
+let rollResolver=null,pickResolver=null,movableSet=null;
+const tokEls={};
+
+function cellPos(c,p,i){
+  if(p===-1){const [ox,oy]=YARD_ORIGIN[c];const s=[[2,2],[4,2],[2,4],[4,4]][i];return [ox+s[0]-.5,oy+s[1]-.5]}
+  if(p<=50){const [x,y]=RING[(START[COLORS.indexOf(c)]+p)%52];return [x,y]}
+  if(p<=55){const [x,y]=HOMECOL[c](p-51);return [x,y]}
+  const f=FIN[c];return [f[0]-.5+(i-1.5)*0.0,f[1]-.5]
+}
+function ringIdx(c,p){return (START[COLORS.indexOf(c)]+p)%52}
+
+function buildTokens(){
+  Object.values(tokEls).flat().forEach(e=>e.remove());
+  active.forEach(c=>{
+    tokens[c]=[-1,-1,-1,-1];tokEls[c]=[];
+    for(let i=0;i<4;i++){
+      const g=el('g',{class:'tok snap'},svg);
+      const p=el('g',{class:'pulse'},g);
+      el('ellipse',{cx:.5,cy:.78,rx:.3,ry:.12,fill:'#000',opacity:.25},p);
+      el('circle',{cx:.5,cy:.5,r:.36,fill:HEX[c],stroke:INK,'stroke-width':.1},p);
+      el('circle',{cx:.5,cy:.5,r:.17,fill:'#fff',opacity:.9,stroke:INK,'stroke-width':.05},p);
+      
+      g.addEventListener('click',()=>onTokenClick(c,i));
+      tokEls[c][i]=g;
+    }
+  });
+  layout(true);
+  requestAnimationFrame(()=>Object.values(tokEls).flat().forEach(e=>e.classList.remove('snap')));
+}
+function setXY(g,x,y,s=1){
+  g.style.transform=`translate(${x}px,${y}px)`;
+  g.firstChild.style.transform=''; // pulse handled in CSS
+  g.dataset.s=s;
+  const kids=g.firstChild; 
+}
+function layout(snap){
+  const groups={};
+  active.forEach(c=>tokens[c].forEach((p,i)=>{
+    const [x,y]=cellPos(c,p,i);const k=p===-1?`y${c}${i}`:`${x.toFixed(2)},${y.toFixed(2)}`;
+    (groups[k]=groups[k]||[]).push([c,i,x,y]);
+  }));
+  Object.values(groups).forEach(arr=>{
+    const n=arr.length;
+    arr.forEach(([c,i,x,y],j)=>{
+      let dx=0,dy=0,sc=1;
+      if(n>1){sc=n>2?.62:.72;const cols=n>2?2:2;const a=n===2?[[-.16,0],[.16,0]][j]:[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]][j];dx=a[0];dy=a[1]}
+      const g=tokEls[c][i];
+      g.style.transform=`translate(${x+dx}px,${y+dy}px)`;
+      g.firstChild.parentNode.style.setProperty('--sc',sc);
+      g.setAttribute('data-n',n);
+      // scale around cell centre
+      g.style.transform=`translate(${x+dx+.5*(1-sc)}px,${y+dy+.5*(1-sc)}px) scale(${sc})`;
+    });
+  });
+}
+function moveTokenTo(c,i,x,y){
+  const g=tokEls[c][i];g.style.transform=`translate(${x}px,${y}px)`;svg.appendChild(g);
+}
+
+/* ---------- UI helpers ---------- */
+function renderChips(){
+  const box=$('players');box.innerHTML='';
+  COLORS.forEach(c=>{
+    const on=active.includes(c);
+    const d=document.createElement('div');d.className='chip '+(on?'on':'off');d.style.setProperty('--c',HEX[c]);d.id='chip-'+c;
+    const done=on?tokens[c].filter(p=>p===56).length:0;
+    d.innerHTML=`<i></i><span>${NAMES[c]}${seats[c]==='cpu'?' 🤖':''}${on?` · ${done}/4`:''}</span>`;
+    box.appendChild(d);
+  });
+  markTurn();
+}
+function markTurn(){
+  COLORS.forEach(c=>{const d=$('chip-'+c);if(d)d.classList.toggle('turn',active[turn]===c&&!ranks.includes(c))});
+  COLORS.forEach(c=>{if(yardGlow[c]){const on=active[turn]===c;yardGlow[c].classList.toggle('yard-active',on);if(!on)yardGlow[c].setAttribute('opacity',0)}});
+  COLORS.forEach(k=>{const d=$('dock-'+k);d.style.setProperty('--c',HEX[k]);d.classList.toggle('hidden',!active.includes(k));d.classList.toggle('act',active[turn]===k)});
+}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function showDice(v,c){
+  if(!c){COLORS.forEach(k=>showDice(0,k));return}
+  const d=$('dice-'+c);d.innerHTML='';
+  for(let i=0;i<9;i++){const b=document.createElement('b');if(v&&PIPS[v].includes(i))b.className='d';d.appendChild(b)}
+}
+function status(t,s=''){$('status').innerHTML=t+(s?`<small>${s}</small>`:'')}
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+
+/* ---------- Game flow ---------- */
+function isHuman(c){return seats[c]==='human'}
+function getMoves(c,v){
+  const r=[];
+  tokens[c].forEach((p,i)=>{
+    if(p===-1){if(v===6)r.push(i)}
+    else if(p<56&&p+v<=56)r.push(i);
+  });
+  return r;
+}
+function wouldCapture(c,i,v){
+  const p=tokens[c][i],np=p===-1?0:p+v;
+  if(np>50)return 0;const ri=ringIdx(c,np);if(SAFE.has(ri))return 0;
+  let n=0;active.forEach(o=>{if(o!==c)tokens[o].forEach(q=>{if(q>=0&&q<=50&&ringIdx(o,q)===ri)n++})});
+  return n;
+}
+function danger(c,np){ // enemies within 6 behind
+  if(np>50)return 0;const ri=ringIdx(c,np);if(SAFE.has(ri))return 0;let n=0;
+  active.forEach(o=>{if(o===c)return;tokens[o].forEach(q=>{if(q<0||q>50)return;const oi=ringIdx(o,q);const d=(ri-oi+52)%52;if(d>=1&&d<=6)n++})});
+  return n;
+}
+function cpuPick(c,v,moves){
+  let best=-1e9,bi=moves[0];
+  moves.forEach(i=>{
+    const p=tokens[c][i],np=p===-1?0:p+v;let s=Math.random()*6;
+    if(np===56)s+=120;
+    s+=wouldCapture(c,i,v)*90;
+    if(p===-1)s+=55;
+    if(np<=50&&SAFE.has(ringIdx(c,np)))s+=22;
+    if(np>=51&&np<56)s+=25;
+    if(p>=0&&p<=50)s+=danger(c,p)*28-danger(c,np)*28;
+    s+=np*0.6;
+    if(s>best){best=s;bi=i}
+  });
+  return bi;
+}
+function waitRoll(){
+  return new Promise(res=>{rollResolver=res;$('dice-'+active[turn]).classList.add('ready')});
+}
+function onDiceClick(col){
+  initAudio();
+  const c=active[turn];
+  if(col&&col!==c)return;
+  if(rollResolver){const r=rollResolver;rollResolver=null;$('dice-'+c).classList.remove('ready');r()}
+}
+function waitPick(c,moves){
+  movableSet={c,set:new Set(moves)};
+  moves.forEach(i=>tokEls[c][i].classList.add('movable'));
+  return new Promise(res=>{pickResolver=res});
+}
+function onTokenClick(c,i){
+  initAudio();
+  if(!pickResolver||!movableSet||movableSet.c!==c||!movableSet.set.has(i))return;
+  tokEls[c].forEach(e=>e.classList.remove('movable'));
+  const r=pickResolver;pickResolver=null;movableSet=null;r(i);
+}
+async function rollDice(){
+  const c=active[turn];const d=$('dice-'+c);d.classList.add('rolling');
+  const v=1+Math.floor(Math.random()*6);
+  for(let k=0;k<9;k++){showDice(1+Math.floor(Math.random()*6),c);snd.tick();await sleep(70)}
+  d.classList.remove('rolling');showDice(v,c);return v;
+}
+async function moveToken(c,i,v){
+  const g=tokEls[c][i];let captured=0,finished=false;
+  svg.appendChild(g);
+  if(tokens[c][i]===-1){
+    tokens[c][i]=0;snd.out();const [x,y]=cellPos(c,0,i);moveTokenTo(c,i,x,y);await sleep(300);
+  }else{
+    for(let k=0;k<v;k++){
+      tokens[c][i]++;const [x,y]=cellPos(c,tokens[c][i],i);moveTokenTo(c,i,x,y);snd.step();await sleep(170);
+    }
+  }
+  const p=tokens[c][i];
+  if(p<=50){
+    const ri=ringIdx(c,p);
+    if(!SAFE.has(ri)){
+      active.forEach(o=>{if(o===c)return;tokens[o].forEach((q,j)=>{if(q>=0&&q<=50&&ringIdx(o,q)===ri){tokens[o][j]=-1;captured++}})});
+    }
+  }
+  if(captured){snd.cut();layout();await sleep(500)}
+  else layout();
+  if(p===56){finished=true;snd.home();await sleep(300)}
+  renderChips();
+  return {captured,finished};
+}
+function nextTurn(){
+  sixes=0;
+  for(let k=1;k<=active.length;k++){
+    const n=(turn+k)%active.length;
+    if(!ranks.includes(active[n])){turn=n;break}
+  }
+  markTurn();
+}
+async function loop(){
+  const my=gid;
+  while(my===gid){
+    const c=active[turn];
+    const human=isHuman(c);
+    markTurn();
+    if(human){status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span>-এর পালা`,'নিজের কোণের ছক্কায় ট্যাপ করুন');await waitRoll()}
+    else{status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> (কম্পিউটার) ভাবছে…`);await sleep(650)}
+    if(my!==gid)return;
+    initAudio();
+    const v=await rollDice();if(my!==gid)return;
+    if(v===6)sixes++;else sixes=0;
+    if(sixes===3){status('টানা তিনটি ৬!','চাল বাতিল');snd.none();await sleep(1200);nextTurn();continue}
+    const moves=getMoves(c,v);
+    if(!moves.length){status(`${bn(v)} পড়েছে`,'কোনো চাল নেই');snd.none();await sleep(1000);if(my!==gid)return;nextTurn();continue}
+    let idx;
+    if(moves.length===1){status(`${bn(v)} পড়েছে`);await sleep(450);idx=moves[0]}
+    else if(!human){await sleep(350);idx=cpuPick(c,v,moves)}
+    else{status(`${bn(v)} পড়েছে`,'চালাতে একটি গুটিতে ট্যাপ করুন');idx=await waitPick(c,moves)}
+    if(my!==gid)return;
+    const res=await moveToken(c,idx,v);if(my!==gid)return;
+    if(tokens[c].every(p=>p===56)){
+      ranks.push(c);snd.win();renderChips();
+      status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> ${bn(ranks.length)} নম্বরে শেষ করেছে!`);await sleep(1400);
+      if(active.length-ranks.length<=1){finish();return}
+      nextTurn();continue;
+    }
+    if(v===6||res.captured||res.finished){
+      status(v===6?'৬ পড়েছে — আবার চাল!':res.captured?'গুটি কেটেছে — আবার চাল!':'গুটি ঘরে পৌঁছেছে — আবার চাল!');await sleep(700);
+    }else nextTurn();
+  }
+}
+function finish(){
+  active.forEach(c=>{if(!ranks.includes(c))ranks.push(c)});
+  const box=$('ranks');box.innerHTML='';
+  ranks.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='rank';d.style.setProperty('--c',HEX[c]);
+    d.innerHTML=`<em>${bn(i+1)}.</em><i></i><span>${NAMES[c]}${seats[c]==='cpu'?' (কম্পিউটার)':''}${i===0?' 🏆':''}</span>`;box.appendChild(d);
+  });
+  $('result').classList.remove('hide');
+}
+function newGame(){
+  gid++;rollResolver=null;pickResolver=null;movableSet=null;ranks=[];sixes=0;
+  active=COLORS.filter(c=>seats[c]!=='off');turn=0;
+  drawBoard();buildTokens();renderChips();showDice(0);COLORS.forEach(k=>$('dice-'+k).classList.remove('ready','rolling'));
+  $('setup').classList.add('hide');$('result').classList.add('hide');
+  loop();
+}
+
+/* ---------- Setup UI ---------- */
+const LBL={human:'👤 মানুষ',cpu:'🤖 কম্পিউটার',off:'বন্ধ'};
+function renderSeats(){
+  const box=$('seats');box.innerHTML='';
+  COLORS.forEach(c=>{
+    const d=document.createElement('div');d.className='seat';d.style.setProperty('--c',HEX[c]);
+    d.innerHTML=`<i></i><b>${NAMES[c]}</b><button data-m="${seats[c]}">${LBL[seats[c]]}</button>`;
+    d.querySelector('button').onclick=()=>{
+      const o=['human','cpu','off'];seats[c]=o[(o.indexOf(seats[c])+1)%3];renderSeats();
+    };
+    box.appendChild(d);
+  });
+  const n=COLORS.filter(c=>seats[c]!=='off').length;
+  $('warn').textContent=n<2?'কমপক্ষে ২ জন খেলোয়াড় দরকার':'';
+  $('start').disabled=n<2;
+}
+$('start').onclick=()=>{initAudio();newGame()};
+$('again').onclick=()=>{initAudio();newGame()};
+$('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
+$('menu').onclick=()=>{gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')};
+COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
+$('sfx').onclick=e=>{initAudio();sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',sfxOn);e.currentTarget.textContent=sfxOn?'🔊':'🔇'};
+$('music').onclick=e=>{initAudio();musicOn=!musicOn;e.currentTarget.setAttribute('aria-pressed',musicOn);musicOn?startMusic():stopMusic()};
+document.addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&rollResolver&&$('setup').classList.contains('hide')){e.preventDefault();onDiceClick()}});
+
+drawBoard();showDice(0);renderSeats();active=COLORS.slice();markTurn();active=[];
+window.__ludo={get tokens(){return tokens},get active(){return active},get turn(){return turn}};
+})();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script>
+<script>
+(function(){
+  var b=document.getElementById('fsBtn');
+  function sync(){b.textContent=document.fullscreenElement?'✕ ফুল স্ক্রিন বন্ধ':'⛶ ফুল স্ক্রিন';}
+  b.addEventListener('click',function(){
+    if(document.fullscreenElement){document.exitFullscreen();}
+    else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}
+  });
+  document.addEventListener('fullscreenchange',sync);
+})();
+</script>
+</body>
+</html>
