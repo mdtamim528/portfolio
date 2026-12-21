@@ -259,6 +259,18 @@ body::after{content:'';position:fixed;inset:0;z-index:55;pointer-events:none;
 @keyframes borderHue{to{filter:hue-rotate(360deg)}}
 .overlay{background:rgba(253,240,213,.92)!important}
 </style>
+
+<style>
+/* Audio visualizer bars around logo + bass zoom */
+.logo-wrap{position:relative;display:inline-flex}
+.viz{position:absolute;inset:-14px;display:none;align-items:flex-end;justify-content:center;gap:3px;pointer-events:none;z-index:-1}
+body.music-playing .viz{display:flex}
+.viz i{width:4px;border-radius:3px;background:linear-gradient(#ff1744,#ffd600,#00c853,#2979ff);
+  animation:vizJump .5s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes vizJump{from{height:8px}to{height:34px}}
+body.music-playing header>div:first-child img{animation:rainbowSpin 3s linear infinite,bassZoom .5s ease-in-out infinite alternate}
+@keyframes bassZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+</style>
 </head>
 <body>
 <header>
@@ -789,12 +801,26 @@ let ytPlayer=null,ytReady=false,lastSong=-1,songToast=null,pendingSong=null;
   const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';
   document.head.appendChild(tag);
 })();
+(function(){
+  const img=document.querySelector('header>div:first-child img');
+  if(img&&!img.parentElement.classList.contains('logo-wrap')){
+    const wrap=document.createElement('span');wrap.className='logo-wrap';
+    img.parentNode.insertBefore(wrap,img);wrap.appendChild(img);
+    const viz=document.createElement('span');viz.className='viz';
+    for(let i=0;i<16;i++){const bar=document.createElement('i');
+      bar.style.animationDelay=(i*0.06)+'s';bar.style.animationDuration=(0.35+Math.random()*0.4)+'s';
+      viz.appendChild(bar);}
+    wrap.appendChild(viz);
+  }
+})();
 window.onYouTubeIframeAPIReady=function(){
   ytPlayer=new YT.Player('ytPlayer',{height:'1',width:'1',
     playerVars:{playsinline:1,rel:0},
     events:{onReady:function(){ytReady=true;ytPlayer.setVolume(60);
       if(pendingSong!==null){const i=pendingSong;pendingSong=null;playSong(i);}},
-      onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)playRandom();
+      onStateChange:function(e){
+        document.body.classList.toggle('music-playing',e.data===YT.PlayerState.PLAYING);
+        if(e.data===YT.PlayerState.ENDED)playRandom();
         if(typeof mcSync==='function')setTimeout(mcSync,60);}}});
 };
 function showSongToast(name){
