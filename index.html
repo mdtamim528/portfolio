@@ -1044,6 +1044,17 @@
     :root[data-theme="dark"] .edu-err { color: #ff6b5e; }
   :root[data-theme="dark"] .to-top:hover::before { background: var(--brand); }
 </style>
+
+<style>
+/* Mobile detailed labels for menu, language, theme */
+.mobile-label{display:none}
+@media(max-width:600px){
+  .mobile-label{display:inline;font-weight:800;font-size:.82rem;margin-left:6px}
+  .nav-toggle{width:auto!important;padding:0 12px;gap:2px}
+  .nav .theme-btn{width:auto!important;padding:0 12px;display:inline-flex;align-items:center}
+  #langBtn{display:inline-flex;align-items:center}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1054,7 +1065,7 @@
       <span id="time">--:--:-- --</span>
       <span id="date">Loading…</span>
     </div>
-    <button id="langBtn" class="lang-btn" type="button" aria-label="Switch to Arabic">العربية</button>
+    <button id="langBtn" class="lang-btn" type="button" aria-label="Switch to Arabic"><span class="mobile-label" style="margin:0 6px 0 0">Language</span>العربية</button>
   </header>
 
   <nav class="nav" aria-label="Sections">
@@ -1626,7 +1637,7 @@
       return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     function paint() {
-      b.innerHTML = current() === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+      b.innerHTML = current() === 'dark' ? '<i class="fas fa-sun"></i><span class="mobile-label">Light</span>' : '<i class="fas fa-moon"></i><span class="mobile-label">Dark</span>';
     }
     b.addEventListener('click', function () {
       root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
@@ -2286,7 +2297,7 @@
     var tg = document.createElement('button');
     tg.type = 'button'; tg.className = 'nav-toggle';
     tg.setAttribute('aria-label', 'Menu'); tg.setAttribute('aria-expanded', 'false');
-    tg.innerHTML = '<i class="fas fa-bars"></i>';
+    tg.innerHTML = '<i class="fas fa-bars"></i><span class="mobile-label">Menu</span>';
     nav.insertBefore(tg, nav.firstChild);
     var ov = document.createElement('div'); ov.className = 'drawer-overlay';
     var dr = document.createElement('aside'); dr.className = 'drawer'; dr.setAttribute('aria-label', 'Menu');
