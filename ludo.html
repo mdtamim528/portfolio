@@ -333,8 +333,8 @@ header>div:first-child{display:flex;align-items:center;gap:10px}
 <style>
 /* 8D board theme + arrow pointing at ready dice, tokens on top */
 #board-wrap{box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.6);
-  border-radius:10px;overflow:visible;transform:perspective(900px) rotateX(2deg)}
-#board{filter:saturate(1.25) contrast(1.05)}
+  border-radius:10px;overflow:visible;transform:none}
+#board{filter:none}
 .tok{z-index:10}
 .pdock.act::before{position:absolute;top:50%;font-size:1.9rem;z-index:7;pointer-events:none;
   filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
@@ -353,9 +353,9 @@ header>div:first-child{display:flex;align-items:center;gap:10px}
 .dice.rolling{animation:diceToss .63s cubic-bezier(.3,.7,.4,1)!important;z-index:9;position:relative}
 @keyframes diceToss{
   0%{transform:translateY(0) scale(1) rotate(0deg)}
-  35%{transform:translateY(-46px) scale(1.55) rotate(200deg)}
-  65%{transform:translateY(-30px) scale(1.4) rotate(320deg)}
-  100%{transform:translateY(0) scale(1) rotate(360deg)}}
+  35%{transform:translateY(-46px) scale(1) rotate(540deg)}
+  65%{transform:translateY(-30px) scale(1) rotate(900deg)}
+  100%{transform:translateY(0) scale(1) rotate(1080deg)}}
 </style>
 </head>
 <body>
