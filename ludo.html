@@ -295,6 +295,17 @@ header>div:first-child{display:flex;align-items:center;gap:10px}
 /* Board theme like reference image */
 #board-wrap{background:#fff;border-radius:6px}
 </style>
+
+<style>
+.capture-emoji{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);
+  font-size:7rem;z-index:80;pointer-events:none;opacity:0;
+  animation:captureZoom 2s ease-out forwards;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+@keyframes captureZoom{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}
+  55%{opacity:1;transform:translate(-50%,-50%) scale(1.45) rotate(0deg)}
+  100%{opacity:0;transform:translate(-50%,-58%) scale(1.9)}}
+</style>
 </head>
 <body>
 <header>
@@ -556,8 +567,8 @@ function buildTokens(){
       el('stop',{offset:'35%','stop-color':HEX[c]},rg);
       el('stop',{offset:'100%','stop-color':HEX[c]},rg);
       el('ellipse',{cx:.5,cy:.88,rx:.3,ry:.09,fill:'#000',opacity:.3},p);
-      el('path',{d:'M.5 .92 C.5 .92 .18 .58 .18 .36 A.32 .32 0 1 1 .82 .36 C.82 .58 .5 .92 .5 .92 Z',fill:'#f5f5f5',stroke:'#9e9e9e','stroke-width':.045},p);
-      el('circle',{cx:.5,cy:.36,r:.2,fill:HEX[c],stroke:'#fff','stroke-width':.05},p);
+      el('path',{d:'M.5 1.0 C.5 1.0 .08 .62 .08 .34 A.42 .42 0 1 1 .92 .34 C.92 .62 .5 1.0 .5 1.0 Z',fill:'#f5f5f5',stroke:'#9e9e9e','stroke-width':.045},p);
+      el('circle',{cx:.5,cy:.34,r:.27,fill:HEX[c],stroke:'#fff','stroke-width':.05},p);
       el('ellipse',{cx:.43,cy:.29,rx:.06,ry:.04,fill:'#fff',opacity:.65,transform:'rotate(-25 .43 .29)'},p);
       g.addEventListener('click',()=>onTokenClick(c,i));
       tokEls[c][i]=g;
@@ -709,7 +720,10 @@ async function moveToken(c,i,v){
       active.forEach(o=>{if(o===c)return;tokens[o].forEach((q,j)=>{if(q>=0&&q<=50&&ringIdx(o,q)===ri){tokens[o][j]=-1;captured++}})});
     }
   }
-  if(captured){snd.cut();layout();await sleep(500)}
+  if(captured){snd.cut();layout();
+    const ce=document.createElement('div');ce.className='capture-emoji';ce.textContent='🖕';
+    document.body.appendChild(ce);setTimeout(()=>ce.remove(),2050);
+    await sleep(500)}
   else layout();
   if(p===56){finished=true;snd.home();await sleep(300)}
   renderChips();
