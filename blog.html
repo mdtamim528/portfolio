@@ -1030,6 +1030,24 @@
   h1, .post h2, .drawer-brand { font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-weight: 400; letter-spacing: 0; }
   .post .excerpt, .post .full p { font-size: 1.02rem; }
   .post-tag, .chip, .read-btn, .nav a { font-family: 'Hind Siliguri', sans-serif; }
+  .soon { position: relative; overflow: hidden; text-align: center; padding: 64px 24px; isolation: isolate; }
+  .soon-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-2) 28%, transparent), transparent 55%),
+                radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--gold) 25%, transparent), transparent 55%); }
+  .soon-icon { width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 12%, transparent);
+    animation: soonPulse 2.6s ease-in-out infinite; }
+  @keyframes soonPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .soon-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand); padding: 5px 16px; border-radius: 999px; font-weight: 700; font-size: .85rem; margin-bottom: 14px; }
+  .soon h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); margin-bottom: 12px; }
+  .soon-text { max-width: 520px; margin: 0 auto 18px; color: var(--ink-soft); }
+  .soon-emoji { display: flex; justify-content: center; gap: 14px; font-size: 1.6rem; margin-bottom: 20px; }
+  .soon-emoji span { animation: soonBob 2.4s ease-in-out infinite; }
+  .soon-emoji span:nth-child(2) { animation-delay: .3s; } .soon-emoji span:nth-child(3) { animation-delay: .6s; }
+  @keyframes soonBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .soon-icon, .soon-emoji span { animation: none; } }
+  :root[data-theme="dark"] .btn-primary { color: #06241b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #06241b; } }
   .nav a { display: inline-block !important; }
   .blog-head p { color: var(--ink-soft); font-size: .95rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -1073,57 +1091,19 @@
     <a href="blog.html" class="active"><i class="fas fa-pen-nib"></i> ব্লগ</a>
   </nav>
 
-  <section class="card blog-head">
-    <h1 style="font-size:1.9rem">ব্লগ ও লেখালেখি</h1>
-    <p class="role" style="margin-bottom:8px">মোঃ তামিম · টাইমকিপার ও ডকুমেন্ট কন্ট্রোলার</p>
-    <p>সাইটের অভিজ্ঞতা, মেগা প্রজেক্টের শিক্ষা আর সহকর্মীদের সাথে কাটানো স্মৃতির কথা।</p>
-    <input class="search" id="q" type="search" placeholder="লেখা খুঁজুন..." aria-label="লেখা খুঁজুন">
-    <div class="chips" id="chips">
-      <button type="button" class="chip on" data-tag="all">সব</button>
-      <button type="button" class="chip" data-tag="স্মৃতি">স্মৃতি</button>
-      <button type="button" class="chip" data-tag="কাজের টিপস">কাজের টিপস</button>
-      <button type="button" class="chip" data-tag="ক্যারিয়ার">ক্যারিয়ার</button>
+  <section class="card soon" aria-label="শীঘ্রই আসছে">
+    <div class="soon-glow" aria-hidden="true"></div>
+    <div class="soon-icon"><i class="fas fa-pen-nib"></i></div>
+    <span class="soon-badge"><span class="dot"></span> শীঘ্রই আসছে</span>
+    <h1>ব্লগ শীঘ্রই আসছে</h1>
+    <p class="soon-text">আমার অভিজ্ঞতা, কাজের টিপস আর সহকর্মীদের সাথে কাটানো স্মৃতির কথা নিয়ে নতুন লেখা খুব শীঘ্রই এখানে প্রকাশিত হবে। সাথেই থাকুন।</p>
+    <div class="soon-emoji" aria-hidden="true"><span>✍️</span><span>📖</span><span>🌟</span></div>
+    <div class="actions" style="justify-content:center">
+      <a href="index.html" class="btn btn-primary"><i class="fas fa-house"></i> হোমে ফিরে যান</a>
+      <a href="https://wa.me/966534317989" class="btn btn-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> যোগাযোগ করুন</a>
     </div>
   </section>
 
-  <div id="posts">
-
-    <article class="card post" data-tag="স্মৃতি">
-      <div class="post-meta"><span class="post-tag">স্মৃতি</span><span><i class="far fa-calendar"></i> ডিসেম্বর ২০২৬</span><span><i class="far fa-clock"></i> ১ মিনিটে পড়া যাবে</span></div>
-      <h2>রাজু খানের স্মৃতি ও আমাদের পথচলা</h2>
-      <p class="excerpt">সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব...</p>
-      <div class="full">
-        <img class="post-cover" src="https://drive.google.com/thumbnail?id=1MUAT0QU9YZWubviAtl3yL7mTJ9gqffmS&amp;sz=w1000" alt="Raju Khan" loading="lazy" onerror="this.style.display='none'">
-        <p>সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব। কাজের কঠিন মুহূর্তগুলো একসাথে পার করা, প্রতিদিনের আড্ডা আর ওর হাসিমুখের সহযোগিতা সত্যি সবসময় মনে থাকবে। ওর ভবিষ্যৎ পথচলার জন্য অনেক শুভকামনা ও ভালোবাসা।</p>
-      </div>
-      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
-    </article>
-
-    <article class="card post" data-tag="কাজের টিপস">
-      <div class="post-meta"><span class="post-tag">কাজের টিপস</span><span><i class="far fa-calendar"></i> নমুনা খসড়া</span><span><i class="far fa-clock"></i> ২ মিনিটে পড়া যাবে</span></div>
-      <h2>বড় সাইটে টাইমশিট নির্ভুল রাখার উপায়</h2>
-      <p class="excerpt">হাজার হাজার শ্রমিক থাকলেও দৈনিক হাজিরা আর ওভারটাইমের হিসাব পরিষ্কার রাখার কয়েকটি সহজ অভ্যাস...</p>
-      <div class="full">
-        <p>এই নমুনা লেখাটি বাদ দিয়ে আপনার নিজের লেখা বসান। কিছু আইডিয়া: প্রতিদিন সাইট সুপারভাইজারদের সাথে বায়োমেট্রিক রেকর্ড মিলিয়ে নেওয়া, পেরোলে যাওয়ার আগে ওভারটাইম যাচাই করা এবং দৈনিক, সাপ্তাহিক ও মাসিক শিটের নামকরণে একটি স্পষ্ট নিয়ম রাখা।</p>
-        <p>এখানে আপনার প্রজেক্টের একটি বাস্তব উদাহরণ নিয়ে দ্বিতীয় অনুচ্ছেদ যোগ করুন।</p>
-      </div>
-      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
-    </article>
-
-    <article class="card post" data-tag="ক্যারিয়ার">
-      <div class="post-meta"><span class="post-tag">ক্যারিয়ার</span><span><i class="far fa-calendar"></i> নমুনা খসড়া</span><span><i class="far fa-clock"></i> ২ মিনিটে পড়া যাবে</span></div>
-      <h2>বাংলাদেশ থেকে সৌদি আরবের মেগা প্রজেক্ট পর্যন্ত আমার পথচলা</h2>
-      <p class="excerpt">বাংলাদেশে টাইমকিপিং দিয়ে শুরু করে কীভাবে সৌদি আরবে ২০০০+ জনবলের হিসাব সামলানো পর্যন্ত এলাম...</p>
-      <div class="full">
-        <p>এই নমুনা লেখাটি বাদ দিয়ে নিজের গল্প লিখুন: কোথা থেকে শুরু করেছিলেন, প্রতিটি ধাপে কী শিখেছেন, আর এইচআর টাইমকিপিংয়ে নতুনদের কী পরামর্শ দেবেন।</p>
-      </div>
-      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
-    </article>
-
-  </div>
-  <p class="empty" id="empty">কোনো লেখা পাওয়া যায়নি।</p>
-
-  <a class="back-link" href="index.html"><i class="fas fa-arrow-left"></i> পোর্টফোলিওতে ফিরে যান</a>
   <footer>© ২০২৩ - <span id="yr">২০২৬</span> মোঃ তামিম। সর্বস্বত্ব সংরক্ষিত।</footer>
 </div>
 
@@ -1138,30 +1118,6 @@
     tb.addEventListener('click', function () { root.dataset.theme = cur() === 'dark' ? 'light' : 'dark'; paint(); });
     paint(); nav.appendChild(tb);
 
-    var posts = [].slice.call(document.querySelectorAll('.post'));
-    var q = document.getElementById('q'), empty = document.getElementById('empty'), tag = 'all';
-    function filter() {
-      var term = q.value.trim().toLowerCase(), n = 0;
-      posts.forEach(function (p) {
-        var ok = (tag === 'all' || p.dataset.tag === tag) && (!term || p.textContent.toLowerCase().indexOf(term) > -1);
-        p.style.display = ok ? '' : 'none'; if (ok) n++;
-      });
-      empty.style.display = n ? 'none' : 'block';
-    }
-    q.addEventListener('input', filter);
-    document.getElementById('chips').addEventListener('click', function (e) {
-      var b = e.target.closest('.chip'); if (!b) return;
-      document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); });
-      b.classList.add('on'); tag = b.dataset.tag; filter();
-    });
-    posts.forEach(function (p) {
-      var btn = p.querySelector('.read-btn');
-      btn.addEventListener('click', function () {
-        var o = p.classList.toggle('open');
-        btn.querySelector('span').textContent = o ? 'কম দেখুন' : 'আরও পড়ুন';
-        p.querySelector('.excerpt').style.display = o ? 'none' : '';
-      });
-    });
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { threshold: .1 }) : null;
