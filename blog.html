@@ -1224,7 +1224,7 @@
 <script>
   (function () {
     var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear().toLocaleString('bn-BD', { useGrouping: false });
-    var root = document.documentElement, nav = document.querySelector('.nav');
+    var root = document.documentElement, nav = document.querySelector('.menu');
     var tb = document.createElement('button');
     tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'থিম বদলান');
     function cur() { return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
