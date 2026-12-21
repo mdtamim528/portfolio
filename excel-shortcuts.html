@@ -1210,6 +1210,20 @@
   .shortcut-table kbd{font-family:inherit;font-weight:700;white-space:nowrap;background:var(--softbg);
     border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 8px}
 </style>
+<style>
+  .share-box{margin-top:22px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);text-align:center}
+  .share-box h4{font-family:'Tiro Bangla',serif;font-weight:400;font-size:1.2rem;margin-bottom:14px}
+  .share-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .share-row a,.share-row button{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:inherit;
+    font-weight:700;font-size:.9rem;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);cursor:pointer}
+  .share-row .fb{background:#1877f2;color:#fff;border-color:#1877f2}
+  .share-row .wa{background:#25d366;color:#06351b;border-color:#25d366}
+  .share-row .tg{background:#229ed9;color:#fff;border-color:#229ed9}
+  .share-row .native{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .share-row a:hover,.share-row button:hover{filter:brightness(1.07)}
+</style>
 </head>
 <body>
 <div class="wrap" style="max-width:860px">
@@ -1244,6 +1258,32 @@
         
       </div>
     </article>
+
+  <section class="share-box" aria-label="পোস্টটি শেয়ার করুন">
+    <h4>পোস্টটি শেয়ার করুন</h4>
+    <div class="share-row">
+      <button type="button" class="native" data-share><i class="fas fa-share-nodes"></i> শেয়ার</button>
+      <a class="fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmdtamim528.github.io%2Fportfolio%2Fexcel-shortcuts.html"><i class="fab fa-facebook-f"></i> Facebook</a>
+      <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=Excel-%E0%A6%8F%E0%A6%B0%20%E0%A7%A7%E0%A7%A6%E0%A6%9F%E0%A6%BF%20%E0%A6%A6%E0%A6%B0%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A6%BF%20%E0%A6%B6%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%95%E0%A6%BE%E0%A6%9F%2C%20%E0%A6%AF%E0%A6%BE%20%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%A6%E0%A6%BF%E0%A6%A8%E0%A7%87%E0%A6%B0%20%E0%A6%95%E0%A6%BE%E0%A6%9C%20%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A7%81%E0%A6%A4%20%E0%A6%95%E0%A6%B0%E0%A7%87%20https%3A//mdtamim528.github.io/portfolio/excel-shortcuts.html"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+      <a class="tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Fmdtamim528.github.io%2Fportfolio%2Fexcel-shortcuts.html&text=Excel-%E0%A6%8F%E0%A6%B0%20%E0%A7%A7%E0%A7%A6%E0%A6%9F%E0%A6%BF%20%E0%A6%A6%E0%A6%B0%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A6%BF%20%E0%A6%B6%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%95%E0%A6%BE%E0%A6%9F%2C%20%E0%A6%AF%E0%A6%BE%20%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%A6%E0%A6%BF%E0%A6%A8%E0%A7%87%E0%A6%B0%20%E0%A6%95%E0%A6%BE%E0%A6%9C%20%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A7%81%E0%A6%A4%20%E0%A6%95%E0%A6%B0%E0%A7%87"><i class="fab fa-telegram"></i> Telegram</a>
+      <button type="button" data-copy><i class="fas fa-link"></i> লিংক কপি</button>
+    </div>
+  </section>
+<script>
+(function(){
+  var url='https://mdtamim528.github.io/portfolio/excel-shortcuts.html',title='Excel-এর ১০টি দরকারি শর্টকাট, যা প্রতিদিনের কাজ দ্রুত করে';
+  var sb=document.querySelector('[data-share]'),cb=document.querySelector('[data-copy]');
+  if(sb)sb.addEventListener('click',function(){
+    if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url);sb.innerHTML='<i class="fas fa-check"></i> লিংক কপি হয়েছে';}
+  });
+  if(cb)cb.addEventListener('click',function(){
+    if(navigator.clipboard)navigator.clipboard.writeText(url);
+    cb.innerHTML='<i class="fas fa-check"></i> কপি হয়েছে';
+    setTimeout(function(){cb.innerHTML='<i class="fas fa-link"></i> লিংক কপি';},2000);
+  });
+})();
+</script>
   <footer>© ২০২৩ - ২০২৬ মোঃ তামিম। সর্বস্বত্ব সংরক্ষিত।</footer>
 </div>
 </body>
