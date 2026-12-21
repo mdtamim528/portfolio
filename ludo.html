@@ -249,6 +249,16 @@ body::after{content:'';position:fixed;inset:0;z-index:55;pointer-events:none;bor
 .overlay{background:linear-gradient(160deg,rgba(255,23,68,.16),rgba(255,214,0,.16),rgba(0,200,83,.16),rgba(41,121,255,.16))}
 .overlay .card{max-height:96dvh;overflow:auto}
 </style>
+
+<style>
+/* Fix: only thin border sides animate, page stays clean */
+body::after{content:'';position:fixed;inset:0;z-index:55;pointer-events:none;
+  border:4px solid transparent;background:none!important;
+  border-image:linear-gradient(90deg,#ff1744,#ff9100,#ffd600,#00c853,#2979ff,#aa00ff,#ff1744) 1;
+  animation:borderHue 4s linear infinite;opacity:1}
+@keyframes borderHue{to{filter:hue-rotate(360deg)}}
+.overlay{background:rgba(253,240,213,.92)!important}
+</style>
 </head>
 <body>
 <header>
