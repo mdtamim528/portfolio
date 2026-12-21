@@ -1542,5 +1542,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   else if(mc){document.querySelector('header').appendChild(mc);}
 });
 </script>
+
+<style id="final-fix">
+.viz{position:fixed!important;right:14px!important;top:110px!important;left:auto!important;
+  width:70px;height:42px;justify-content:flex-end!important;z-index:20}
+.pdock .done-badge{order:3}
+#dock-green .done-badge,#dock-yellow .done-badge{order:-1}
+.pdock.act::before{top:50%!important;transform:translateY(-50%)!important}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const viz=document.querySelector('.viz'); if(viz)document.body.appendChild(viz);
+});
+</script>
 </body>
 </html>
