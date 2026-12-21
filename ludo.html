@@ -127,6 +127,26 @@ body{justify-content:center}
 .stage{margin-left:auto;margin-right:auto}
 .tok{transition:transform .48s cubic-bezier(.45,.05,.35,1)}
 </style>
+
+<style>
+/* Fit mobile and desktop screens */
+header,.players{width:min(720px,100%)}
+.stage{width:min(640px,100%,calc(100dvh - 250px))}
+@media(min-width:900px){
+  .stage{width:min(680px,92vw,calc(100dvh - 230px))}
+  h1{font-size:2.3rem}
+}
+@media(max-width:640px){
+  .stage{width:min(100%,calc(100dvh - 235px))}
+  header,.players{width:100%}
+}
+@media(max-height:560px){
+  .players{display:none}
+  .stage{width:min(100%,calc(100dvh - 170px))}
+  .drow{height:62px}
+}
+:fullscreen .stage,:-webkit-full-screen .stage{width:min(94dvh,100%,760px)}
+</style>
 </head>
 <body>
 <header>
