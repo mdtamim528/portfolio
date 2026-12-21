@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdf0d5">
-<title>লুডো গেম | মোঃ তামিম</title>
+<title>লুড্ডু খেলা | মোঃ তামিম</title>
 <link rel="icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -224,10 +224,25 @@ header .tools{margin:0 auto;justify-content:center}
 @keyframes handTap{from{transform:translateX(-50%) translateY(-6px) scale(1)}to{transform:translateX(-50%) translateY(4px) scale(.92)}}
 .drow.bottom .pdock.act::after{top:auto;bottom:-30px;content:'👇'}
 </style>
+
+<style>
+/* Setup fits one screen, big rainbow logo, no hand emoji */
+.pdock.act::after{content:none!important;animation:none!important}
+.overlay .card{width:min(360px,94vw);max-height:96dvh;padding:12px 14px}
+.overlay .card img{width:96px!important;height:96px!important;box-shadow:none!important;
+  border:4px solid transparent!important;
+  background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--rb,0deg),#ff1744,#ff9100,#ffd600,#00c853,#2979ff,#aa00ff,#ff1744) border-box;
+  animation:rainbowSpin 3s linear infinite}
+.overlay .card h2{font-size:1.7rem;margin:6px 0 2px}
+.overlay .seat{padding:4px 10px;margin-bottom:5px}
+.game-share{position:fixed;right:12px;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:45;
+  font:inherit;font-weight:900;border:2.5px solid var(--ink);border-radius:999px;padding:7px 14px;
+  background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+</style>
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;gap:10px"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="মোঃ তামিম" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)"><h1>🎲 লুডো</h1></div>
+  <div style="display:flex;align-items:center;gap:10px"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="মোঃ তামিম" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)"><h1>লুড্ডু খেলা</h1></div>
   <div class="tools">
     <a class="btn" href="index.html" style="text-decoration:none">🏠 হোম</a>
     <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
@@ -243,7 +258,7 @@ header .tools{margin:0 auto;justify-content:center}
       <option value="nature">🌧️</option>
     </select>
     <button class="btn" id="music" style="display:none" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
-    <button class="btn" id="menu" title="মেনু" aria-label="মেনু">☰</button>
+    <button class="btn" id="menu" title="লুডু হোমপেজ" aria-label="লুডু হোমপেজ">🏠</button>
   </div>
 </header>
 <div class="players" id="players"></div>
@@ -269,7 +284,7 @@ header .tools{margin:0 auto;justify-content:center}
 <div class="overlay" id="setup">
   <div class="card">
     <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="MD Tamim" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)">
-    <h2>🎲 লুডো</h2>
+    <h2>লুড্ডু খেলা</h2>
     <p style="font-weight:800;color:var(--ink);margin:0">MD Tamim</p>
     <p>কারা খেলবে বেছে নিন (কমপক্ষে ২ জন)</p>
     <div id="seats"></div>
@@ -714,7 +729,7 @@ function renderSeats(){
 $('start').onclick=()=>{initAudio();newGame();musicOn=true;playRandom();};
 $('again').onclick=()=>{initAudio();newGame();if(!ytPlayer||!ytReady||ytPlayer.getPlayerState()!==1)playRandom();};
 $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
-$('menu').onclick=()=>{gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')};
+$('menu').onclick=()=>{if(confirm('লুডু হোমপেজে ফিরে যাবেন? চলমান খেলা বন্ধ হয়ে যাবে।')){gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')}};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
 (function(){const sel=$('soundThemeSel');if(sel){sel.value=soundTheme;
   sel.onchange=()=>{initAudio();soundTheme=sel.value;localStorage.setItem('ludoSoundTheme',soundTheme);diceSound();};}})();
@@ -1260,13 +1275,22 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
   document.addEventListener('fullscreenchange',sync);
 })();
 </script>
-<div class="fs-credit">🎲 লুডো গেম · Developer: MD Tamim · mdtamim528.github.io/portfolio</div>
+<button type="button" class="game-share" id="gameShare">🔗 শেয়ার</button>
+<script>
+document.getElementById('gameShare').addEventListener('click',function(){
+  var url='https://mdtamim528.github.io/portfolio/ludo.html';
+  if(navigator.share){navigator.share({title:'🎲 লুড্ডু খেলা',text:'লুড্ডু খেলা খেলুন!',url:url}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(url);this.textContent='✓ লিংক কপি হয়েছে';
+    var b=this;setTimeout(function(){b.textContent='🔗 শেয়ার'},2000);}
+});
+</script>
+<div class="fs-credit">🎲 লুড্ডু খেলা · Developer: MD Tamim · mdtamim528.github.io/portfolio</div>
 
 <script>
 (function(){
   var url='https://mdtamim528.github.io/portfolio/ludo.html';
   var sb=document.querySelector('[data-gshare]'),cb=document.querySelector('[data-gcopy]');
-  if(sb)sb.addEventListener('click',function(){if(navigator.share){navigator.share({title:'🎲 লুডো গেম',url:url}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(url);sb.textContent='✓ লিংক কপি হয়েছে';}});
+  if(sb)sb.addEventListener('click',function(){if(navigator.share){navigator.share({title:'🎲 লুড্ডু খেলা',url:url}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(url);sb.textContent='✓ লিংক কপি হয়েছে';}});
   if(cb)cb.addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(url);cb.textContent='✓ কপি হয়েছে';setTimeout(function(){cb.textContent='লিংক কপি';},2000);});
 })();
 </script>
