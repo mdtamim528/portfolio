@@ -1172,6 +1172,10 @@
   .cat-toggle.open .fa-chevron-down{transform:rotate(180deg)}
   .folders.collapsed{display:none}
 </style>
+<style>
+  .menu-bar .search{width:170px;max-width:42vw;font-size:.86rem;padding:7px 12px;border-radius:999px;margin:0}
+  @media(max-width:640px){.menu-bar .search{width:100%;max-width:none;order:3}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1184,13 +1188,8 @@
       <a href="#categories"><i class="fas fa-folder-open"></i> বিভাগ</a>
       <a href="index.html#contact"><i class="fas fa-envelope"></i> যোগাযোগ</a>
     </nav>
-  </header>
-
-  <section class="blog-hero">
-    <h1>ব্লগ ও লেখালেখি</h1>
-    <p>কাজের অভিজ্ঞতা, Excel টিপস, প্রযুক্তি আর প্রবাস জীবনের গল্প — বিষয় অনুযায়ী সাজানো।</p>
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
-  </section>
+  </header>
 
   <section id="categories" aria-label="বিভাগ">
     <button type="button" class="cat-toggle" id="catToggle" aria-expanded="false"><span><i class="fas fa-folder-open"></i> বিভাগসমূহ</span><i class="fas fa-chevron-down"></i></button>
