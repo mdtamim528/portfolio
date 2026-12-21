@@ -209,6 +209,21 @@ header>div:first-child img{box-shadow:none!important;border:3px solid transparen
 header .tools{margin-left:auto}
 @media(max-width:640px){header{padding-top:52px}header>div:first-child{top:0}}
 </style>
+
+<style>
+/* Centered menu, no players bar, hand over active dice */
+.players{display:none!important}
+header{flex-direction:column;align-items:center}
+header .tools{margin:0 auto;justify-content:center}
+.pdock{position:relative}
+.pdock .done-badge{font-weight:900;background:#fff;border:2.5px solid var(--ink);border-radius:999px;
+  padding:1px 8px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+.pdock.act::after{content:'👆';position:absolute;left:50%;top:-30px;transform:translateX(-50%);
+  font-size:1.7rem;z-index:6;pointer-events:none;animation:handTap .7s ease-in-out infinite alternate;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+@keyframes handTap{from{transform:translateX(-50%) translateY(-6px) scale(1)}to{transform:translateX(-50%) translateY(4px) scale(.92)}}
+.drow.bottom .pdock.act::after{top:auto;bottom:-30px;content:'👇'}
+</style>
 </head>
 <body>
 <header>
@@ -513,6 +528,14 @@ function renderChips(){
     const done=on?tokens[c].filter(p=>p===56).length:0;
     d.innerHTML=`<i></i><span>${NAMES[c]}${seats[c]==='cpu'?' 🤖':''}${on?` · ${done}/4`:''}</span>`;
     box.appendChild(d);
+  });
+  COLORS.forEach(c=>{
+    const dock=$('dock-'+c);if(!dock)return;
+    let badge=dock.querySelector('.done-badge');
+    if(!badge){badge=document.createElement('span');badge.className='done-badge';dock.appendChild(badge);}
+    const done=active.includes(c)&&tokens[c]?tokens[c].filter(p=>p===56).length:0;
+    badge.textContent='🏠 '+done+'/4';
+    badge.style.display=active.includes(c)?'':'none';
   });
   markTurn();
 }
