@@ -523,7 +523,7 @@ function startMusic(){stopMusic();musicTimer=setInterval(()=>{const f=MEL[mstep+
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 
 /* ---------- State ---------- */
-let seats={red:'human',green:'cpu',yellow:'cpu',blue:'cpu'};let teamMode=false;
+let seats={red:'cpu',green:'off',yellow:'human',blue:'off'};let teamMode=false;
 const TEAMMATE={red:'yellow',yellow:'red',green:'blue',blue:'green'};
 let active=[],tokens={},turn=0,ranks=[],gid=0,sixes=0;
 let rollResolver=null,pickResolver=null,movableSet=null;
@@ -797,7 +797,7 @@ function paintMode(){
   if(b)b.classList.toggle('sel',teamMode);
 }
 if($('modeSingle'))$('modeSingle').onclick=()=>{teamMode=false;
-  seats={red:'human',green:'cpu',yellow:'cpu',blue:'cpu'};renderSeats();paintMode();};
+  seats={red:'cpu',green:'off',yellow:'human',blue:'off'};renderSeats();paintMode();};
 if($('modeDouble'))$('modeDouble').onclick=()=>{teamClick();paintMode();};
 paintMode();
 if($('teamMode'))$('teamMode').onclick=()=>{teamMode=true;
