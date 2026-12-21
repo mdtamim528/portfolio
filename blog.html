@@ -1163,6 +1163,15 @@
   .empty{display:none;text-align:center;padding:28px;border:1px dashed var(--line);border-radius:18px;
     background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--muted)}
 </style>
+<style>
+  .cat-toggle{width:100%;font-family:'Tiro Bangla',serif;font-size:1.35rem;cursor:pointer;border:1px solid var(--line);
+    border-radius:16px;padding:13px 18px;margin:24px 0 14px;display:flex;justify-content:space-between;align-items:center;
+    background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);color:var(--ink);box-shadow:var(--shadow)}
+  .cat-toggle:hover{border-color:var(--brand)}
+  .cat-toggle .fa-chevron-down{transition:transform .3s ease;color:var(--brand);font-size:1rem}
+  .cat-toggle.open .fa-chevron-down{transform:rotate(180deg)}
+  .folders.collapsed{display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1184,8 +1193,8 @@
   </section>
 
   <section id="categories" aria-label="বিভাগ">
-    <h2 class="sec-title">বিভাগসমূহ</h2>
-    <div class="folders">
+    <button type="button" class="cat-toggle" id="catToggle" aria-expanded="false"><span><i class="fas fa-folder-open"></i> বিভাগসমূহ</span><i class="fas fa-chevron-down"></i></button>
+    <div class="folders collapsed" id="folders">
       <button type="button" class="folder on" data-filter="all"><i class="fas fa-layer-group"></i><strong>সব পোস্ট</strong><small>সব বিষয় একসঙ্গে</small></button>
       <button type="button" class="folder" data-filter="কাজের অভিজ্ঞতা"><i class="fas fa-briefcase"></i><strong>কাজের অভিজ্ঞতা</strong><small>Timekeeper জীবন</small></button>
       <button type="button" class="folder" data-filter="Excel টিপস"><i class="fas fa-table"></i><strong>Excel টিপস</strong><small>Timesheet ও হিসাব</small></button>
@@ -1288,6 +1297,13 @@
       btn.firstChild.textContent=post.classList.contains('open')?'কম দেখুন ':'আরও পড়ুন ';
     });});
 
+
+    var catToggle=document.getElementById('catToggle'),foldersBox=document.getElementById('folders');
+    if(catToggle&&foldersBox)catToggle.addEventListener('click',function(){
+      var open=foldersBox.classList.toggle('collapsed')===false;
+      catToggle.classList.toggle('open',open);
+      catToggle.setAttribute('aria-expanded',open?'true':'false');
+    });
     var folders=document.querySelectorAll('.folder'),search=document.querySelector('.search'),
         cards=document.querySelectorAll('.post-card'),empty=document.querySelector('.empty'),filter='all';
     function applyBlog(){
