@@ -147,6 +147,18 @@ header,.players{width:min(720px,100%)}
 }
 :fullscreen .stage,:-webkit-full-screen .stage{width:min(94dvh,100%,760px)}
 </style>
+
+<style>
+/* Music controls in board center */
+.music-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;
+  display:flex;gap:5px;align-items:center;justify-content:center}
+.music-center button{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);
+  background:rgba(255,255,255,.94);color:var(--ink);font-size:.85rem;font-weight:800;cursor:pointer;
+  box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+.music-center button:active{transform:translate(2px,2px);box-shadow:none}
+.music-center .mc-play{width:42px;height:42px;font-size:1rem;background:var(--yellow)}
+@media(max-width:640px){.music-center button{width:30px;height:30px}.music-center .mc-play{width:38px;height:38px}}
+</style>
 </head>
 <body>
 <header>
@@ -166,7 +178,13 @@ header,.players{width:min(720px,100%)}
     <div class="pdock" id="dock-red"><span class="lbl">লাল</span><button class="dice" id="dice-red" aria-label="লাল ছক্কা"></button></div>
     <div class="pdock right" id="dock-green"><span class="lbl">সবুজ</span><button class="dice" id="dice-green" aria-label="সবুজ ছক্কা"></button></div>
   </div>
-  <div id="board-wrap"><svg id="board" viewBox="0 0 15 15" role="img" aria-label="লুডো বোর্ড"></svg></div>
+  <div id="board-wrap"><svg id="board" viewBox="0 0 15 15" role="img" aria-label="লুডো বোর্ড"></svg>
+    <div class="music-center" aria-label="গানের নিয়ন্ত্রণ">
+      <button type="button" id="mcPrev" title="আগের গান">⏮</button>
+      <button type="button" id="mcPlay" class="mc-play" title="গান চালু / থামান">▶</button>
+      <button type="button" id="mcStop" title="গান বন্ধ">⏹</button>
+      <button type="button" id="mcNext" title="পরের গান">⏭</button>
+    </div></div>
   <div class="drow bottom">
     <div class="pdock" id="dock-blue"><button class="dice" id="dice-blue" aria-label="নীল ছক্কা"></button><span class="lbl">নীল</span></div>
     <div class="pdock right" id="dock-yellow"><button class="dice" id="dice-yellow" aria-label="হলুদ ছক্কা"></button><span class="lbl">হলুদ</span></div>
@@ -577,22 +595,37 @@ const SONGS=[
  ['আমি জেনে শুনে তবু ভুলে আছি','https://archive.org/download/r-11844094-1523345507-8335/Ami%20Jene%20Shune%20Tabu%20Bhule%20Achhi.mp3']
 ];
 let songAudio=null,lastSong=-1,songToast=null;
-function playRandomSong(){
-  let i;do{i=Math.floor(Math.random()*SONGS.length)}while(SONGS.length>1&&i===lastSong);
-  lastSong=i;
-  if(!songAudio){songAudio=new Audio();songAudio.volume=.55;songAudio.addEventListener('ended',playRandomSong);}
+function playSong(i){
+  lastSong=((i%SONGS.length)+SONGS.length)%SONGS.length;i=lastSong;
+  if(!songAudio){songAudio=new Audio();songAudio.volume=.55;songAudio.addEventListener('ended',()=>playSong(lastSong+1));}
   songAudio.src=SONGS[i][1];songAudio.play().catch(()=>{});
   if(!songToast){songToast=document.createElement('div');
     songToast.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(29,27,47,.92);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px;z-index:60;max-width:92vw;text-align:center;transition:opacity .4s';
     document.body.appendChild(songToast);}
   songToast.textContent='🎵 '+SONGS[i][0]+' — গান বদলাতে আবার 🎵 চাপুন, বন্ধ করতে দুবার চাপুন';
-  songToast.style.opacity='1';clearTimeout(songToast._t);
+  songToast.style.opacity='1';if(typeof mcSync==='function')setTimeout(mcSync,60);clearTimeout(songToast._t);
   songToast._t=setTimeout(()=>songToast.style.opacity='0',3500);
 }
 $('music').onclick=e=>{
   initAudio();stopMusic();
   musicOn=true;e.currentTarget.setAttribute('aria-pressed','true');
-  playRandomSong();
+  playSong(Math.floor(Math.random()*SONGS.length));
+};
+
+function mcSync(){const b=$('mcPlay');if(b)b.textContent=(songAudio&&!songAudio.paused)?'⏸':'▶';}
+if($('mcPlay'))$('mcPlay').onclick=()=>{
+  initAudio();
+  if(!songAudio||!songAudio.src){playSong(Math.floor(Math.random()*SONGS.length));}
+  else if(songAudio.paused){songAudio.play().catch(()=>{});}
+  else{songAudio.pause();}
+  setTimeout(mcSync,60);
+};
+if($('mcNext'))$('mcNext').onclick=()=>{initAudio();playSong(lastSong+1);setTimeout(mcSync,60);};
+if($('mcPrev'))$('mcPrev').onclick=()=>{initAudio();playSong(lastSong-1);setTimeout(mcSync,60);};
+if($('mcStop'))$('mcStop').onclick=()=>{
+  if(songAudio){songAudio.pause();songAudio.currentTime=0;}
+  musicOn=false;$('music').setAttribute('aria-pressed','false');
+  if(songToast)songToast.style.opacity='0';mcSync();
 };
 $('music').ondblclick=e=>{
   musicOn=false;e.currentTarget.setAttribute('aria-pressed','false');
