@@ -1230,12 +1230,6 @@
 
   <header class="menu-bar">
     <a class="brand" href="index.html"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="মোঃ তামিম" style="object-fit:cover;border-radius:50%"><span>মোঃ তামিম<small>ব্লগ ও লেখালেখি</small></span></a>
-    <nav class="menu" aria-label="মেনু">
-      <a href="index.html"><i class="fas fa-house"></i> হোম</a>
-      <a href="blog.html" class="active"><i class="fas fa-pen-nib"></i> ব্লগ</a>
-      <a href="#categories"><i class="fas fa-folder-open"></i> বিভাগ</a>
-      <a href="index.html#contact"><i class="fas fa-envelope"></i> যোগাযোগ</a>
-    </nav>
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
   </header>
 
@@ -1442,13 +1436,13 @@
 <script>
   (function () {
     var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear().toLocaleString('bn-BD', { useGrouping: false });
-    var root = document.documentElement, nav = document.querySelector('.menu');
+    var root = document.documentElement, nav = document.querySelector('.menu-bar');
     var tb = document.createElement('button');
     tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'থিম বদলান');
     function cur() { return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
     function paint() { tb.innerHTML = cur() === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
     tb.addEventListener('click', function () { root.dataset.theme = cur() === 'dark' ? 'light' : 'dark'; paint(); });
-    paint(); nav.appendChild(tb);
+    paint(); var brand=document.querySelector('.brand'); if(brand)brand.after(tb); else nav.appendChild(tb);
 
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -1502,6 +1496,14 @@
       btn.firstChild.textContent=card.classList.contains('open')?'কম দেখুন ':'পুরোটা পড়ুন ';
     });});
   })();
+</script>
+
+<footer style="text-align:center;padding:22px 12px 30px;font-weight:800">
+  Developer: MD Tamim · © <span id="devYearBlog">2026</span>
+</footer>
+<script>
+(function(){var y=new Date().getFullYear();
+  document.getElementById('devYearBlog').textContent=y>2026?('2026–'+y):'2026';})();
 </script>
 </body>
 </html>
