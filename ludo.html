@@ -188,6 +188,16 @@ header,.players{width:min(720px,100%)}
     <a class="btn" href="index.html" style="text-decoration:none">🏠 হোম</a>
     <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
     <button class="btn" id="sfx" title="সাউন্ড" aria-label="সাউন্ড" aria-pressed="true">🔊</button>
+    <select class="btn" id="soundThemeSel" title="সাউন্ড থিম" aria-label="সাউন্ড থিম" style="max-width:132px">
+      <option value="royal">👑 রয়্যাল</option>
+      <option value="classic">🎲 ক্লাসিক</option>
+      <option value="arcade">🕹️ আর্কেড</option>
+      <option value="soft">🌿 সফট</option>
+      <option value="funny">🤣 ফানি</option>
+      <option value="cartoon">🐸 কার্টুন</option>
+      <option value="drum">🥁 ড্রাম</option>
+      <option value="nature">🌧️ প্রকৃতি</option>
+    </select>
     <button class="btn" id="music" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
     <button class="btn" id="menu" title="মেনু" aria-label="মেনু">☰</button>
   </div>
@@ -328,7 +338,7 @@ function beep(f,d=.1,type='square',v=.1,delay=0,force=false){
   if(!actx||(!sfxOn&&!force))return;
   const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02);
+  o.connect(g).connect(masterOut());o.start(t);o.stop(t+d+.02);
 }
 /* Sound themes */
 let soundTheme=localStorage.getItem('ludoSoundTheme')||'royal';
@@ -336,8 +346,28 @@ const THEMES={
   classic:{base:440,wave:'triangle',dice:900},
   royal:{base:392,wave:'sine',dice:650},
   arcade:{base:660,wave:'square',dice:1400},
-  soft:{base:330,wave:'sine',dice:500}
+  soft:{base:330,wave:'sine',dice:500},
+  funny:{base:520,wave:'square',dice:1100},
+  cartoon:{base:600,wave:'triangle',dice:1300},
+  drum:{base:180,wave:'sine',dice:420},
+  nature:{base:350,wave:'sine',dice:750}
 };
+let _master=null;
+function masterOut(){
+  if(_master)return _master;
+  const comp=actx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.18;
+  const gain=actx.createGain();gain.gain.value=1.15;
+  comp.connect(gain).connect(actx.destination);_master=comp;return _master;
+}
+function slide(f1,f2,d=.18,type='sine',v=.14,delay=0){
+  if(!actx||!sfxOn)return;
+  const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(40,f2),t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(masterOut());o.start(t);o.stop(t+d+.02);
+}
 function noiseHit(delay=0,vol=.18,freq=1800,dur=.05){
   if(!actx||!sfxOn)return;
   const t=actx.currentTime+delay,len=Math.max(1,actx.sampleRate*dur);
@@ -346,10 +376,14 @@ function noiseHit(delay=0,vol=.18,freq=1800,dur=.05){
   const src=actx.createBufferSource();src.buffer=buf;
   const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.1;
   const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  src.connect(f).connect(g).connect(actx.destination);src.start(t);
+  src.connect(f).connect(g).connect(masterOut());src.start(t);
 }
 function diceSound(){
   const th=THEMES[soundTheme]||THEMES.royal;
+  if(soundTheme==='funny'){slide(300,900,.16,'square',.12,0);slide(900,250,.2,'square',.12,.18);slide(400,1200,.14,'triangle',.13,.4);return;}
+  if(soundTheme==='cartoon'){slide(500,1100,.12,'triangle',.14,0);slide(1100,600,.12,'triangle',.14,.14);slide(700,1500,.16,'sine',.14,.3);noiseHit(.48,.15,1600,.05);return;}
+  if(soundTheme==='drum'){[0,.12,.24,.38].forEach((d,i)=>{noiseHit(d,.22,300,.08);beep(120-i*10,.12,'sine',.2,d)});return;}
+  if(soundTheme==='nature'){[0,.1,.2,.32].forEach(d=>noiseHit(d,.08,2400,.07));slide(900,1400,.18,'sine',.08,.4);return;}
   // rattling dice: several short noise clicks, then a landing thock + sparkle
   [0,.07,.14,.22,.31].forEach((d,i)=>noiseHit(d,.16-i*.015,th.dice+Math.random()*700,.045));
   noiseHit(.42,.28,320,.09);
@@ -365,20 +399,7 @@ const snd={
   win:()=>{const th=THEMES[soundTheme];[1,1.25,1.5,1.25,1.5,2].forEach((m,i)=>beep(th.base*m,.24,th.wave,.15,i*.13))},
   none:()=>beep(180,.2,'sawtooth',.09)
 };
-/* Bottom sound-theme selector */
-(function(){
-  const bar=document.createElement('div');
-  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);border:2.5px solid var(--ink);border-radius:999px;padding:5px 10px;box-shadow:3px 3px 0 var(--ink);max-width:96vw;flex-wrap:wrap;justify-content:center';
-  bar.innerHTML='<b style="font-size:.85rem">🔊 সাউন্ড থিম:</b>';
-  [['royal','👑 রয়্যাল'],['classic','🎲 ক্লাসিক'],['arcade','🕹️ আর্কেড'],['soft','🌿 সফট']].forEach(([key,label])=>{
-    const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.theme=key;
-    b.style.cssText='font:inherit;font-weight:800;font-size:.82rem;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;background:#fff;color:var(--ink)';
-    b.onclick=()=>{initAudio();soundTheme=key;localStorage.setItem('ludoSoundTheme',key);paint();diceSound();};
-    bar.appendChild(b);
-  });
-  function paint(){bar.querySelectorAll('button').forEach(b=>b.style.background=b.dataset.theme===soundTheme?'var(--yellow)':'#fff');}
-  paint();document.body.appendChild(bar);
-})();
+
 const MEL=[392,0,440,494,523,0,494,440,392,330,0,392,440,0,330,0];
 function startMusic(){stopMusic();musicTimer=setInterval(()=>{const f=MEL[mstep++%MEL.length];if(f)beep(f,.22,'sine',.05,0,true)},260)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
@@ -643,6 +664,8 @@ $('again').onclick=()=>{initAudio();newGame()};
 $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
 $('menu').onclick=()=>{gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
+(function(){const sel=$('soundThemeSel');if(sel){sel.value=soundTheme;
+  sel.onchange=()=>{initAudio();soundTheme=sel.value;localStorage.setItem('ludoSoundTheme',soundTheme);diceSound();};}})();
 $('sfx').onclick=e=>{initAudio();sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',sfxOn);e.currentTarget.textContent=sfxOn?'🔊':'🔇'};
 /* Modern Bengali playlist via YouTube official videos */
 const SONGS=[
