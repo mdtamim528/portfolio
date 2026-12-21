@@ -196,6 +196,19 @@ header .btn{padding:3px 8px;font-size:.88rem;border-width:2.5px;border-radius:10
 .music-center{background:rgba(255,255,255,.55);border-radius:14px;padding:4px;backdrop-filter:blur(2px)}
 .music-center button{border-radius:50%}
 </style>
+
+<style>
+/* Logo top-center with rainbow border, no shadow */
+header{position:relative;justify-content:space-between}
+header>div:first-child{position:absolute;left:50%;transform:translateX(-50%);top:2px;z-index:2}
+header>div:first-child img{box-shadow:none!important;border:3px solid transparent!important;
+  background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--rb,0deg),#ff1744,#ff9100,#ffd600,#00c853,#2979ff,#aa00ff,#ff1744) border-box;
+  animation:rainbowSpin 3s linear infinite}
+@property --rb{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes rainbowSpin{to{--rb:360deg}}
+header .tools{margin-left:auto}
+@media(max-width:640px){header{padding-top:52px}header>div:first-child{top:0}}
+</style>
 </head>
 <body>
 <header>
@@ -214,7 +227,7 @@ header .btn{padding:3px 8px;font-size:.88rem;border-width:2.5px;border-radius:10
       <option value="drum">🥁</option>
       <option value="nature">🌧️</option>
     </select>
-    <button class="btn" id="music" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
+    <button class="btn" id="music" style="display:none" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
     <button class="btn" id="menu" title="মেনু" aria-label="মেনু">☰</button>
   </div>
 </header>
@@ -675,8 +688,8 @@ function renderSeats(){
   $('warn').textContent=n<2?'কমপক্ষে ২ জন খেলোয়াড় দরকার':'';
   $('start').disabled=n<2;
 }
-$('start').onclick=()=>{initAudio();newGame()};
-$('again').onclick=()=>{initAudio();newGame()};
+$('start').onclick=()=>{initAudio();newGame();musicOn=true;playRandom();};
+$('again').onclick=()=>{initAudio();newGame();if(!ytPlayer||!ytReady||ytPlayer.getPlayerState()!==1)playRandom();};
 $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
 $('menu').onclick=()=>{gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
@@ -692,7 +705,16 @@ const SONGS=[
  ['মন ভাঙ্গা — কাজী শুভ','ibWfzaXow3g'],
  ['জড়াও মায়ায় — কাজী শুভ','wJkNZAWDP7U'],
  ['তোর লাগি রে — এফ এ সুমন','1HTGhDZE4No'],
- ['প্রাণটা যায় জ্বলিয়া — এফ এ সুমন','GbsJUnP_a1s']
+ ['প্রাণটা যায় জ্বলিয়া — এফ এ সুমন','GbsJUnP_a1s'],
+ ['খুঁজে খুঁজে — আরফিন রুমি ও পড়শি','0C-WgTG8gZ8'],
+ ['নিঃস্ব — পড়শি (সুর: আরফিন রুমি)','Qa1bDPZHyvc'],
+ ['ঝলমল জলসায় — আরফিন রুমি','dWKrlVKXwRM'],
+ ['জানিনা — আরফিন রুমি','9TGUTqdHoeU'],
+ ['একটু একটু জ্বলি — কাজী শুভ','VrwU0viju7U'],
+ ['নতুন অনুভূতি — কাজী শুভ ও পূজা','jsNGXuFHIfc'],
+ ['পানওয়ালী — কাজী শুভ','gmQ_krCqpEA'],
+ ['পাগলি রে — এফ এ সুমন','rzaG_h0c638'],
+ ['পরান যায় রে যায় — এফ এ সুমন','TnO9C6sc4qM']
 ];
 let ytPlayer=null,ytReady=false,lastSong=-1,songToast=null,pendingSong=null;
 (function(){
@@ -707,7 +729,7 @@ window.onYouTubeIframeAPIReady=function(){
     playerVars:{playsinline:1,rel:0},
     events:{onReady:function(){ytReady=true;ytPlayer.setVolume(60);
       if(pendingSong!==null){const i=pendingSong;pendingSong=null;playSong(i);}},
-      onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)playSong(lastSong+1);
+      onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)playRandom();
         if(typeof mcSync==='function')setTimeout(mcSync,60);}}});
 };
 function showSongToast(name){
@@ -718,6 +740,7 @@ function showSongToast(name){
   songToast.style.opacity='1';clearTimeout(songToast._t);
   songToast._t=setTimeout(()=>songToast.style.opacity='0',3500);
 }
+function playRandom(){let i;do{i=Math.floor(Math.random()*SONGS.length)}while(SONGS.length>1&&i===lastSong);playSong(i);}
 function playSong(i){
   lastSong=((i%SONGS.length)+SONGS.length)%SONGS.length;i=lastSong;
   showSongToast(SONGS[i][0]);
