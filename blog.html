@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Blog &amp; Writings | Md Tamim</title>
-<meta name="description" content="Blog and writings by Md Tamim, Timekeeper &amp; Document Controller in KSA.">
+<title>ব্লগ ও লেখালেখি | মোঃ তামিম</title>
+<meta name="description" content="মোঃ তামিম, সৌদি আরবের টাইমকিপার ও ডকুমেন্ট কন্ট্রোলার-এর ব্লগ ও লেখালেখি।">
 <meta name="author" content="Md Tamim">
 <meta name="theme-color" content="#0b6e4f">
-<meta property="og:title" content="Blog &amp; Writings | Md Tamim">
+<meta property="og:title" content="ব্লগ ও লেখালেখি | মোঃ তামিম">
+<meta property="og:locale" content="bn_BD">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://mdtamim528.github.io/portfolio/blog.html">
 <meta property="og:url" content="https://mdtamim528.github.io/portfolio/blog.html">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b6e4f'/><text x='30' y='42' font-size='36' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>MT</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
   :root {
@@ -1025,6 +1026,10 @@
 </style>
 <style>
   /* ===== Blog page ===== */
+  body { font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.85; }
+  h1, .post h2, .drawer-brand { font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-weight: 400; letter-spacing: 0; }
+  .post .excerpt, .post .full p { font-size: 1.02rem; }
+  .post-tag, .chip, .read-btn, .nav a { font-family: 'Hind Siliguri', sans-serif; }
   .nav a { display: inline-block !important; }
   .blog-head p { color: var(--ink-soft); font-size: .95rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -1063,71 +1068,71 @@
 <body>
 <div class="wrap">
 
-  <nav class="nav" aria-label="Pages">
-    <a href="index.html"><i class="fas fa-house"></i> Home</a>
-    <a href="blog.html" class="active"><i class="fas fa-pen-nib"></i> Blog</a>
+  <nav class="nav" aria-label="পেজ">
+    <a href="index.html"><i class="fas fa-house"></i> হোম</a>
+    <a href="blog.html" class="active"><i class="fas fa-pen-nib"></i> ব্লগ</a>
   </nav>
 
   <section class="card blog-head">
-    <h1 style="font-size:1.9rem">Blog &amp; Writings</h1>
-    <p class="role" style="margin-bottom:8px">Md Tamim · Timekeeper &amp; Document Controller</p>
-    <p>Notes from the site, lessons from mega projects and memories with colleagues.</p>
-    <input class="search" id="q" type="search" placeholder="Search posts..." aria-label="Search posts">
+    <h1 style="font-size:1.9rem">ব্লগ ও লেখালেখি</h1>
+    <p class="role" style="margin-bottom:8px">মোঃ তামিম · টাইমকিপার ও ডকুমেন্ট কন্ট্রোলার</p>
+    <p>সাইটের অভিজ্ঞতা, মেগা প্রজেক্টের শিক্ষা আর সহকর্মীদের সাথে কাটানো স্মৃতির কথা।</p>
+    <input class="search" id="q" type="search" placeholder="লেখা খুঁজুন..." aria-label="লেখা খুঁজুন">
     <div class="chips" id="chips">
-      <button type="button" class="chip on" data-tag="all">All</button>
-      <button type="button" class="chip" data-tag="Memories">Memories</button>
-      <button type="button" class="chip" data-tag="Work Tips">Work Tips</button>
-      <button type="button" class="chip" data-tag="Career">Career</button>
+      <button type="button" class="chip on" data-tag="all">সব</button>
+      <button type="button" class="chip" data-tag="স্মৃতি">স্মৃতি</button>
+      <button type="button" class="chip" data-tag="কাজের টিপস">কাজের টিপস</button>
+      <button type="button" class="chip" data-tag="ক্যারিয়ার">ক্যারিয়ার</button>
     </div>
   </section>
 
   <div id="posts">
 
-    <article class="card post" data-tag="Memories">
-      <div class="post-meta"><span class="post-tag">Memories</span><span><i class="far fa-calendar"></i> December 2026</span><span><i class="far fa-clock"></i> 1 min read</span></div>
+    <article class="card post" data-tag="স্মৃতি">
+      <div class="post-meta"><span class="post-tag">স্মৃতি</span><span><i class="far fa-calendar"></i> ডিসেম্বর ২০২৬</span><span><i class="far fa-clock"></i> ১ মিনিটে পড়া যাবে</span></div>
       <h2>রাজু খানের স্মৃতি ও আমাদের পথচলা</h2>
       <p class="excerpt">সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব...</p>
       <div class="full">
         <img class="post-cover" src="https://drive.google.com/thumbnail?id=1MUAT0QU9YZWubviAtl3yL7mTJ9gqffmS&amp;sz=w1000" alt="Raju Khan" loading="lazy" onerror="this.style.display='none'">
         <p>সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব। কাজের কঠিন মুহূর্তগুলো একসাথে পার করা, প্রতিদিনের আড্ডা আর ওর হাসিমুখের সহযোগিতা সত্যি সবসময় মনে থাকবে। ওর ভবিষ্যৎ পথচলার জন্য অনেক শুভকামনা ও ভালোবাসা।</p>
       </div>
-      <button type="button" class="read-btn"><span>Read more</span> <i class="fas fa-chevron-down"></i></button>
+      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
     </article>
 
-    <article class="card post" data-tag="Work Tips">
-      <div class="post-meta"><span class="post-tag">Work Tips</span><span><i class="far fa-calendar"></i> Sample draft</span><span><i class="far fa-clock"></i> 2 min read</span></div>
-      <h2>Keeping Timesheets Accurate on a Large Site</h2>
-      <p class="excerpt">A few simple habits that help keep daily attendance and overtime records clean, even with thousands of workers...</p>
+    <article class="card post" data-tag="কাজের টিপস">
+      <div class="post-meta"><span class="post-tag">কাজের টিপস</span><span><i class="far fa-calendar"></i> নমুনা খসড়া</span><span><i class="far fa-clock"></i> ২ মিনিটে পড়া যাবে</span></div>
+      <h2>বড় সাইটে টাইমশিট নির্ভুল রাখার উপায়</h2>
+      <p class="excerpt">হাজার হাজার শ্রমিক থাকলেও দৈনিক হাজিরা আর ওভারটাইমের হিসাব পরিষ্কার রাখার কয়েকটি সহজ অভ্যাস...</p>
       <div class="full">
-        <p>Replace this sample text with your own article. Ideas: reconcile biometric records with site supervisors every day, verify overtime before it reaches payroll, and keep a clear naming system for daily, weekly and monthly sheets.</p>
-        <p>Add a second paragraph here with a real example from your projects.</p>
+        <p>এই নমুনা লেখাটি বাদ দিয়ে আপনার নিজের লেখা বসান। কিছু আইডিয়া: প্রতিদিন সাইট সুপারভাইজারদের সাথে বায়োমেট্রিক রেকর্ড মিলিয়ে নেওয়া, পেরোলে যাওয়ার আগে ওভারটাইম যাচাই করা এবং দৈনিক, সাপ্তাহিক ও মাসিক শিটের নামকরণে একটি স্পষ্ট নিয়ম রাখা।</p>
+        <p>এখানে আপনার প্রজেক্টের একটি বাস্তব উদাহরণ নিয়ে দ্বিতীয় অনুচ্ছেদ যোগ করুন।</p>
       </div>
-      <button type="button" class="read-btn"><span>Read more</span> <i class="fas fa-chevron-down"></i></button>
+      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
     </article>
 
-    <article class="card post" data-tag="Career">
-      <div class="post-meta"><span class="post-tag">Career</span><span><i class="far fa-calendar"></i> Sample draft</span><span><i class="far fa-clock"></i> 2 min read</span></div>
-      <h2>My Journey from Bangladesh to Mega Projects in KSA</h2>
-      <p class="excerpt">How I moved from timekeeping in Bangladesh to managing manpower records for a 2000+ workforce in Saudi Arabia...</p>
+    <article class="card post" data-tag="ক্যারিয়ার">
+      <div class="post-meta"><span class="post-tag">ক্যারিয়ার</span><span><i class="far fa-calendar"></i> নমুনা খসড়া</span><span><i class="far fa-clock"></i> ২ মিনিটে পড়া যাবে</span></div>
+      <h2>বাংলাদেশ থেকে সৌদি আরবের মেগা প্রজেক্ট পর্যন্ত আমার পথচলা</h2>
+      <p class="excerpt">বাংলাদেশে টাইমকিপিং দিয়ে শুরু করে কীভাবে সৌদি আরবে ২০০০+ জনবলের হিসাব সামলানো পর্যন্ত এলাম...</p>
       <div class="full">
-        <p>Replace this sample text with your own story: where you started, what you learned at each step, and what advice you would give someone beginning in HR timekeeping.</p>
+        <p>এই নমুনা লেখাটি বাদ দিয়ে নিজের গল্প লিখুন: কোথা থেকে শুরু করেছিলেন, প্রতিটি ধাপে কী শিখেছেন, আর এইচআর টাইমকিপিংয়ে নতুনদের কী পরামর্শ দেবেন।</p>
       </div>
-      <button type="button" class="read-btn"><span>Read more</span> <i class="fas fa-chevron-down"></i></button>
+      <button type="button" class="read-btn"><span>আরও পড়ুন</span> <i class="fas fa-chevron-down"></i></button>
     </article>
 
   </div>
-  <p class="empty" id="empty">No posts found.</p>
+  <p class="empty" id="empty">কোনো লেখা পাওয়া যায়নি।</p>
 
-  <a class="back-link" href="index.html"><i class="fas fa-arrow-left"></i> Back to portfolio</a>
-  <footer>© 2023 - <span id="yr">2026</span> Md Tamim. All Rights Reserved.</footer>
+  <a class="back-link" href="index.html"><i class="fas fa-arrow-left"></i> পোর্টফোলিওতে ফিরে যান</a>
+  <footer>© ২০২৩ - <span id="yr">২০২৬</span> মোঃ তামিম। সর্বস্বত্ব সংরক্ষিত।</footer>
 </div>
 
 <script>
   (function () {
-    var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
+    var yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear().toLocaleString('bn-BD', { useGrouping: false });
     var root = document.documentElement, nav = document.querySelector('.nav');
     var tb = document.createElement('button');
-    tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'Toggle theme');
+    tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'থিম বদলান');
     function cur() { return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
     function paint() { tb.innerHTML = cur() === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
     tb.addEventListener('click', function () { root.dataset.theme = cur() === 'dark' ? 'light' : 'dark'; paint(); });
@@ -1153,7 +1158,7 @@
       var btn = p.querySelector('.read-btn');
       btn.addEventListener('click', function () {
         var o = p.classList.toggle('open');
-        btn.querySelector('span').textContent = o ? 'Show less' : 'Read more';
+        btn.querySelector('span').textContent = o ? 'কম দেখুন' : 'আরও পড়ুন';
         p.querySelector('.excerpt').style.display = o ? 'none' : '';
       });
     });
