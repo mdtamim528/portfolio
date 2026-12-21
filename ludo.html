@@ -383,6 +383,17 @@ header .tools,header>div{justify-content:center!important}
   pointer-events:none!important;background:transparent}
 :fullscreen .fs-credit{bottom:8px!important}
 </style>
+
+<style>
+/* Big thick arrow, no background */
+.pdock.act::before{font-size:3.2rem!important;font-weight:900;color:#ff1744;
+  -webkit-text-stroke:2px #1d1b2f;text-shadow:0 4px 6px rgba(0,0,0,.35);background:none!important}
+#dock-red.act::before,#dock-blue.act::before{content:'⬅'!important}
+#dock-green.act::before,#dock-yellow.act::before{content:'➡'!important}
+/* Logo+music left side, visualizer right side */
+header>div:first-child{justify-content:flex-start!important;width:100%}
+.viz{margin-left:auto!important}
+</style>
 </head>
 <body>
 <header>
