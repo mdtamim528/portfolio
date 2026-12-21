@@ -316,6 +316,13 @@ header>div:first-child{display:flex;align-items:center;gap:10px}
 .overlay .card .row{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center}
 .overlay .card .row .btn{flex:1;padding:5px 4px;font-size:.82rem;white-space:nowrap;text-align:center}
 </style>
+
+<style>
+/* Developer credit always visible */
+.fs-credit{display:block!important;position:fixed;left:0;right:0;
+  bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;
+  font-weight:800;font-size:.85rem;color:var(--ink);opacity:.85;z-index:30;pointer-events:none}
+</style>
 </head>
 <body>
 <header>
@@ -1395,7 +1402,11 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
   document.addEventListener('fullscreenchange',sync);
 })();
 </script>
-<div class="fs-credit">🎲 লুড্ডু খেলা · Developer: MD Tamim · mdtamim528.github.io/portfolio</div>
+<div class="fs-credit">🎲 লুড্ডু খেলা · Developer: MD Tamim · © <span id="devYear">2026</span></div>
+<script>
+(function(){var y=new Date().getFullYear();
+  document.getElementById('devYear').textContent=y>2026?('2026–'+y):'2026';})();
+</script>
 
 <script>
 (function(){
