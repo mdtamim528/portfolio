@@ -180,6 +180,22 @@ header,.players{width:min(720px,100%)}
 .overlay .seat button{width:104px}
 .overlay .card img{width:64px!important;height:64px!important}
 </style>
+
+<style>
+/* Compact top menu + tidy music player */
+header{flex-wrap:wrap;gap:6px;max-width:100%}
+header .tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:100%}
+header .btn{padding:3px 8px;font-size:.88rem;border-width:2.5px;border-radius:10px}
+#soundThemeSel{width:54px;max-width:54px;text-align:center;padding:3px 2px}
+@media(max-width:640px){
+  header h1{font-size:1.35rem}
+  header img{width:36px!important;height:36px!important}
+  header .btn{padding:2px 6px;font-size:.8rem}
+  #soundThemeSel{width:48px;max-width:48px}
+}
+.music-center{background:rgba(255,255,255,.55);border-radius:14px;padding:4px;backdrop-filter:blur(2px)}
+.music-center button{border-radius:50%}
+</style>
 </head>
 <body>
 <header>
@@ -189,14 +205,14 @@ header,.players{width:min(720px,100%)}
     <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
     <button class="btn" id="sfx" title="সাউন্ড" aria-label="সাউন্ড" aria-pressed="true">🔊</button>
     <select class="btn" id="soundThemeSel" title="সাউন্ড থিম" aria-label="সাউন্ড থিম" style="max-width:132px">
-      <option value="royal">👑 রয়্যাল</option>
-      <option value="classic">🎲 ক্লাসিক</option>
-      <option value="arcade">🕹️ আর্কেড</option>
-      <option value="soft">🌿 সফট</option>
-      <option value="funny">🤣 ফানি</option>
-      <option value="cartoon">🐸 কার্টুন</option>
-      <option value="drum">🥁 ড্রাম</option>
-      <option value="nature">🌧️ প্রকৃতি</option>
+      <option value="royal">👑</option>
+      <option value="classic">🎲</option>
+      <option value="arcade">🕹️</option>
+      <option value="soft">🌿</option>
+      <option value="funny">🤣</option>
+      <option value="cartoon">🐸</option>
+      <option value="drum">🥁</option>
+      <option value="nature">🌧️</option>
     </select>
     <button class="btn" id="music" title="মিউজিক" aria-label="মিউজিক" aria-pressed="false">🎵</button>
     <button class="btn" id="menu" title="মেনু" aria-label="মেনু">☰</button>
