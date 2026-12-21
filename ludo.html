@@ -591,47 +591,71 @@ $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList
 $('menu').onclick=()=>{gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
 $('sfx').onclick=e=>{initAudio();sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',sfxOn);e.currentTarget.textContent=sfxOn?'🔊':'🔇'};
-/* Old Bengali songs (Internet Archive) — click music to play/change randomly */
+/* Modern Bengali playlist via YouTube official videos */
 const SONGS=[
- ['আগুনের পরশমণি','https://archive.org/download/ClassicSongVolume1/Aguner%20Poroshmoni.mp3'],
- ['আমার প্রভাত মধুর হলো','https://archive.org/download/ClassicSongVolume1/Aamar%20Prabhat%20Madhur%20Holo.mp3'],
- ['আকাশে দুটি তারা','https://archive.org/download/ClassicSongVolume1/Akashe%20Duti%20Tara.mp3'],
- ['বন্ধন করো ক্ষয়','https://archive.org/download/ClassicSongVolume1/Bandhan%20Karo%20Kshay.mp3'],
- ['পুরনো সেই দিনের কথা','https://archive.org/download/RanarRanar/Purano%20Sei%20Diner%20Kotha.mp3'],
- ['মেঘের পরে মেঘ জমেছে','https://archive.org/download/r-11844094-1523345507-8335/Megher%20Pore%20Megh%20Jomechhe.mp3'],
- ['তুমি নব নব রূপে এসো','https://archive.org/download/r-11844094-1523345507-8335/Tumi%20Naba%20Naba%20Rupe%20Eso.mp3'],
- ['আমি জেনে শুনে তবু ভুলে আছি','https://archive.org/download/r-11844094-1523345507-8335/Ami%20Jene%20Shune%20Tabu%20Bhule%20Achhi.mp3']
+ ['একটু একটু — পড়শি ও আরফিন রুমি','U0ZDCVlnPzo'],
+ ['তুমি ছাড়া — আরফিন রুমি','p3U9sfLNxr8'],
+ ['দোলনা — আরফিন রুমি ও ন্যান্সি','g703Hu6VZDQ'],
+ ['সাধের ময়না — কাজী শুভ','bcsRYrzyyGM'],
+ ['মন ভাঙ্গা — কাজী শুভ','ibWfzaXow3g'],
+ ['জড়াও মায়ায় — কাজী শুভ','wJkNZAWDP7U'],
+ ['তোর লাগি রে — এফ এ সুমন','1HTGhDZE4No'],
+ ['প্রাণটা যায় জ্বলিয়া — এফ এ সুমন','GbsJUnP_a1s']
 ];
-let songAudio=null,lastSong=-1,songToast=null;
-function playSong(i){
-  lastSong=((i%SONGS.length)+SONGS.length)%SONGS.length;i=lastSong;
-  if(!songAudio){songAudio=new Audio();songAudio.volume=.55;songAudio.addEventListener('ended',()=>playSong(lastSong+1));}
-  songAudio.src=SONGS[i][1];songAudio.play().catch(()=>{});
+let ytPlayer=null,ytReady=false,lastSong=-1,songToast=null,pendingSong=null;
+(function(){
+  const d=document.createElement('div');d.id='ytPlayer';
+  d.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px';
+  document.body.appendChild(d);
+  const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+})();
+window.onYouTubeIframeAPIReady=function(){
+  ytPlayer=new YT.Player('ytPlayer',{height:'1',width:'1',
+    playerVars:{playsinline:1,rel:0},
+    events:{onReady:function(){ytReady=true;ytPlayer.setVolume(60);
+      if(pendingSong!==null){const i=pendingSong;pendingSong=null;playSong(i);}},
+      onStateChange:function(e){if(e.data===YT.PlayerState.ENDED)playSong(lastSong+1);
+        if(typeof mcSync==='function')setTimeout(mcSync,60);}}});
+};
+function showSongToast(name){
   if(!songToast){songToast=document.createElement('div');
     songToast.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(29,27,47,.92);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px;z-index:60;max-width:92vw;text-align:center;transition:opacity .4s';
     document.body.appendChild(songToast);}
-  songToast.textContent='🎵 '+SONGS[i][0]+' — গান বদলাতে আবার 🎵 চাপুন, বন্ধ করতে দুবার চাপুন';
-  songToast.style.opacity='1';if(typeof mcSync==='function')setTimeout(mcSync,60);clearTimeout(songToast._t);
+  songToast.textContent='🎵 '+name;
+  songToast.style.opacity='1';clearTimeout(songToast._t);
   songToast._t=setTimeout(()=>songToast.style.opacity='0',3500);
+}
+function playSong(i){
+  lastSong=((i%SONGS.length)+SONGS.length)%SONGS.length;i=lastSong;
+  showSongToast(SONGS[i][0]);
+  if(!ytReady||!ytPlayer){pendingSong=i;return;}
+  ytPlayer.loadVideoById(SONGS[i][1]);
+  if(typeof mcSync==='function')setTimeout(mcSync,300);
 }
 $('music').onclick=e=>{
   initAudio();stopMusic();
   musicOn=true;e.currentTarget.setAttribute('aria-pressed','true');
   playSong(Math.floor(Math.random()*SONGS.length));
 };
-
-function mcSync(){const b=$('mcPlay');if(b)b.textContent=(songAudio&&!songAudio.paused)?'⏸':'▶';}
+$('music').ondblclick=e=>{
+  musicOn=false;e.currentTarget.setAttribute('aria-pressed','false');
+  if(ytPlayer&&ytReady)ytPlayer.stopVideo();
+  if(songToast)songToast.style.opacity='0';
+  if(typeof mcSync==='function')mcSync();
+};
+function mcSync(){const b=$('mcPlay');if(b)b.textContent=(ytPlayer&&ytReady&&ytPlayer.getPlayerState&&ytPlayer.getPlayerState()===1)?'⏸':'▶';}
 if($('mcPlay'))$('mcPlay').onclick=()=>{
   initAudio();
-  if(!songAudio||!songAudio.src){playSong(Math.floor(Math.random()*SONGS.length));}
-  else if(songAudio.paused){songAudio.play().catch(()=>{});}
-  else{songAudio.pause();}
+  if(!ytPlayer||!ytReady||lastSong<0){playSong(Math.floor(Math.random()*SONGS.length));}
+  else if(ytPlayer.getPlayerState()===1){ytPlayer.pauseVideo();}
+  else{ytPlayer.playVideo();}
   setTimeout(mcSync,60);
 };
 if($('mcNext'))$('mcNext').onclick=()=>{initAudio();playSong(lastSong+1);setTimeout(mcSync,60);};
 if($('mcPrev'))$('mcPrev').onclick=()=>{initAudio();playSong(lastSong-1);setTimeout(mcSync,60);};
 if($('mcStop'))$('mcStop').onclick=()=>{
-  if(songAudio){songAudio.pause();songAudio.currentTime=0;}
+  if(ytPlayer&&ytReady){ytPlayer.stopVideo();}
   musicOn=false;$('music').setAttribute('aria-pressed','false');
   if(songToast)songToast.style.opacity='0';mcSync();
 };
