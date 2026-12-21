@@ -239,6 +239,16 @@ header .tools{margin:0 auto;justify-content:center}
   font:inherit;font-weight:900;border:2.5px solid var(--ink);border-radius:999px;padding:7px 14px;
   background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
 </style>
+
+<style>
+/* Festive thin rotating border around whole page + setup theme */
+body::after{content:'';position:fixed;inset:0;z-index:55;pointer-events:none;border:4px solid transparent;
+  background:linear-gradient(transparent,transparent) padding-box,
+  conic-gradient(from var(--rb,0deg),#ff1744,#ff9100,#ffd600,#00c853,#2979ff,#aa00ff,#ff1744) border-box;
+  animation:rainbowSpin 4s linear infinite;opacity:.9}
+.overlay{background:linear-gradient(160deg,rgba(255,23,68,.16),rgba(255,214,0,.16),rgba(0,200,83,.16),rgba(41,121,255,.16))}
+.overlay .card{max-height:96dvh;overflow:auto}
+</style>
 </head>
 <body>
 <header>
@@ -300,6 +310,9 @@ header .tools{margin:0 auto;justify-content:center}
         <button class="btn" type="button" data-gcopy>লিংক কপি</button>
       </div>
     </div>
+    <div style="margin-top:10px;font-weight:800;color:#d62839">⚠️ এটা কাউরের খেলা। তাই সাবধান!</div>
+    <div style="margin-top:6px;font-size:.9rem;font-weight:700">🎵 খেলা শুরু হলেই গান বাজবে। বোর্ডের মাঝখানের বাটন দিয়ে গান আগে-পিছে, থামানো ও বন্ধ করা যাবে।</div>
+    <button class="btn" type="button" id="teamMode" style="margin-top:10px">👥 জোড়া খেলা (২ বনাম ২)</button>
     <div class="rules">৬ পড়লে গুটি বের হয় ও আবার চাল পাওয়া যায়। প্রতিপক্ষের গুটিকে কাটলে বা গুটি ঘরে পৌঁছালেও আবার চাল। রঙিন ঘর ও তারা চিহ্নিত ঘরে গুটি নিরাপদ। টানা তিনটি ৬ পড়লে চাল বাতিল।</div>
   </div>
 </div>
@@ -464,7 +477,8 @@ function startMusic(){stopMusic();musicTimer=setInterval(()=>{const f=MEL[mstep+
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 
 /* ---------- State ---------- */
-let seats={red:'human',green:'cpu',yellow:'cpu',blue:'cpu'};
+let seats={red:'human',green:'cpu',yellow:'cpu',blue:'cpu'};let teamMode=false;
+const TEAMMATE={red:'yellow',yellow:'red',green:'blue',blue:'green'};
 let active=[],tokens={},turn=0,ranks=[],gid=0,sixes=0;
 let rollResolver=null,pickResolver=null,movableSet=null;
 const tokEls={};
@@ -586,7 +600,7 @@ function wouldCapture(c,i,v){
 }
 function danger(c,np){ // enemies within 6 behind
   if(np>50)return 0;const ri=ringIdx(c,np);if(SAFE.has(ri))return 0;let n=0;
-  active.forEach(o=>{if(o===c)return;tokens[o].forEach(q=>{if(q<0||q>50)return;const oi=ringIdx(o,q);const d=(ri-oi+52)%52;if(d>=1&&d<=6)n++})});
+  active.forEach(o=>{if(o===c)return;if(teamMode&&TEAMMATE[c]===o)return;tokens[o].forEach(q=>{if(q<0||q>50)return;const oi=ringIdx(o,q);const d=(ri-oi+52)%52;if(d>=1&&d<=6)n++})});
   return n;
 }
 function cpuPick(c,v,moves){
@@ -726,6 +740,9 @@ function renderSeats(){
   $('warn').textContent=n<2?'কমপক্ষে ২ জন খেলোয়াড় দরকার':'';
   $('start').disabled=n<2;
 }
+if($('teamMode'))$('teamMode').onclick=()=>{teamMode=true;
+  seats={red:'human',yellow:'human',green:'cpu',blue:'cpu'};renderSeats();
+  $('teamMode').textContent='👥 জোড়া খেলা চালু: লাল+হলুদ বনাম সবুজ+নীল ✓';};
 $('start').onclick=()=>{initAudio();newGame();musicOn=true;playRandom();};
 $('again').onclick=()=>{initAudio();newGame();if(!ytPlayer||!ytReady||ytPlayer.getPlayerState()!==1)playRandom();};
 $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
@@ -1274,15 +1291,6 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
   });
   document.addEventListener('fullscreenchange',sync);
 })();
-</script>
-<button type="button" class="game-share" id="gameShare">🔗 শেয়ার</button>
-<script>
-document.getElementById('gameShare').addEventListener('click',function(){
-  var url='https://mdtamim528.github.io/portfolio/ludo.html';
-  if(navigator.share){navigator.share({title:'🎲 লুড্ডু খেলা',text:'লুড্ডু খেলা খেলুন!',url:url}).catch(function(){});}
-  else if(navigator.clipboard){navigator.clipboard.writeText(url);this.textContent='✓ লিংক কপি হয়েছে';
-    var b=this;setTimeout(function(){b.textContent='🔗 শেয়ার'},2000);}
-});
 </script>
 <div class="fs-credit">🎲 লুড্ডু খেলা · Developer: MD Tamim · mdtamim528.github.io/portfolio</div>
 
