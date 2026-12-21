@@ -1474,5 +1474,25 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
   if(cb)cb.addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(url);cb.textContent='✓ কপি হয়েছে';setTimeout(function(){cb.textContent='লিংক কপি';},2000);});
 })();
 </script>
+
+<style>
+/* Music player moved to top center beside visualizer, in a row */
+.music-center{position:static!important;transform:none!important;display:flex!important;
+  width:auto!important;aspect-ratio:auto!important;gap:6px;padding:4px 8px;border-radius:999px;
+  margin:4px auto 0;justify-content:center}
+.music-center button{width:34px!important;height:34px!important;aspect-ratio:auto!important}
+.music-center .mc-play{width:38px!important;height:38px!important}
+html,body{overflow-x:hidden}
+.fs-credit{position:fixed!important;bottom:2px!important;left:50%;transform:translateX(-50%)}
+.stage{padding-bottom:34px}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const mc=document.querySelector('.music-center');
+  const viz=document.querySelector('.viz');
+  if(mc&&viz&&viz.parentNode){viz.parentNode.insertBefore(mc,viz.nextSibling);}
+  else if(mc){document.querySelector('header').appendChild(mc);}
+});
+</script>
 </body>
 </html>
