@@ -828,6 +828,10 @@ paintMode();
 if($('teamMode'))$('teamMode').onclick=()=>{teamMode=true;
   seats={red:'human',yellow:'human',green:'cpu',blue:'cpu'};renderSeats();
   $('teamMode').textContent='👥 জোড়া খেলা চালু: লাল+হলুদ বনাম সবুজ+নীল ✓';};
+window.addEventListener('beforeunload',e=>{
+  if(!$('setup').classList.contains('hide'))return;
+  e.preventDefault();e.returnValue='খেলা বাতিল হয়ে যাবে।';
+});
 $('start').onclick=()=>{initAudio();newGame();musicOn=true;playRandom();};
 $('again').onclick=()=>{initAudio();newGame();if(!ytPlayer||!ytReady||ytPlayer.getPlayerState()!==1)playRandom();};
 $('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
