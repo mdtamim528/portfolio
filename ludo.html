@@ -330,15 +330,55 @@ function beep(f,d=.1,type='square',v=.1,delay=0,force=false){
   o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02);
 }
-const snd={
-  tick:()=>beep(1100+Math.random()*500,.03,'square',.05),
-  step:()=>beep(440,.06,'triangle',.12),
-  out:()=>{beep(520,.08,'triangle',.14);beep(780,.12,'triangle',.14,.08)},
-  cut:()=>{[500,380,260,160].forEach((f,i)=>beep(f,.14,'sawtooth',.13,i*.07))},
-  home:()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.16,'triangle',.15,i*.1))},
-  win:()=>{[523,659,784,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.14))},
-  none:()=>beep(180,.2,'sawtooth',.1)
+/* Sound themes */
+let soundTheme=localStorage.getItem('ludoSoundTheme')||'royal';
+const THEMES={
+  classic:{base:440,wave:'triangle',dice:900},
+  royal:{base:392,wave:'sine',dice:650},
+  arcade:{base:660,wave:'square',dice:1400},
+  soft:{base:330,wave:'sine',dice:500}
 };
+function noiseHit(delay=0,vol=.18,freq=1800,dur=.05){
+  if(!actx||!sfxOn)return;
+  const t=actx.currentTime+delay,len=Math.max(1,actx.sampleRate*dur);
+  const buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=actx.createBufferSource();src.buffer=buf;
+  const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.1;
+  const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f).connect(g).connect(actx.destination);src.start(t);
+}
+function diceSound(){
+  const th=THEMES[soundTheme]||THEMES.royal;
+  // rattling dice: several short noise clicks, then a landing thock + sparkle
+  [0,.07,.14,.22,.31].forEach((d,i)=>noiseHit(d,.16-i*.015,th.dice+Math.random()*700,.045));
+  noiseHit(.42,.28,320,.09);
+  beep(th.base*2,.09,th.wave,.1,.42);
+  beep(th.base*3,.12,th.wave,.07,.5);
+}
+const snd={
+  tick:()=>diceSound(),
+  step:()=>{const th=THEMES[soundTheme];noiseHit(0,.1,900,.04);beep(th.base,.06,th.wave,.1)},
+  out:()=>{const th=THEMES[soundTheme];[1,1.25,1.5].forEach((m,i)=>beep(th.base*m,.12,th.wave,.13,i*.07))},
+  cut:()=>{[500,380,260,160].forEach((f,i)=>beep(f,.14,'sawtooth',.12,i*.07));noiseHit(0,.2,500,.12)},
+  home:()=>{const th=THEMES[soundTheme];[1,1.25,1.5,2].forEach((m,i)=>beep(th.base*m,.18,th.wave,.14,i*.09))},
+  win:()=>{const th=THEMES[soundTheme];[1,1.25,1.5,1.25,1.5,2].forEach((m,i)=>beep(th.base*m,.24,th.wave,.15,i*.13))},
+  none:()=>beep(180,.2,'sawtooth',.09)
+};
+/* Bottom sound-theme selector */
+(function(){
+  const bar=document.createElement('div');
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);border:2.5px solid var(--ink);border-radius:999px;padding:5px 10px;box-shadow:3px 3px 0 var(--ink);max-width:96vw;flex-wrap:wrap;justify-content:center';
+  bar.innerHTML='<b style="font-size:.85rem">🔊 সাউন্ড থিম:</b>';
+  [['royal','👑 রয়্যাল'],['classic','🎲 ক্লাসিক'],['arcade','🕹️ আর্কেড'],['soft','🌿 সফট']].forEach(([key,label])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.theme=key;
+    b.style.cssText='font:inherit;font-weight:800;font-size:.82rem;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;background:#fff;color:var(--ink)';
+    b.onclick=()=>{initAudio();soundTheme=key;localStorage.setItem('ludoSoundTheme',key);paint();diceSound();};
+    bar.appendChild(b);
+  });
+  function paint(){bar.querySelectorAll('button').forEach(b=>b.style.background=b.dataset.theme===soundTheme?'var(--yellow)':'#fff');}
+  paint();document.body.appendChild(bar);
+})();
 const MEL=[392,0,440,494,523,0,494,440,392,330,0,392,440,0,330,0];
 function startMusic(){stopMusic();musicTimer=setInterval(()=>{const f=MEL[mstep++%MEL.length];if(f)beep(f,.22,'sine',.05,0,true)},260)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
