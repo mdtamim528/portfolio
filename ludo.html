@@ -271,6 +271,12 @@ body.music-playing .viz{display:flex}
 body.music-playing header>div:first-child img{animation:rainbowSpin 3s linear infinite,bassZoom .5s ease-in-out infinite alternate}
 @keyframes bassZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
 </style>
+
+<style>
+/* Logo, title, visualizer in one row */
+header>div:first-child{display:flex;align-items:center;gap:10px}
+.viz{position:static!important;inset:auto!important;height:38px;align-items:flex-end;z-index:auto}
+</style>
 </head>
 <body>
 <header>
@@ -810,7 +816,7 @@ let ytPlayer=null,ytReady=false,lastSong=-1,songToast=null,pendingSong=null;
     for(let i=0;i<16;i++){const bar=document.createElement('i');
       bar.style.animationDelay=(i*0.06)+'s';bar.style.animationDuration=(0.35+Math.random()*0.4)+'s';
       viz.appendChild(bar);}
-    wrap.appendChild(viz);
+    const h1=wrap.parentElement.querySelector('h1'); if(h1)h1.after(viz); else wrap.appendChild(viz);
   }
 })();
 window.onYouTubeIframeAPIReady=function(){
