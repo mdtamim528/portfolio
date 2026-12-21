@@ -1615,7 +1615,7 @@
       document.querySelectorAll('[data-al-en]').forEach(function (el) {
         el.setAttribute('aria-label', ar ? el.dataset.alAr : el.dataset.alEn);
       });
-      btn.textContent = ar ? 'English' : 'العربية';
+      btn.innerHTML = '<span class="mobile-label" style="margin:0 6px 0 0">Language</span>' + (ar ? 'English' : 'العربية');
       btn.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
     }
     btn.addEventListener('click', function () {
