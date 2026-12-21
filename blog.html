@@ -1091,18 +1091,57 @@
     <a href="blog.html" class="active"><i class="fas fa-pen-nib"></i> ব্লগ</a>
   </nav>
 
-  <section class="card soon" aria-label="শীঘ্রই আসছে">
-    <div class="soon-glow" aria-hidden="true"></div>
-    <div class="soon-icon"><i class="fas fa-pen-nib"></i></div>
-    <span class="soon-badge"><span class="dot"></span> শীঘ্রই আসছে</span>
-    <h1>ব্লগ শীঘ্রই আসছে</h1>
-    <p class="soon-text">আমার অভিজ্ঞতা, কাজের টিপস আর সহকর্মীদের সাথে কাটানো স্মৃতির কথা নিয়ে নতুন লেখা খুব শীঘ্রই এখানে প্রকাশিত হবে। সাথেই থাকুন।</p>
-    <div class="soon-emoji" aria-hidden="true"><span>✍️</span><span>📖</span><span>🌟</span></div>
-    <div class="actions" style="justify-content:center">
-      <a href="index.html" class="btn btn-primary"><i class="fas fa-house"></i> হোমে ফিরে যান</a>
-      <a href="https://wa.me/966534317989" class="btn btn-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> যোগাযোগ করুন</a>
+  <section class="card blog-head">
+    <h1>ব্লগ ও লেখালেখি</h1>
+    <p>আমার কাজের অভিজ্ঞতা, Timekeeper হিসেবে শেখা টিপস আর প্রবাস জীবনের কথা এখানে লিখি।</p>
+    <div class="chips" role="group" aria-label="বিষয় বেছে নিন">
+      <button type="button" class="chip on" data-filter="all">সব লেখা</button>
+      <button type="button" class="chip" data-filter="কাজের অভিজ্ঞতা">কাজের অভিজ্ঞতা</button>
+      <button type="button" class="chip" data-filter="Excel টিপস">Excel টিপস</button>
+      <button type="button" class="chip" data-filter="প্রবাস জীবন">প্রবাস জীবন</button>
     </div>
+    <input class="search" type="search" placeholder="লেখা খুঁজুন…" aria-label="লেখা খুঁজুন">
   </section>
+
+  <article class="card post" data-cat="কাজের অভিজ্ঞতা">
+    <div class="post-meta"><span class="post-tag">কাজের অভিজ্ঞতা</span><span>২১ ডিসেম্বর ২০২৬</span><span>৩ মিনিটে পড়া যাবে</span></div>
+    <h2>২০০০+ কর্মীর attendance সামলাতে গিয়ে যা শিখলাম</h2>
+    <p class="excerpt">বড় প্রজেক্টে Timekeeper-এর কাজ মানে শুধু হাজিরা গোনা নয় — প্রতিদিনের ছোট ভুল মাস শেষে বড় সমস্যা হয়ে দাঁড়ায়।</p>
+    <div class="full">
+      <p>সৌদি আরবের বড় প্রজেক্টে কাজ করতে গিয়ে দেখেছি, attendance-এর কাজে সবচেয়ে জরুরি হলো প্রতিদিনের হিসাব প্রতিদিনই মিলিয়ে ফেলা। আজকের ভুল আজ ঠিক করলে মাস শেষে timesheet বানানো অনেক সহজ হয়।</p>
+      <p>আমি প্রতিদিন তিনটা জিনিস মিলিয়ে দেখি — biometric রিপোর্ট, supervisor-এর manpower তালিকা, আর আগের দিনের অনুপস্থিতির হিসাব। এই তিনটা মিললেই বোঝা যায় কোথাও গরমিল আছে কিনা।</p>
+      <p>আরেকটা শিক্ষা হলো, overtime সবসময় অনুমোদনের পরেই হিসাব করা। এতে কোম্পানির অপ্রয়োজনীয় খরচ কমে, কর্মীরাও নিজের প্রাপ্য ঠিকমতো পায়।</p>
+    </div>
+    <button type="button" class="read-btn">আরও পড়ুন <i class="fas fa-chevron-down"></i></button>
+  </article>
+
+  <article class="card post" data-cat="Excel টিপস">
+    <div class="post-meta"><span class="post-tag">Excel টিপস</span><span>২১ ডিসেম্বর ২০২৬</span><span>২ মিনিটে পড়া যাবে</span></div>
+    <h2>Excel timesheet-এ ভুল কমানোর ৫টা সহজ উপায়</h2>
+    <p class="excerpt">VLOOKUP, Pivot Table আর কিছু ছোট অভ্যাস — এই দিয়েই মাসের timesheet-এর বেশিরভাগ ভুল ধরা যায়।</p>
+    <div class="full">
+      <p>১. কর্মীর ID দিয়ে VLOOKUP ব্যবহার করুন, নাম দিয়ে নয় — একই নামের কর্মী থাকলেই গরমিল হয়।</p>
+      <p>২. Pivot Table দিয়ে প্রতিদিনের মোট manpower মিলিয়ে দেখুন। সংখ্যা না মিললে সঙ্গে সঙ্গে বোঝা যায়।</p>
+      <p>৩. ঘণ্টার হিসাবের ঘরে formula রাখুন, হাতে লিখবেন না। হাতে লেখা সংখ্যাই সবচেয়ে বেশি ভুল হয়।</p>
+      <p>৪. অনুপস্থিতি আর ছুটির জন্য আলাদা রং ব্যবহার করুন, চোখে সহজে ধরা পড়ে।</p>
+      <p>৫. ফাইল পাঠানোর আগে মোট যোগফল আগের মাসের সঙ্গে মিলিয়ে দেখুন — অস্বাভাবিক বদল মানেই কোথাও ভুল আছে।</p>
+    </div>
+    <button type="button" class="read-btn">আরও পড়ুন <i class="fas fa-chevron-down"></i></button>
+  </article>
+
+  <article class="card post" data-cat="প্রবাস জীবন">
+    <div class="post-meta"><span class="post-tag">প্রবাস জীবন</span><span>২১ ডিসেম্বর ২০২৬</span><span>৩ মিনিটে পড়া যাবে</span></div>
+    <h2>দূর প্রবাসে থেকেও পরিবারের কাছাকাছি থাকা</h2>
+    <p class="excerpt">কাজের ব্যস্ততার মাঝেও প্রতিদিন পরিবারের খোঁজ নেওয়ার ছোট অভ্যাসটাই প্রবাসে সবচেয়ে বড় শক্তি।</p>
+    <div class="full">
+      <p>প্রবাসে দিন কাটে কাজ আর দায়িত্বের মধ্যে। তবু প্রতিদিন সকালে আর রাতে পরিবারের খোঁজ নেওয়ার অভ্যাসটা আমি ধরে রেখেছি — কেমন আছে, খাওয়া হয়েছে কিনা, এই ছোট কথাগুলোই দূরত্ব কমিয়ে দেয়।</p>
+      <p>সহকর্মীদের সঙ্গেও ভালো সম্পর্ক রাখা জরুরি। বড় প্রজেক্টে একা কাজ করা যায় না; supervisor, foreman আর সহকর্মীদের সহযোগিতাই কাজ সহজ করে।</p>
+      <p>আলহামদুলিল্লাহ, পরিশ্রম আর ধৈর্য থাকলে প্রবাসের কষ্টও একদিন সাফল্যের গল্প হয়ে যায়।</p>
+    </div>
+    <button type="button" class="read-btn">আরও পড়ুন <i class="fas fa-chevron-down"></i></button>
+  </article>
+
+  <p class="empty">এই খোঁজে কোনো লেখা পাওয়া যায়নি।</p>
 
   <footer>© ২০২৩ - <span id="yr">২০২৬</span> মোঃ তামিম। সর্বস্বত্ব সংরক্ষিত।</footer>
 </div>
@@ -1124,6 +1163,25 @@
     document.querySelectorAll('.card').forEach(function (c) {
       if (!io) return; c.classList.add('reveal'); io.observe(c);
     });
+
+    var chips=document.querySelectorAll('.chip'), search=document.querySelector('.search'),
+        posts=document.querySelectorAll('.post'), empty=document.querySelector('.empty'), filter='all';
+    function apply(){
+      var q=(search.value||'').trim().toLowerCase(), shown=0;
+      posts.forEach(function(post){
+        var ok=(filter==='all'||post.dataset.cat===filter)&&(!q||post.textContent.toLowerCase().indexOf(q)>-1);
+        post.style.display=ok?'':'none'; if(ok)shown++;
+      });
+      empty.style.display=shown?'none':'block';
+    }
+    chips.forEach(function(chip){chip.addEventListener('click',function(){
+      chips.forEach(function(c){c.classList.remove('on')});chip.classList.add('on');filter=chip.dataset.filter;apply();
+    });});
+    search.addEventListener('input',apply);
+    document.querySelectorAll('.read-btn').forEach(function(btn){btn.addEventListener('click',function(){
+      var post=btn.closest('.post');post.classList.toggle('open');
+      btn.firstChild.textContent=post.classList.contains('open')?'কম দেখুন ':'আরও পড়ুন ';
+    });});
   })();
 </script>
 </body>
