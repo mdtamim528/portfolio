@@ -409,6 +409,16 @@ header>div,header .tools{justify-content:flex-start!important;margin-left:0!impo
 .viz{position:absolute!important;right:10px;top:14px;margin:0!important}
 header{position:relative}
 </style>
+
+<style>
+/* Visualizer straight right side by border, never over logo */
+.viz{position:fixed!important;right:12px!important;left:auto!important;top:90px!important;z-index:8}
+/* Arrow fixed size, in empty gap, direction only changes */
+.pdock.act::before{font-size:40px!important;width:40px!important;height:40px!important;
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+#dock-red.act::before,#dock-blue.act::before{right:-44px!important;content:'⬅'!important}
+#dock-green.act::before,#dock-yellow.act::before{left:-44px!important;content:'➡'!important}
+</style>
 </head>
 <body>
 <header>
