@@ -1176,6 +1176,33 @@
   .menu-bar .search{width:170px;max-width:42vw;font-size:.86rem;padding:7px 12px;border-radius:999px;margin:0}
   @media(max-width:640px){.menu-bar .search{width:100%;max-width:none;order:3}}
 </style>
+<style>
+  /* ===== Responsive: mobile view + desktop grid ===== */
+  .wrap{max-width:820px}
+  section[aria-label="সাম্প্রতিক পোস্ট"] .post-card{margin-bottom:20px}
+  @media(min-width:900px){
+    .wrap{max-width:1180px;padding:36px 28px 64px}
+    section[aria-label="সাম্প্রতিক পোস্ট"]{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;align-items:start}
+    section[aria-label="সাম্প্রতিক পোস্ট"] .sec-title,
+    section[aria-label="সাম্প্রতিক পোস্ট"] .empty{grid-column:1/-1}
+    section[aria-label="সাম্প্রতিক পোস্ট"] .post-card{margin-bottom:0}
+    .folders{grid-template-columns:repeat(3,1fr)}
+    .menu-bar{padding:9px 16px}
+    .cover{min-height:230px}
+  }
+  @media(min-width:1280px){
+    section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(max-width:640px){
+    .wrap{padding:16px 12px 44px}
+    .menu{gap:2px}
+    .menu a{padding:6px 9px;font-size:.82rem}
+    .post-body{padding:18px}
+    .cover{min-height:210px}
+    .folders{grid-template-columns:repeat(2,1fr);gap:10px}
+    .folder{padding:14px}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
