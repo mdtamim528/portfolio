@@ -159,6 +159,14 @@ header,.players{width:min(720px,100%)}
 .music-center .mc-play{width:42px;height:42px;font-size:1rem;background:var(--yellow)}
 @media(max-width:640px){.music-center button{width:30px;height:30px}.music-center .mc-play{width:38px;height:38px}}
 </style>
+
+<style>
+/* Music buttons fitted inside board center triangles */
+.music-center{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:19%;aspect-ratio:1;
+  align-content:center;justify-items:center}
+.music-center button{width:88%;aspect-ratio:1;height:auto;font-size:.72rem;border-width:2px}
+.music-center .mc-play{width:96%;height:auto;font-size:.85rem}
+</style>
 </head>
 <body>
 <header>
