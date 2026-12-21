@@ -394,6 +394,21 @@ header .tools,header>div{justify-content:center!important}
 header>div:first-child{justify-content:flex-start!important;width:100%}
 .viz{margin-left:auto!important}
 </style>
+
+<style>
+/* Arrow same size everywhere, never overlaps other objects */
+.pdock.act::before{font-size:42px!important;line-height:1;width:42px;text-align:center;z-index:6}
+#dock-red.act::before,#dock-blue.act::before{right:-46px!important;animation:arrowLeft2 .55s ease-in-out infinite alternate}
+#dock-green.act::before,#dock-yellow.act::before{left:-46px!important;animation:arrowRight2 .55s ease-in-out infinite alternate}
+@keyframes arrowLeft2{from{right:-50px}to{right:-42px}}
+@keyframes arrowRight2{from{left:-50px}to{left:-42px}}
+/* Whole top block left, visualizer right */
+header{align-items:flex-start!important;width:100%}
+header>div,header .tools{justify-content:flex-start!important;margin-left:0!important}
+.music-center{margin-left:0!important}
+.viz{position:absolute!important;right:10px;top:14px;margin:0!important}
+header{position:relative}
+</style>
 </head>
 <body>
 <header>
