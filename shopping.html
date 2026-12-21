@@ -54,6 +54,36 @@ padding:9px 16px;border-radius:999px;background:#25d366;color:#06351b}
 .note{margin-top:26px;text-align:center;color:var(--soft);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
 footer{text-align:center;color:var(--muted);font-size:.88rem;margin-top:28px}
 @media(prefers-reduced-motion:reduce){.hero .bag{animation:none}}
+
+/* ===== Cart + order form ===== */
+.cart-btn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:500;border:none;cursor:pointer;
+background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:.95rem;padding:14px 20px;border-radius:999px;
+box-shadow:0 14px 34px -10px rgba(11,110,79,.65);display:inline-flex;gap:9px;align-items:center}
+.cart-btn .count{background:#fff;color:var(--brand);min-width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.add{border:1px solid var(--brand);background:transparent;color:var(--brand);font-family:inherit;font-weight:700;font-size:.88rem;
+padding:9px 14px;border-radius:999px;cursor:pointer}
+.add:hover{background:var(--brand);color:#fff}
+.order-box{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+.order-box h2{font-family:'Tiro Bangla',serif;font-weight:400;font-size:1.7rem;margin-bottom:6px}
+.order-box .sub{color:var(--soft);margin-bottom:18px}
+.cart-list{margin-bottom:18px}
+.cart-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-row .nm{flex:1;font-weight:600}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--brand);font-size:1rem;cursor:pointer}
+.remove{border:none;background:none;color:#c0392b;cursor:pointer;font-size:1rem}
+.cart-empty{color:var(--muted);text-align:center;padding:16px;border:1px dashed var(--line);border-radius:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:600;font-size:.9rem}
+.field input,.field textarea,.field select{font-family:inherit;font-size:.98rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--brand2);outline-offset:1px}
+.confirm{width:100%;margin-top:20px;border:none;cursor:pointer;background:#25d366;color:#06351b;font-family:inherit;
+font-weight:700;font-size:1.05rem;padding:16px;border-radius:999px;display:inline-flex;justify-content:center;gap:10px;align-items:center}
+.confirm:hover{filter:brightness(1.05)}
+.err{display:none;margin-top:12px;color:#c0392b;font-weight:600;text-align:center}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.order-box{padding:22px 18px}}
 </style>
 </head>
 <body>
@@ -81,6 +111,25 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;margin-top:28px}
   <div class="grid" id="grid"></div>
   <p class="empty">এই খোঁজে কোনো পণ্য পাওয়া যায়নি।</p>
 
+
+  <section class="order-box" id="order">
+    <h2>অর্ডার ফর্ম</h2>
+    <p class="sub">পণ্য কার্টে যোগ করুন, তথ্য দিন, তারপর “WhatsApp-এ অর্ডার কনফার্ম করুন” চাপলেই অর্ডারের বিবরণ WhatsApp-এ পাঠানোর জন্য তৈরি হয়ে যাবে।</p>
+    <div class="cart-list" id="cartList"><p class="cart-empty">কার্ট এখনো খালি। উপরে পণ্যের “কার্টে যোগ করুন” বাটনে চাপ দিন।</p></div>
+    <form id="orderForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="fName">আপনার নাম *</label><input id="fName" type="text" placeholder="পুরো নাম লিখুন" autocomplete="name"></div>
+        <div class="field"><label for="fPhone">মোবাইল নম্বর *</label><input id="fPhone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel"></div>
+        <div class="field full"><label for="fAddress">ডেলিভারির ঠিকানা *</label><textarea id="fAddress" rows="2" placeholder="শহর, এলাকা, রাস্তা / বিল্ডিং"></textarea></div>
+        <div class="field"><label for="fPay">পেমেন্টের ধরন</label>
+          <select id="fPay"><option>ক্যাশ অন ডেলিভারি</option><option>ব্যাংক ট্রান্সফার</option><option>WhatsApp-এ আলোচনা করে ঠিক করব</option></select></div>
+        <div class="field"><label for="fNote">অতিরিক্ত নোট</label><input id="fNote" type="text" placeholder="রং / সাইজ / অন্য কিছু"></div>
+      </div>
+      <button type="submit" class="confirm"><i class="fab fa-whatsapp"></i> WhatsApp-এ অর্ডার কনফার্ম করুন</button>
+      <p class="err" id="formErr"></p>
+    </form>
+  </section>
+
   <div class="note">
     <strong>অর্ডার করতে চান?</strong><br>
     পছন্দের পণ্যের “অর্ডার করুন” বাটনে চাপ দিলেই WhatsApp-এ মেসেজ যাবে। দাম আর ডেলিভারির বিস্তারিত সেখানেই জানিয়ে দেওয়া হবে।
@@ -105,9 +154,7 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;margin-top:28px}
     el.innerHTML='<div class="thumb '+p.cls+'"><i class="fas '+p.icon+'"></i></div><div class="body">'+
       '<span class="tag">'+p.cat+'</span><h2>'+p.name+'</h2><p>'+p.desc+'</p>'+
       '<div class="row"><span class="price">দাম জানতে মেসেজ করুন</span>'+
-      '<a class="order" target="_blank" rel="noopener" href="https://wa.me/966534317989?text='+
-      encodeURIComponent('আসসালামু আলাইকুম, আমি "'+p.name+'" পণ্যটা কিনতে চাই। দামটা জানাবেন?')+
-      '"><i class="fab fa-whatsapp"></i> অর্ডার করুন</a></div></div>';
+      '<button type="button" class="add" data-add="'+p.name+'"><i class="fas fa-cart-plus"></i> কার্টে যোগ করুন</button></div></div>';
     grid.appendChild(el);
   });
   var chips=document.querySelectorAll('.chip'),search=document.querySelector('.search'),
@@ -124,7 +171,59 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;margin-top:28px}
     chips.forEach(function(c){c.classList.remove('on')});chip.classList.add('on');filter=chip.dataset.filter;apply();
   });});
   search.addEventListener('input',apply);
+
+  var cart={};
+  var cartList=document.getElementById('cartList'),cartCount=document.getElementById('cartCount');
+  function bn(n){return n.toLocaleString('bn-BD',{useGrouping:false});}
+  function renderCart(){
+    var names=Object.keys(cart),total=0;
+    names.forEach(function(n){total+=cart[n];});
+    cartCount.textContent=bn(total);
+    if(!names.length){cartList.innerHTML='<p class="cart-empty">কার্ট এখনো খালি। উপরে পণ্যের “কার্টে যোগ করুন” বাটনে চাপ দিন।</p>';return;}
+    cartList.innerHTML=names.map(function(n){
+      return '<div class="cart-row"><span class="nm">'+n+'</span>'+
+      '<span class="qty"><button type="button" data-dec="'+n+'" aria-label="কমান">−</button><strong>'+bn(cart[n])+'</strong>'+
+      '<button type="button" data-inc="'+n+'" aria-label="বাড়ান">+</button></span>'+
+      '<button type="button" class="remove" data-del="'+n+'" aria-label="সরান"><i class="fas fa-trash"></i></button></div>';
+    }).join('');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-add],[data-inc],[data-dec],[data-del]');if(!b)return;
+    if(b.dataset.add){cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;}
+    if(b.dataset.inc){cart[b.dataset.inc]++;}
+    if(b.dataset.dec){cart[b.dataset.dec]--;if(cart[b.dataset.dec]<=0)delete cart[b.dataset.dec];}
+    if(b.dataset.del){delete cart[b.dataset.del];}
+    renderCart();
+  });
+  document.getElementById('cartBtn').addEventListener('click',function(){
+    document.getElementById('order').scrollIntoView({behavior:'smooth'});
+  });
+  document.getElementById('orderForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=document.getElementById('formErr');
+    var name=document.getElementById('fName').value.trim(),
+        phone=document.getElementById('fPhone').value.trim(),
+        addr=document.getElementById('fAddress').value.trim(),
+        pay=document.getElementById('fPay').value,
+        note=document.getElementById('fNote').value.trim(),
+        names=Object.keys(cart);
+    function fail(m){err.textContent=m;err.style.display='block';}
+    if(!names.length)return fail('আগে কার্টে অন্তত একটা পণ্য যোগ করুন।');
+    if(!name)return fail('আপনার নাম লিখুন।');
+    if(phone.replace(/[^0-9]/g,'').length<9)return fail('সঠিক মোবাইল নম্বর লিখুন।');
+    if(!addr)return fail('ডেলিভারির ঠিকানা লিখুন।');
+    err.style.display='none';
+    var lines=['আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।','',
+      'পণ্য:'].concat(names.map(function(n){return '• '+n+' × '+cart[n];}))
+      .concat(['','নাম: '+name,'মোবাইল: '+phone,'ঠিকানা: '+addr,'পেমেন্ট: '+pay]);
+    if(note)lines.push('নোট: '+note);
+    lines.push('','দাম আর ডেলিভারির বিস্তারিত জানাবেন, ধন্যবাদ।');
+    window.open('https://wa.me/966534317989?text='+encodeURIComponent(lines.join('\n')),'_blank');
+  });
+  renderCart();
+
 })();
 </script>
+<button type="button" class="cart-btn" id="cartBtn"><i class="fas fa-cart-shopping"></i> কার্ট <span class="count" id="cartCount">০</span></button>
 </body>
 </html>
