@@ -1,0 +1,18 @@
+{
+  "name": "লুড্ডু খেলা",
+  "short_name": "লুড্ডু",
+  "description": "বন্ধুদের সাথে মজার লুড্ডু খেলা",
+  "lang": "bn",
+  "start_url": "ludo.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fff4dc",
+  "theme_color": "#fff4dc",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

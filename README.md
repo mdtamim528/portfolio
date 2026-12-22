@@ -1,2 +1,11 @@
-# portfolio
-Personal profile of Md Tamim — Timekeeper &amp; Document Controller based in Saudi Arabia, sharing my work, skills and projects.
+# লুড্ডু খেলা
+
+ফাইল তালিকা (সবগুলো একই ফোল্ডারে রাখুন, যেমন `portfolio/`):
+
+- `ludo.html` — মূল গেম
+- `manifest.webmanifest` — মোবাইলে "Add to Home Screen" / অ্যাপের মতো ইনস্টল
+- `sw.js` — সার্ভিস ওয়ার্কার (অফলাইনে গেম খোলা)
+- `icons/` — অ্যাপ আইকন (192 ও 512, সাধারণ ও maskable)
+
+GitHub Pages-এ আপলোড করলে (HTTPS) ইনস্টল ও অফলাইন সাপোর্ট নিজে থেকেই চালু হবে।
+`ludo.html`-এর "হোম" বাটন `index.html`-এ যায়, তাই ওই ফোল্ডারে `index.html` থাকতে হবে।
