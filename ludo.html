@@ -419,6 +419,22 @@ header{position:relative}
 #dock-red.act::before,#dock-blue.act::before{right:-44px!important;content:'⬅'!important}
 #dock-green.act::before,#dock-yellow.act::before{left:-44px!important;content:'➡'!important}
 </style>
+
+<style>
+/* Desktop beautiful layout, mobile stays */
+@media(min-width:900px){
+  body{max-width:900px;margin:0 auto;padding:10px 20px 40px}
+  header{width:100%}
+  .stage{width:min(640px,92vw)!important;margin:0 auto}
+  h1{font-size:2.2rem}
+  .dice{width:64px;height:64px}
+  .viz{right:calc(50% - 430px)!important}
+}
+@media(max-width:899px){
+  body{max-width:100%;padding:6px 8px 36px}
+  .stage{width:min(96vw,560px)!important;margin:0 auto}
+}
+</style>
 </head>
 <body>
 <header>
