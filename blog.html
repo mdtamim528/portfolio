@@ -1632,5 +1632,34 @@
 (function(){var y=new Date().getFullYear();
   document.getElementById('devYearBlog').textContent=y>2026?('2026–'+y):'2026';})();
 </script>
+
+<style>
+.pagination{display:flex;gap:8px;justify-content:center;margin:26px 0;flex-wrap:wrap}
+.pagination button{min-width:42px;height:42px;border-radius:12px;border:2px solid #1d1b2f;
+  background:#fff;font-weight:900;cursor:pointer;font-size:1rem}
+.pagination button.cur{background:#00a651;color:#fff}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const sec=document.querySelector('section[aria-label="সাম্প্রতিক পোস্ট"]');
+  if(!sec)return;
+  const cards=[...sec.querySelectorAll('.post-card')];
+  const per=5,pages=Math.ceil(cards.length/per);
+  if(pages<=1)return;
+  const nav=document.createElement('div');nav.className='pagination';
+  sec.after(nav);
+  function show(pg){
+    cards.forEach((c,i)=>{c.style.display=(i>=pg*per&&i<(pg+1)*per)?'':'none'});
+    nav.innerHTML='';
+    for(let i=0;i<pages;i++){
+      const b=document.createElement('button');b.textContent=i+1;
+      if(i===pg)b.className='cur';
+      b.onclick=()=>{show(i);sec.scrollIntoView({behavior:'smooth'})};
+      nav.appendChild(b);
+    }
+  }
+  show(0);
+});
+</script>
 </body>
 </html>
