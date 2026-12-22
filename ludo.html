@@ -87,22 +87,20 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
 .pdock.act{opacity:1;transform:scale(1.05)}
 .done-badge{font-weight:800;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:0 10px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
 .pdock.right .done-badge{order:-1}
-.dice{width:62px;height:62px;flex:none;border:3px solid var(--ink);border-radius:15px;background:linear-gradient(145deg,#fff,#f1ede0);
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;cursor:default;
-  box-shadow:5px 6px 0 var(--c),inset -4px -5px 8px rgba(0,0,0,.12),inset 4px 5px 8px rgba(255,255,255,.9);transition:transform .18s,box-shadow .18s}
+.dice{width:62px;height:62px;flex:none;border:3px solid var(--ink);border-radius:15px;background:#fff;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;cursor:default;box-shadow:none;transition:transform .18s,border-color .18s}
 .dice b{border-radius:50%}
-.dice b.d{background:radial-gradient(circle at 35% 30%,#555,#111 70%);box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
-.dice.ready{cursor:pointer;animation:ready .7s ease-in-out infinite alternate}
-@keyframes ready{from{transform:scale(1);box-shadow:5px 6px 0 var(--c),0 0 0 0 rgba(255,214,0,0)}to{transform:scale(1.1) rotate(-3deg);box-shadow:5px 6px 0 var(--c),0 0 26px 7px rgba(255,214,0,.95)}}
+.dice b.d{background:var(--ink)}
+.dice.ready{cursor:pointer;border-color:var(--c);animation:ready .7s ease-in-out infinite alternate}
+@keyframes ready{from{transform:scale(1)}to{transform:scale(1.1) rotate(-3deg)}}
 .dice.rolling{animation:diceToss .63s cubic-bezier(.3,.7,.4,1)!important;position:relative;z-index:9}
 @keyframes diceToss{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-46px) rotate(540deg)}65%{transform:translateY(-30px) rotate(900deg)}100%{transform:translateY(0) rotate(1080deg)}}
 /* turn indicator arrow, toward board */
-.pdock.act::before{content:'';width:0;height:0;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;
-  border:11px solid transparent}
-#dock-red.act::before,#dock-blue.act::before{left:calc(100% + 8px);border-left:16px solid var(--c);border-right:0;animation:nudgeR .6s ease-in-out infinite alternate}
-#dock-green.act::before,#dock-yellow.act::before{right:calc(100% + 8px);border-right:16px solid var(--c);border-left:0;animation:nudgeL .6s ease-in-out infinite alternate}
-@keyframes nudgeR{to{transform:translate(6px,-50%)}}
-@keyframes nudgeL{to{transform:translate(-6px,-50%)}}
+.pdock.act::before{content:'';width:0;height:0;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;border:11px solid transparent}
+#dock-red.act::before,#dock-blue.act::before{left:calc(100% + 8px);border-right:16px solid var(--c);border-left:0;animation:nudgeL .6s ease-in-out infinite alternate}
+#dock-green.act::before,#dock-yellow.act::before{right:calc(100% + 8px);border-left:16px solid var(--c);border-right:0;animation:nudgeR .6s ease-in-out infinite alternate}
+@keyframes nudgeL{to{transform:translate(-7px,-50%)}}
+@keyframes nudgeR{to{transform:translate(7px,-50%)}}
 /* ---------- board ---------- */
 #board-wrap{width:100%;aspect-ratio:1;position:relative;border-radius:12px;border:4px solid var(--ink);background:#fff;
   box-shadow:8px 10px 0 var(--ink),0 28px 50px -20px rgba(29,27,47,.5);overflow:visible}
@@ -485,19 +483,19 @@ function layout(snap){
     const n=arr.length;
     arr.forEach(([c,i,x,y],j)=>{
       let dx=0,dy=0,sc=1;
-      if(n>1){sc=n>2?.62:.72;const cols=n>2?2:2;const a=n===2?[[-.16,0],[.16,0]][j]:[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]][j];dx=a[0];dy=a[1]}
+      if(n>1){sc=n>2?.62:.72;const cols=n>2?2:2;if(n>4)sc=.5;const a=n===2?[[-.16,0],[.16,0]][j]:(n<=4?[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]][j]:[[-.2,-.2],[0,-.2],[.2,-.2],[-.1,.1],[.1,.1],[-.2,.25],[0,.25],[.2,.25]][j%8]);dx=a[0];dy=a[1]}
       const g=tokEls[c][i];
       g.style.transform=`translate(${x+dx}px,${y+dy}px)`;
       g.firstChild.parentNode.style.setProperty('--sc',sc);
       g.setAttribute('data-n',n);
       // scale around cell centre
-      g.style.transform=`translate(${x+dx+.5*(1-sc*1.3)}px,${y+dy-.45+.5*(1-sc*1.3)}px) scale(${sc*1.3})`;
+      g.style.transform=`translate(${x+dx+.5*(1-sc*1.6)}px,${y+dy+.75-sc*1.6}px) scale(${sc*1.6})`;
     });
   });
 }
 function moveTokenTo(c,i,x,y){
   const g=tokEls[c][i];
-  g.style.transform=`translate(${x+.5*(1-1.3)}px,${y-.45+.5*(1-1.3)}px) scale(1.3)`;
+  g.style.transform=`translate(${x+.5*(1-1.6)}px,${y+.75-1.6}px) scale(1.6)`;
   svg.appendChild(g);
   const inner=g.firstChild;
   if(inner&&inner.animate){
