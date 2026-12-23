@@ -1236,7 +1236,15 @@ body::before{filter:blur(6px) saturate(.75) brightness(1.05)!important}
 .pagination button{background:#fff;color:#111827;border:2px solid #1d1b2f}
 footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:10px;margin:18px auto;max-width:640px;text-align:center;color:#111827!important;font-weight:700}
 </style>
-<style>body::after{content:"";position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:-1;pointer-events:none}</style></head>
+<style>body::after{content:"";position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:-1;pointer-events:none}</style><style>
+@media(min-width:900px){
+ .wrap,main,.container{max-width:min(1600px,96vw)!important;width:96vw!important;margin-left:auto!important;margin-right:auto!important}
+ section[aria-label="সাম্প্রতিক পোস্ট"]{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:22px!important}
+}
+@media(min-width:1280px){
+ section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(3,1fr)!important}
+}
+</style></head>
 <body>
 <div class="wrap">
 
