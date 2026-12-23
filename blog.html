@@ -1244,6 +1244,14 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 @media(min-width:1280px){
  section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(3,1fr)!important}
 }
+</style><style>
+/* Categories drawer */
+.cat-drawer{position:fixed;top:0;left:-320px;width:min(300px,86vw);height:100dvh;background:#fff;z-index:1000;transition:left .3s ease;box-shadow:4px 0 24px rgba(0,0,0,.25);padding:18px;overflow:auto}
+.cat-drawer.open{left:0}
+.cat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:none}
+.cat-overlay.show{display:block}
+.cat-drawer h3{margin:0 0 14px;font-size:1.2rem}
+.cat-drawer button{width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:700;cursor:pointer}
 </style></head>
 <body>
 <div class="wrap">
@@ -1764,5 +1772,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   show(0);
 });
 </script>
-</body>
+<div class="cat-overlay" id="catOverlay"></div><aside class="cat-drawer" id="catDrawer"><h3>📂 বিভাগসমূহ</h3><div id="catDrawerList"></div></aside>
+<script>
+(function(){
+ var drawer=document.getElementById('catDrawer'),ov=document.getElementById('catOverlay'),list=document.getElementById('catDrawerList');
+ function close(){drawer.classList.remove('open');ov.classList.remove('show')}
+ ov.onclick=close;
+ document.addEventListener('click',function(e){
+   var t=e.target.closest('button');
+   if(t && t.textContent.includes('বিভাগসমূহ')){
+     e.preventDefault();e.stopPropagation();
+     if(!list.children.length){
+       document.querySelectorAll('.folder,.category,.cat-btn,[data-cat]').forEach(function(b){
+         var c=document.createElement('button');c.textContent=b.textContent.trim().replace(/\s+/g,' ');
+         c.onclick=function(){b.click();close();};
+         list.appendChild(c);
+       });
+     }
+     drawer.classList.add('open');ov.classList.add('show');
+   }
+ },true);
+})();
+</script></body>
 </html>
