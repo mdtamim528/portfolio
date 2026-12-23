@@ -1779,7 +1779,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function close(){drawer.classList.remove('open');ov.classList.remove('show')}
  ov.onclick=close;
  document.addEventListener('click',function(e){
-   var t=e.target.closest('button');
+   var t=e.target.closest('#catToggle,button');
    if(t && t.textContent.includes('বিভাগসমূহ')){
      e.preventDefault();e.stopPropagation();
      if(!list.children.length){
