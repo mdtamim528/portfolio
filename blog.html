@@ -1783,7 +1783,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(t && t.textContent.includes('বিভাগসমূহ')){
      e.preventDefault();e.stopPropagation();
      if(!list.children.length){
-       document.querySelectorAll('.folder,.category,.cat-btn,[data-cat]').forEach(function(b){
+       document.querySelectorAll('.folders .folder').forEach(function(b){
          var c=document.createElement('button');c.textContent=b.textContent.trim().replace(/\s+/g,' ');
          c.onclick=function(){b.click();close();};
          list.appendChild(c);
