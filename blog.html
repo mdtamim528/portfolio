@@ -1727,7 +1727,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const sec=document.querySelector('section[aria-label="সাম্প্রতিক পোস্ট"]');
   if(!sec)return;
   const cards=[...sec.querySelectorAll('.post-card')];
-  const per=5,pages=Math.ceil(cards.length/per);
+  const per=6,pages=Math.ceil(cards.length/per);
   if(pages<=1)return;
   const nav=document.createElement('div');nav.className='pagination';
   sec.after(nav);
