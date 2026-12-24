@@ -412,7 +412,11 @@ function masterOut(){
   const comp=actx.createDynamicsCompressor();
   comp.threshold.value=-18;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.18;
   const gain=actx.createGain();gain.gain.value=1.15;
-  comp.connect(gain).connect(actx.destination);_master=comp;return _master;
+  comp.connect(gain).connect(actx.destination);
+  try{const conv=actx.createConvolver(),len=actx.sampleRate*.35,buf=actx.createBuffer(2,len,actx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
+  conv.buffer=buf;const wet=actx.createGain();wet.gain.value=.18;comp.connect(conv).connect(wet).connect(actx.destination);}catch(e){}
+  _master=comp;return _master;
 }
 function slide(f1,f2,d=.18,type='sine',v=.14,delay=0){
   if(!actx||!sfxOn)return;
@@ -439,19 +443,25 @@ function diceSound(){
   if(soundTheme==='drum'){[0,.12,.24,.38].forEach((d,i)=>{noiseHit(d,.22,300,.08);beep(120-i*10,.12,'sine',.2,d)});return;}
   if(soundTheme==='nature'){[0,.1,.2,.32].forEach(d=>noiseHit(d,.08,2400,.07));slide(900,1400,.18,'sine',.08,.4);return;}
   // rattling dice: several short noise clicks, then a landing thock + sparkle
-  [0,.07,.14,.22,.31].forEach((d,i)=>noiseHit(d,.16-i*.015,th.dice+Math.random()*700,.045));
+  [0,.06,.12,.19,.27,.36].forEach((d,i)=>{noiseHit(d,.18-i*.018,th.dice+Math.random()*900,.04);noiseHit(d+.02,.08,3400+Math.random()*1200,.02)});
   noiseHit(.42,.28,320,.09);
   beep(th.base*2,.09,th.wave,.1,.42);
   beep(th.base*3,.12,th.wave,.07,.5);
 }
+let hopN=0;
 const snd={
   tick:()=>diceSound(),
-  step:()=>{const th=THEMES[soundTheme];noiseHit(0,.1,900,.04);beep(th.base,.06,th.wave,.1)},
-  out:()=>{const th=THEMES[soundTheme];[1,1.25,1.5].forEach((m,i)=>beep(th.base*m,.12,th.wave,.13,i*.07))},
-  cut:()=>{[500,380,260,160].forEach((f,i)=>beep(f,.14,'sawtooth',.12,i*.07));noiseHit(0,.2,500,.12)},
-  home:()=>{const th=THEMES[soundTheme];[1,1.25,1.5,2].forEach((m,i)=>beep(th.base*m,.18,th.wave,.14,i*.09))},
-  win:()=>{const th=THEMES[soundTheme];[1,1.25,1.5,1.25,1.5,2].forEach((m,i)=>beep(th.base*m,.24,th.wave,.15,i*.13))},
-  none:()=>beep(180,.2,'sawtooth',.09)
+  step:()=>{const th=THEMES[soundTheme]||THEMES.royal;hopN=(hopN+1)%6;const f=th.base*(1+hopN*.09);
+    slide(f*.7,f*1.5,.09,'sine',.16);noiseHit(0,.06,2200,.025);beep(f*2,.05,'triangle',.05,.01)},
+  out:()=>{const th=THEMES[soundTheme]||THEMES.royal;[1,1.335,1.5,2].forEach((m,i)=>{beep(th.base*m,.16,'triangle',.14,i*.06);beep(th.base*m*2,.1,'sine',.05,i*.06)});noiseHit(0,.08,3000,.04)},
+  cut:()=>{slide(900,180,.28,'sawtooth',.1);noiseHit(0,.3,700,.16);noiseHit(.05,.2,2400,.08);
+    [392,311,233,155].forEach((f,i)=>beep(f,.18,'square',.09,i*.08));beep(70,.3,'sine',.28,.02)},
+  home:()=>{const th=THEMES[soundTheme]||THEMES.royal;[1,1.25,1.5,2,2.5,3].forEach((m,i)=>{beep(th.base*m,.3,'sine',.14,i*.08);beep(th.base*m*2,.2,'triangle',.05,i*.08)});noiseHit(.4,.07,5000,.12)},
+  win:()=>{const th=THEMES[soundTheme]||THEMES.royal;
+    [[1,1.25,1.5],[1.125,1.335,1.687],[1.25,1.5,2],[2,2.5,3]].forEach((chord,i)=>chord.forEach(m=>beep(th.base*m,.5,'triangle',.11,i*.22)));
+    [0,.22,.44,.66].forEach(d=>noiseHit(d,.1,4200,.09));[2,2.5,3,4].forEach((m,i)=>beep(th.base*m,.35,'sine',.1,.7+i*.1))},
+  turn:()=>{beep(880,.09,'sine',.09);beep(1318,.14,'sine',.08,.08)},
+  none:()=>{slide(300,170,.22,'triangle',.1);beep(155,.18,'sine',.09,.05)}
 };
 
 const MEL=[392,0,440,494,523,0,494,440,392,330,0,392,440,0,330,0];
