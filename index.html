@@ -1353,7 +1353,7 @@
       <label>Your name <input type="text" name="sender" required></label>
       <label>Your email <input type="email" name="reply" required></label>
       <label>Your message <textarea name="text" required></textarea></label>
-      <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i> Send Message</button>
+      <button class="btn btn-primary" type="submit"><i class="fab fa-whatsapp"></i> Send Message</button>
     </form>
   </section>
 
@@ -1767,7 +1767,7 @@
     window.__copyRefresh();
   })();
 
-  // ---- Message form (opens the visitor's email app) ----
+  // ---- Message form (opens WhatsApp to Tamim's username) ----
   (function () {
     var f = document.getElementById('msgForm');
     if (!f) return;
@@ -1776,9 +1776,8 @@
       var name = f.elements.namedItem('sender').value.trim();
       var mail = f.elements.namedItem('reply').value.trim();
       var msg = f.elements.namedItem('text').value.trim();
-      var body = msg + '\n\nFrom: ' + name + ' (' + mail + ')';
-      location.href = 'mailto:tamimtalukdar663@gmail.com?subject=' +
-        encodeURIComponent('CV enquiry from ' + name) + '&body=' + encodeURIComponent(body);
+      var body = 'CV enquiry from ' + name + '\n\n' + msg + '\n\nFrom: ' + name + ' (' + mail + ')';
+      window.open('https://wa.me/mdtamim_wa7989?text=' + encodeURIComponent(body), '_blank', 'noopener');
     });
   })();
   // ---- Share button (native share sheet, or a menu of platforms) ----
