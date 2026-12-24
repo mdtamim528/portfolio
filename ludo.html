@@ -220,7 +220,7 @@ body.playing .board-col{width:min(100%,640px,calc(100dvh - 235px))}
       <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
       <button class="btn" id="sfx" title="সাউন্ড" aria-label="সাউন্ড" aria-pressed="true">🔊</button>
       <select class="btn" id="soundThemeSel" title="সাউন্ড থিম" aria-label="সাউন্ড থিম">
-        <option value="royal">👑</option><option value="classic">🎲</option><option value="arcade">🕹️</option><option value="soft">🌿</option>
+        <option value="pro">⭐</option><option value="royal">👑</option><option value="classic">🎲</option><option value="arcade">🕹️</option><option value="soft">🌿</option>
         <option value="funny">🤣</option><option value="cartoon">🐸</option><option value="drum">🥁</option><option value="nature">🌧️</option>
       </select>
       <button class="btn" id="menu" title="লুডু হোমপেজ" aria-label="লুডু হোমপেজ">⚙ সেটিং</button>
@@ -387,7 +387,16 @@ function drawBoard(){
 
 /* ---------- Audio ---------- */
 let actx=null,sfxOn=true,musicOn=false,musicTimer=null,mstep=0;
-function initAudio(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume()}
+let _pad=null,_padGain=null;
+function ambientPad(){
+  if(!actx||_pad)return;
+  try{_padGain=actx.createGain();_padGain.gain.value=.012;_padGain.connect(masterOut());
+  _pad=[261.63,329.63,392].map((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();
+    o.type='sine';o.frequency.value=f;g.gain.value=.33;lfo.frequency.value=.07+i*.03;lg.gain.value=.12;
+    lfo.connect(lg).connect(g.gain);o.connect(g).connect(_padGain);o.start();lfo.start();return o});}catch(e){}
+  setInterval(()=>{if(_padGain)_padGain.gain.setTargetAtTime((sfxOn&&soundTheme==='pro')?(musicOn?.004:.012):0,actx.currentTime,.6)},1000);
+}
+function initAudio(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();if(actx)ambientPad()}
 function beep(f,d=.1,type='square',v=.1,delay=0,force=false){
   if(!actx||(!sfxOn&&!force))return;
   const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
@@ -395,8 +404,9 @@ function beep(f,d=.1,type='square',v=.1,delay=0,force=false){
   o.connect(g).connect(masterOut());o.start(t);o.stop(t+d+.02);
 }
 /* Sound themes */
-let soundTheme=localStorage.getItem('ludoSoundTheme')||'royal';
+let soundTheme=localStorage.getItem('ludoSoundTheme2')||'pro';
 const THEMES={
+  pro:{base:523.25,wave:'sine',dice:1100},
   classic:{base:440,wave:'triangle',dice:900},
   royal:{base:392,wave:'sine',dice:650},
   arcade:{base:660,wave:'square',dice:1400},
@@ -412,7 +422,9 @@ function masterOut(){
   const comp=actx.createDynamicsCompressor();
   comp.threshold.value=-18;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.18;
   const gain=actx.createGain();gain.gain.value=1.15;
-  comp.connect(gain).connect(actx.destination);
+  const low=actx.createBiquadFilter();low.type='lowshelf';low.frequency.value=180;low.gain.value=3;
+  const high=actx.createBiquadFilter();high.type='highshelf';high.frequency.value=6500;high.gain.value=2.5;
+  comp.connect(low).connect(high).connect(gain).connect(actx.destination);
   try{const conv=actx.createConvolver(),len=actx.sampleRate*.35,buf=actx.createBuffer(2,len,actx.sampleRate);
   for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
   conv.buffer=buf;const wet=actx.createGain();wet.gain.value=.18;comp.connect(conv).connect(wet).connect(actx.destination);}catch(e){}
@@ -442,24 +454,26 @@ function diceSound(){
   if(soundTheme==='cartoon'){slide(500,1100,.12,'triangle',.14,0);slide(1100,600,.12,'triangle',.14,.14);slide(700,1500,.16,'sine',.14,.3);noiseHit(.48,.15,1600,.05);return;}
   if(soundTheme==='drum'){[0,.12,.24,.38].forEach((d,i)=>{noiseHit(d,.22,300,.08);beep(120-i*10,.12,'sine',.2,d)});return;}
   if(soundTheme==='nature'){[0,.1,.2,.32].forEach(d=>noiseHit(d,.08,2400,.07));slide(900,1400,.18,'sine',.08,.4);return;}
-  // rattling dice: several short noise clicks, then a landing thock + sparkle
-  [0,.06,.12,.19,.27,.36].forEach((d,i)=>{noiseHit(d,.18-i*.018,th.dice+Math.random()*900,.04);noiseHit(d+.02,.08,3400+Math.random()*1200,.02)});
-  noiseHit(.42,.28,320,.09);
+  // rattling dice: layered plastic clicks + wooden body knock, landing tok + sparkle
+  [0,.055,.11,.175,.25,.335].forEach((d,i)=>{noiseHit(d,.2-i*.02,th.dice+Math.random()*900,.035);noiseHit(d+.018,.09,3600+Math.random()*1400,.018);beep(210-i*12,.045,'sine',.07,d)});
+  noiseHit(.42,.32,300,.1);beep(145,.14,'sine',.24,.42);
   beep(th.base*2,.09,th.wave,.1,.42);
   beep(th.base*3,.12,th.wave,.07,.5);
 }
 let hopN=0;
 const snd={
   tick:()=>diceSound(),
-  step:()=>{const th=THEMES[soundTheme]||THEMES.royal;hopN=(hopN+1)%6;const f=th.base*(1+hopN*.09);
-    slide(f*.7,f*1.5,.09,'sine',.16);noiseHit(0,.06,2200,.025);beep(f*2,.05,'triangle',.05,.01)},
+  step:()=>{const th=THEMES[soundTheme]||THEMES.pro;hopN=(hopN+1)%6;const f=th.base*(1+hopN*.07);
+    slide(f*1.15,f*.72,.075,'sine',.2);noiseHit(0,.09,2600,.02);beep(f*2,.04,'triangle',.045,.008)},
+  safe:()=>{[1046.5,1568].forEach((f,i)=>{beep(f,.32,'sine',.11,i*.11);beep(f*2,.18,'sine',.035,i*.11)});noiseHit(.1,.04,5200,.06)},
   out:()=>{const th=THEMES[soundTheme]||THEMES.royal;[1,1.335,1.5,2].forEach((m,i)=>{beep(th.base*m,.16,'triangle',.14,i*.06);beep(th.base*m*2,.1,'sine',.05,i*.06)});noiseHit(0,.08,3000,.04)},
-  cut:()=>{slide(900,180,.28,'sawtooth',.1);noiseHit(0,.3,700,.16);noiseHit(.05,.2,2400,.08);
-    [392,311,233,155].forEach((f,i)=>beep(f,.18,'square',.09,i*.08));beep(70,.3,'sine',.28,.02)},
+  cut:()=>{slide(1100,220,.24,'sawtooth',.08);noiseHit(0,.32,650,.18);noiseHit(.04,.2,2600,.07);
+    [659,466].forEach((f,i)=>beep(f,.2,'triangle',.13,i*.11));beep(68,.34,'sine',.3,.02);slide(700,240,.34,'sine',.07,.16)},
   home:()=>{const th=THEMES[soundTheme]||THEMES.royal;[1,1.25,1.5,2,2.5,3].forEach((m,i)=>{beep(th.base*m,.3,'sine',.14,i*.08);beep(th.base*m*2,.2,'triangle',.05,i*.08)});noiseHit(.4,.07,5000,.12)},
   win:()=>{const th=THEMES[soundTheme]||THEMES.royal;
     [[1,1.25,1.5],[1.125,1.335,1.687],[1.25,1.5,2],[2,2.5,3]].forEach((chord,i)=>chord.forEach(m=>beep(th.base*m,.5,'triangle',.11,i*.22)));
-    [0,.22,.44,.66].forEach(d=>noiseHit(d,.1,4200,.09));[2,2.5,3,4].forEach((m,i)=>beep(th.base*m,.35,'sine',.1,.7+i*.1))},
+    [0,.22,.44,.66].forEach(d=>noiseHit(d,.1,4200,.09));[2,2.5,3,4].forEach((m,i)=>beep(th.base*m,.35,'sine',.1,.7+i*.1));
+    [0,.18,.36,.55,.75].forEach(d=>noiseHit(d,.05,900+Math.random()*700,.22))},
   turn:()=>{beep(880,.09,'sine',.09);beep(1318,.14,'sine',.08,.08)},
   none:()=>{slide(300,170,.22,'triangle',.1);beep(155,.18,'sine',.09,.05)}
 };
@@ -675,6 +689,7 @@ async function moveToken(c,i,v){
     document.body.appendChild(ce);setTimeout(()=>ce.remove(),2050);
     await sleep(350)}
   else layout();
+  if(!captured&&p>0&&p<=50&&SAFE.has(ringIdx(c,p))){snd.safe();await sleep(160)}
   if(p===56){finished=true;snd.home();await sleep(200)}
   renderChips();
   return {captured,finished};
@@ -779,7 +794,7 @@ $('tosetup').onclick=()=>{$('result').classList.add('hide');document.body.classL
 $('menu').onclick=()=>{if(confirm('লুডু হোমপেজে ফিরে যাবেন? চলমান খেলা বন্ধ হয়ে যাবে।')){gid++;rollResolver=null;pickResolver=null;document.body.classList.remove('playing');$('setup').classList.remove('hide')}};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
 (function(){const sel=$('soundThemeSel');if(sel){sel.value=soundTheme;
-  sel.onchange=()=>{initAudio();soundTheme=sel.value;localStorage.setItem('ludoSoundTheme',soundTheme);diceSound();};}})();
+  sel.onchange=()=>{initAudio();soundTheme=sel.value;localStorage.setItem('ludoSoundTheme2',soundTheme);diceSound();};}})();
 $('sfx').onclick=e=>{initAudio();sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',sfxOn);e.currentTarget.textContent=sfxOn?'🔊':'🔇'};
 /* Modern Bengali playlist via YouTube official videos */
 const SONGS=[
