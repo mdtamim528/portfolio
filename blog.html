@@ -1257,14 +1257,16 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 <div class="wrap">
 
   <header class="menu-bar">
+    <button type="button" class="cat-menu-btn" id="catMenuBtn" aria-label="বিভাগসমূহ মেনু" aria-expanded="false" aria-controls="catDrawer"><span></span><span></span><span></span></button>
     <a class="brand" href="index.html"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"><span>TAMIM 528 World<small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></span></a>
     <a class="ludo-top-btn" href="ludo.html" aria-label="লুড্ডু খেলা">🎲 লুড্ডু খেলা</a>
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
   </header>
 
-  <section id="categories" aria-label="বিভাগ">
-    <button type="button" class="cat-toggle" id="catToggle" aria-expanded="false"><span><i class="fas fa-folder-open"></i> বিভাগসমূহ</span><i class="fas fa-chevron-down"></i></button>
-    <div class="folders collapsed" id="folders">
+  <div class="cat-overlay" id="catOverlay" hidden></div>
+  <aside class="cat-drawer" id="catDrawer" aria-label="বিভাগসমূহ" aria-hidden="true">
+    <div class="cat-drawer-head"><span><i class="fas fa-folder-open"></i> বিভাগসমূহ</span><button type="button" class="cat-close-btn" id="catCloseBtn" aria-label="মেনু বন্ধ করুন">✕</button></div>
+    <div class="folders drawer-folders" id="folders">
       <button type="button" class="folder on" data-filter="all"><i class="fas fa-layer-group"></i><strong>সব পোস্ট</strong><small>সব বিষয় একসঙ্গে</small></button>
       <button type="button" class="folder" data-filter="কাজের অভিজ্ঞতা"><i class="fas fa-briefcase"></i><strong>কাজের অভিজ্ঞতা</strong><small>Timekeeper জীবন</small></button>
       <button type="button" class="folder" data-filter="Excel টিপস"><i class="fas fa-table"></i><strong>Excel টিপস</strong><small>Timesheet ও হিসাব</small></button>
@@ -1275,7 +1277,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       <button type="button" class="folder" data-filter="বাংলাদেশ"><i class="fas fa-map-location-dot"></i><strong>বাংলাদেশ</strong><small>দেশের গল্প ও জায়গা</small></button>
       <button type="button" class="folder" data-filter="শিক্ষা"><i class="fas fa-graduation-cap"></i><strong>শিক্ষা</strong><small>শিক্ষা ও পাঠ্যবই</small></button>
     </div>
-  </section>
+  </aside>
 
   <section aria-label="সাম্প্রতিক পোস্ট">
     <h2 class="sec-title">সাম্প্রতিক পোস্ট</h2>
@@ -1288,7 +1290,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       <div class="post-body">
         <h3>ছয় জেলা, ছয় নাম — মোরা সবাই বরিশাইল্যা</h3>
         <p class="excerpt">বরিশালের মানুষ, আপনার জেলাকে এক নামে কী বলে জানেন? ভোলা দ্বীপের রানী, পটুয়াখালী সাগরকন্যা, বরগুনা ইলিশের রাজ্য — ছয় জেলার ছয় পরিচিতি দেখে নিন…</p>
-        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, <strong>TAMIM 528 World</strong> পেজে আপনাকে স্বাগতম। বরিশালের মানুষ, আপনার জেলাকে এক নামে কী বলে জানেন? ছয় জেলার ছয়টা আলাদা পরিচিতি আছে — দেখুন তো, আপনারটা মেলে কিনা!</p>
+        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। বরিশালের মানুষ, আপনার জেলাকে এক নামে কী বলে জানেন? ছয় জেলার ছয়টা আলাদা পরিচিতি আছে — দেখুন তো, আপনারটা মেলে কিনা!</p>
 <p>নদী, খাল, দ্বীপ আর সমুদ্র ঘেরা বরিশাল বিভাগ বাংলাদেশের দক্ষিণের প্রাণ। এই বিভাগের ছয়টি জেলা — ভোলা, পটুয়াখালী, বরগুনা, পিরোজপুর, ঝালকাঠি আর বরিশাল। প্রতিটা জেলারই আছে নিজের আলাদা রূপ আর গর্বের জায়গা।</p>
 <h4 style="margin:18px 0 8px">১. ভোলা — দ্বীপের রানী</h4>
 <p>মেঘনার পাড়ে গড়ে ওঠা ভোলা দেশের সবচেয়ে বড় দ্বীপ জেলা। এখানে আছে মনপুরা দ্বীপ, চর কুকরী-মুকরীর সবুজ প্রকৃতি, প্রাকৃতিক গ্যাসের ভান্ডার, আর মহিষের দুধের সেই বিখ্যাত দই — যার স্বাদ একবার খেলে ভোলা যায় না। চরফ্যাশনের জ্যাকব টাওয়ার থেকে চারপাশের নদী আর সবুজের দৃশ্য দেখার মতো।</p>
@@ -1322,7 +1324,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       <div class="post-body">
         <h3>৩১ কোটি বই, সবই দেশে ছাপা — “মেড ইন বাংলাদেশ”</h3>
         <p class="excerpt">ভাবুন তো — ৩১ কোটি বই! সারা দেশের শিক্ষার্থীদের হাতে নতুন বই, আর এবার প্রতিটা বই ছাপা হয়েছে আমাদের নিজের দেশেই। কীভাবে সম্ভব হলো, জেনে নিন…</p>
-        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, <strong>TAMIM 528 World</strong> পেজে আপনাকে স্বাগতম। ভাবুন তো — ৩১ কোটি বই! সারা দেশের কোটি কোটি শিক্ষার্থীর হাতে নতুন বই, আর এবার প্রতিটা বই ছাপা হয়েছে আমাদের নিজের দেশেই।</p>
+        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। ভাবুন তো — ৩১ কোটি বই! সারা দেশের কোটি কোটি শিক্ষার্থীর হাতে নতুন বই, আর এবার প্রতিটা বই ছাপা হয়েছে আমাদের নিজের দেশেই।</p>
 <h4 style="margin:18px 0 8px">কী হয়েছে এবার?</h4>
 <p>নতুন শিক্ষাবর্ষ শুরুর আগেই, ২৪ ডিসেম্বর ঢাকার বনানী বিদ্যানিকেতন স্কুল অ্যান্ড কলেজে ‘পাঠ্যপুস্তক বিতরণ উৎসব-২০২৭’-এর উদ্বোধন হয়। শিক্ষার্থীদের হাতে নতুন বই তুলে দিয়ে সারা দেশে বিনামূল্যে পাঠ্যবই বিতরণ শুরু করা হয়। আয়োজক ছিল জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড, অর্থাৎ NCTB।</p>
 <p>প্রাক্-প্রাথমিক, প্রাথমিক, মাধ্যমিক, মাদ্রাসা ও কারিগরি — সব স্তরের শিক্ষার্থীরা এবার এই বই পাবে। NCTB-র হিসাবে মোট বইয়ের সংখ্যা ৩০ কোটি ৯৬ লাখ ৩৬ হাজার, অর্থাৎ প্রায় ৩১ কোটি।</p>
@@ -1367,7 +1369,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       <div class="post-body">
         <h3>AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায়: শেয়ার করার আগে যাচাই করুন</h3>
         <p class="excerpt">পরিচিত মুখের ভিডিও দেখে অবাক হলেন—কিন্তু সত্যিই কি তিনি এই কথা বলেছেন? AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায় আর শেয়ার করার আগে যাচাইয়ের ধাপগুলো জেনে নিন…</p>
-        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, <strong>TAMIM 528 World</strong> পেজে আপনাকে স্বাগতম। ভাবুন তো, ফোনে একটি ভিডিও এলো—পরিচিত একজনের মুখ, তারই গলার আওয়াজ, তিনি এমন কিছু বলছেন যা শুনে আপনি অবাক হয়ে গেলেন। কিন্তু সত্যিই কি তিনি এই কথা বলেছেন, নাকি পুরো ভিডিওটাই AI দিয়ে বানানো? আজকাল ফেসবুক, ইউটিউব বা টিকটকে এমন অনেক ভিডিও ঘুরে বেড়ায়, যেগুলো দেখতে একদম আসল মনে হলেও আসলে কৃত্রিম বুদ্ধিমত্তা বা AI দিয়ে তৈরি। আবার কোনো ঘটনার ভিডিও বলে পুরোনো বা সম্পূর্ণ বানানো দৃশ্য ছড়িয়ে দেওয়া হয়। প্রযুক্তি যত এগোচ্ছে, এসব ভুয়া ভিডিও চেনা ততই কঠিন হয়ে যাচ্ছে। তবে চিন্তা নেই—একটু মনোযোগ দিয়ে দেখলে এবং শেয়ার করার আগে কয়েকটি সহজ যাচাই করলে বেশির ভাগ ক্ষেত্রেই সন্দেহ ধরা যায়। চলুন, সহজ ভাষায় জেনে নিই উপায়গুলো।</p>
+        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। ভাবুন তো, ফোনে একটি ভিডিও এলো—পরিচিত একজনের মুখ, তারই গলার আওয়াজ, তিনি এমন কিছু বলছেন যা শুনে আপনি অবাক হয়ে গেলেন। কিন্তু সত্যিই কি তিনি এই কথা বলেছেন, নাকি পুরো ভিডিওটাই AI দিয়ে বানানো? আজকাল ফেসবুক, ইউটিউব বা টিকটকে এমন অনেক ভিডিও ঘুরে বেড়ায়, যেগুলো দেখতে একদম আসল মনে হলেও আসলে কৃত্রিম বুদ্ধিমত্তা বা AI দিয়ে তৈরি। আবার কোনো ঘটনার ভিডিও বলে পুরোনো বা সম্পূর্ণ বানানো দৃশ্য ছড়িয়ে দেওয়া হয়। প্রযুক্তি যত এগোচ্ছে, এসব ভুয়া ভিডিও চেনা ততই কঠিন হয়ে যাচ্ছে। তবে চিন্তা নেই—একটু মনোযোগ দিয়ে দেখলে এবং শেয়ার করার আগে কয়েকটি সহজ যাচাই করলে বেশির ভাগ ক্ষেত্রেই সন্দেহ ধরা যায়। চলুন, সহজ ভাষায় জেনে নিই উপায়গুলো।</p>
 <h4 style="margin:18px 0 8px">১. হাত ও আঙুলের দিকে তাকান</h4>
 <p>AI দিয়ে বানানো ছবি বা ভিডিওতে হাতের আঙুল প্রায়ই অস্বাভাবিক হয়। আঙুলের সংখ্যা বেশি বা কম থাকতে পারে, আঙুল বাঁকা বা একটার সঙ্গে আরেকটা মিশে যেতে পারে। কেউ কিছু ধরলে হাতের সঙ্গে জিনিসটা ঠিকমতো মেলে না, কিংবা নাড়াচাড়ার সময় আঙুল হঠাৎ আকার বদলে ফেলে। ভিডিও থামিয়ে হাতের অংশটা বড় করে দেখলে এসব ভুল সহজে চোখে পড়ে।</p>
 <h4 style="margin:18px 0 8px">২. ঠোঁটের নড়াচড়া ও কণ্ঠ মিলিয়ে শুনুন</h4>
@@ -1848,12 +1850,20 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
     });});
 
 
-    var catToggle=document.getElementById('catToggle'),foldersBox=document.getElementById('folders');
-    if(catToggle&&foldersBox)catToggle.addEventListener('click',function(){
-      var open=foldersBox.classList.toggle('collapsed')===false;
-      catToggle.classList.toggle('open',open);
-      catToggle.setAttribute('aria-expanded',open?'true':'false');
-    });
+    var catMenuBtn=document.getElementById('catMenuBtn'),catDrawer=document.getElementById('catDrawer'),
+        catOverlay=document.getElementById('catOverlay'),catCloseBtn=document.getElementById('catCloseBtn');
+    function setDrawer(open){
+      if(!catDrawer)return;
+      catDrawer.classList.toggle('open',open);
+      catDrawer.setAttribute('aria-hidden',open?'false':'true');
+      if(catOverlay)catOverlay.hidden=!open;
+      if(catMenuBtn)catMenuBtn.setAttribute('aria-expanded',open?'true':'false');
+      document.body.style.overflow=open?'hidden':'';
+    }
+    if(catMenuBtn)catMenuBtn.addEventListener('click',function(){setDrawer(true);});
+    if(catCloseBtn)catCloseBtn.addEventListener('click',function(){setDrawer(false);});
+    if(catOverlay)catOverlay.addEventListener('click',function(){setDrawer(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')setDrawer(false);});
     var folders=document.querySelectorAll('.folder'),search=document.querySelector('.search'),
         cards=document.querySelectorAll('.post-card'),empty=document.querySelector('.empty'),filter='all';
     function applyBlog(){
@@ -1865,7 +1875,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       empty.style.display=shown?'none':'block';
     }
     folders.forEach(function(f){f.addEventListener('click',function(){
-      folders.forEach(function(x){x.classList.remove('on')});f.classList.add('on');filter=f.dataset.filter;applyBlog();
+      folders.forEach(function(x){x.classList.remove('on')});f.classList.add('on');filter=f.dataset.filter;applyBlog();setDrawer(false);
     });});
     if(search)search.addEventListener('input',applyBlog);
   })();
@@ -1924,5 +1934,29 @@ document.addEventListener('DOMContentLoaded',()=>{
 @media(min-width:1280px){
  section[aria-label="সাম্প্রতিক পোস্ট"]{gap:22px!important}
 }
-</style><script src="like.js?v=4" defer></script></body>
+</style><script src="like.js?v=4" defer></script><style>
+/* Category header drawer 2026-12-24 */
+.cat-menu-btn{flex:0 0 auto;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.cat-menu-btn span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
+.cat-menu-btn:hover{border-color:var(--brand)}
+.cat-menu-btn:hover span{background:var(--brand)}
+.cat-overlay{position:fixed;inset:0;background:rgba(10,20,16,.45);z-index:900}
+.cat-overlay[hidden]{display:none}
+.cat-drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:901;background:var(--surface);color:var(--ink);box-shadow:8px 0 32px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .32s ease;overflow-y:auto;padding:18px 16px 28px}
+.cat-drawer.open{transform:translateX(0)}
+.cat-drawer-head{display:flex;align-items:center;justify-content:space-between;font-size:1.25rem;font-weight:700;margin-bottom:16px}
+.cat-drawer-head i{color:var(--brand)}
+.cat-close-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer}
+.cat-close-btn:hover{border-color:var(--brand);color:var(--brand)}
+.cat-drawer .folders{display:flex;flex-direction:column;gap:10px}
+.cat-drawer .folder{flex-direction:row;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;box-shadow:none}
+.cat-drawer .folder i{font-size:1.25rem;margin:0;width:26px;text-align:center;flex:0 0 auto}
+.cat-drawer .folder strong{display:block;line-height:1.25}
+.cat-drawer .folder small{display:block}
+.cat-drawer .folder:hover{transform:none}
+.cat-drawer .folder.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cat-drawer .folder.on i,.cat-drawer .folder.on small{color:#fff}
+@media(max-width:640px){.cat-menu-btn{width:40px;height:40px}.menu-bar{gap:9px}}
+</style>
+</body>
 </html>
