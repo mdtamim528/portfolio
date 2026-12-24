@@ -607,6 +607,7 @@
     transition: background .25s ease, color .25s ease, transform .25s ease;
   }
   .nav a:hover { background: var(--brand-soft); color: var(--brand); transform: translateY(-1px); }
+  .nav a.web-link { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
   .nav a.active {
     background: var(--brand); color: #fff;
     box-shadow: 0 8px 18px -10px var(--brand);
@@ -1085,6 +1086,7 @@
     <a href="#message">Message</a>
     <a href="blog.html">Blog</a>
     <a href="ludo.html">🎲 Ludo</a>
+    <a href="blog.html" class="web-link" aria-label="TAMIM 528 World">Web</a>
   </nav>
 
 <ul class="sr-only" aria-label="Keywords"><li>Timekeeper Saudi Arabia</li><li>Senior Timekeeper</li><li>Document Controller</li><li>Workforce Management</li><li>Payroll Support</li><li>Construction Administration</li><li>HR Coordinator</li><li>Employee Attendance Management</li><li>Manpower Reporting</li></ul>
@@ -1577,6 +1579,7 @@
       'November 2026': 'نوفمبر 2026',
       'Gallery': 'المعرض',
       'Blog': 'المدونة',
+      'Web': 'ويب',
       'Reference photo 1': 'صورة مرجعية 1',
       'Reference photo 2': 'صورة مرجعية 2',
       'Reference photo 3': 'صورة مرجعية 3',
@@ -1623,6 +1626,8 @@
       document.querySelectorAll('[data-al-en]').forEach(function (el) {
         el.setAttribute('aria-label', ar ? el.dataset.alAr : el.dataset.alEn);
       });
+      var webLink = document.querySelector('.web-link');
+      if (webLink) webLink.textContent = ar ? 'ويب' : (lang === 'bn' ? 'ওয়েব' : 'Web');
       btn.innerHTML = '<span class="mobile-label" style="margin:0 6px 0 0">Language</span>' + (ar ? 'English' : 'العربية');
       btn.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
     }
