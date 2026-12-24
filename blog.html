@@ -1962,5 +1962,51 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 /* Category badge below thumbnail 2026-12-24 */
 .post-card .post-body .cat-badge{position:static!important;display:inline-flex!important;align-items:center;align-self:flex-start;width:fit-content!important;max-width:100%;font-size:.68rem;padding:3px 10px;margin:0 0 8px;letter-spacing:.3px}
 </style>
+<style>/* Title typing animation 2026-12-25 */
+.post-card h3 .type-cursor{display:inline-block;margin-left:1px;font-weight:400;animation:typeBlink .7s steps(1) infinite}
+@keyframes typeBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.post-card h3 .type-cursor{animation:none;display:none}}
+</style>
+<script>
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('bn',{granularity:'grapheme'}):null;
+  function parts(t){return seg?Array.from(seg.segment(t),function(x){return x.segment;}):Array.from(t);}
+  document.querySelectorAll('.post-card').forEach(function(card){
+    var h=card.querySelector('h3'); if(!h)return;
+    var full=h.textContent.trim();
+    h.dataset.title=full; h.setAttribute('aria-label',full);
+    var timer=null,typing=false;
+    function stop(restore){
+      if(timer){clearInterval(timer);timer=null;}
+      typing=false;
+      if(restore)h.textContent=full;
+    }
+    function start(e){
+      if(typing)return;
+      if(e&&e.target&&e.target.closest&&e.target.closest('.react-group,button'))return;
+      var chars=parts(full); if(!chars.length)return;
+      if(h.offsetHeight)h.style.minHeight=h.offsetHeight+'px';
+      typing=true;
+      var i=0,step=Math.max(16,Math.min(45,Math.round(1300/chars.length)));
+      function render(){
+        h.textContent=chars.slice(0,i).join('');
+        var c=document.createElement('span');c.className='type-cursor';c.textContent='|';c.setAttribute('aria-hidden','true');
+        h.appendChild(c);
+      }
+      render();
+      timer=setInterval(function(){
+        i++;
+        if(i>=chars.length){clearInterval(timer);timer=null;render();}
+        else render();
+      },step);
+    }
+    card.addEventListener('mouseenter',start);
+    card.addEventListener('mouseleave',function(){stop(true);});
+    card.addEventListener('touchstart',start,{passive:true});
+  });
+  window.titleTyping=true;
+})();
+</script>
 </body>
 </html>
