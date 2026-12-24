@@ -97,14 +97,28 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
 .pdock.act{opacity:1;transform:scale(1.05)}
 .done-badge{display:none!important;font-weight:800;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:0 10px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
 .pdock.right .done-badge{order:-1}
-.dice{width:62px;height:62px;flex:none;border:3px solid var(--ink);border-radius:15px;background:#fff;
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;cursor:default;box-shadow:none;transition:transform .18s,border-color .18s}
+.dice{--dh:31px;width:62px;height:62px;flex:none;border:0;border-radius:15px;background:transparent;
+  padding:0;cursor:default;box-shadow:none;position:relative;perspective:420px;overflow:visible;-webkit-tap-highlight-color:transparent}
+.dice .cube{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.dice .face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:9px;gap:2px;border:3px solid var(--ink);border-radius:15px;backface-visibility:hidden;
+  background:linear-gradient(145deg,#ffffff 0%,#f4f6fb 55%,#dfe5f0 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset -8px -10px 16px rgba(29,27,47,.16),inset 6px 7px 12px rgba(255,255,255,.95)}
+.dice .face.f1{transform:translateZ(var(--dh))}
+.dice .face.f6{transform:rotateY(180deg) translateZ(var(--dh));background:linear-gradient(145deg,#eef1f8,#d7deeb)}
+.dice .face.f3{transform:rotateY(90deg) translateZ(var(--dh));background:linear-gradient(145deg,#f8f9fd,#ccd5e6)}
+.dice .face.f4{transform:rotateY(-90deg) translateZ(var(--dh));background:linear-gradient(145deg,#ffffff,#e3e8f2)}
+.dice .face.f5{transform:rotateX(90deg) translateZ(var(--dh));background:linear-gradient(145deg,#ffffff,#eef2f9)}
+.dice .face.f2{transform:rotateX(-90deg) translateZ(var(--dh));background:linear-gradient(145deg,#e8edf6,#c9d2e3)}
 .dice b{border-radius:50%}
-.dice b.d{background:var(--ink)}
-.dice.ready{cursor:pointer;border-color:var(--c);animation:ready .7s ease-in-out infinite alternate}
+.dice b.d{background:radial-gradient(circle at 35% 30%,#55506e,var(--ink) 68%);box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.8)}
+.dice.blank b.d{opacity:0}
+.dice .dshadow{position:absolute;left:8%;right:8%;bottom:-9px;height:10px;border-radius:50%;background:radial-gradient(ellipse,rgba(29,27,47,.42),rgba(29,27,47,0) 70%);pointer-events:none}
+.dice.ready{cursor:pointer;animation:ready .7s ease-in-out infinite alternate}
+.dice.ready .face{border-color:var(--c)}
 @keyframes ready{from{transform:scale(1)}to{transform:scale(1.1) rotate(-3deg)}}
-.dice.rolling{animation:diceToss .45s cubic-bezier(.3,.7,.4,1)!important;position:relative;z-index:9}
-@keyframes diceToss{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-46px) rotate(540deg)}65%{transform:translateY(-30px) rotate(900deg)}100%{transform:translateY(0) rotate(1080deg)}}
+.dice.rolling{z-index:9}
+.dice.rolling .face{border-color:var(--c)}
 /* turn indicator arrow, toward board */
 .pdock.act::before{content:'';width:0;height:0;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;border:11px solid transparent}
 #dock-red.act::before,#dock-blue.act::before{left:calc(100% + 8px);border-right:16px solid var(--c);border-left:0;animation:nudgeL .6s ease-in-out infinite alternate}
@@ -188,7 +202,7 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
   .brand small{display:none}
   .btn{padding:3px 9px;font-size:.85rem}
   .tools{gap:5px}
-  .dice{width:54px;height:54px;padding:7px}
+  .dice{--dh:27px;width:54px;height:54px}.dice .face{padding:7px}
   .drow{min-height:68px}
   .done-badge{font-size:.75rem;padding:0 7px}
   #board-wrap{box-shadow:5px 7px 0 var(--ink),0 18px 34px -16px rgba(29,27,47,.5)}
@@ -593,10 +607,24 @@ function markTurn(){
   if(active.length&&tokEls[active[0]])layout();
 }
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const DICE_ORIENT={1:[0,0],2:[90,0],3:[0,-90],4:[0,90],5:[-90,0],6:[0,180]};
+function buildDice(d){
+  if(d.querySelector('.cube'))return d.querySelector('.cube');
+  const cube=document.createElement('span');cube.className='cube';
+  [1,6,3,4,5,2].forEach(v=>{
+    const f=document.createElement('span');f.className='face f'+v;
+    for(let i=0;i<9;i++){const b=document.createElement('b');if(PIPS[v].includes(i))b.className='d';f.appendChild(b)}
+    cube.appendChild(f);
+  });
+  const sh=document.createElement('span');sh.className='dshadow';
+  d.appendChild(sh);d.appendChild(cube);return cube;
+}
 function showDice(v,c){
   if(!c){COLORS.forEach(k=>showDice(0,k));return}
-  const d=$('dice-'+c);d.innerHTML='';
-  for(let i=0;i<9;i++){const b=document.createElement('b');if(v&&PIPS[v].includes(i))b.className='d';d.appendChild(b)}
+  const d=$('dice-'+c),cube=buildDice(d);
+  d.classList.toggle('blank',!v);d.dataset.value=v||'';
+  const [rx,ry]=DICE_ORIENT[v||1];
+  cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;
 }
 function status(t,s=''){$('status').innerHTML=t+(s?`<small>${s}</small>`:'')}
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -660,9 +688,33 @@ function onTokenClick(c,i){
   const r=pickResolver;pickResolver=null;movableSet=null;r(i);
 }
 async function rollDice(){
-  const c=active[turn];const d=$('dice-'+c);d.classList.add('rolling');
+  const c=active[turn];const d=$('dice-'+c);const cube=buildDice(d);
   const v=1+Math.floor(Math.random()*6);
-  for(let k=0;k<7;k++){showDice(1+Math.floor(Math.random()*6),c);if(k===0)snd.tick();await sleep(55)}
+  d.classList.remove('blank');d.classList.add('rolling');snd.tick();
+  const [fx,fy]=DICE_ORIENT[v];
+  const dir=()=>Math.random()<.5?-1:1;
+  const [sx,sy]=DICE_ORIENT[+d.dataset.value||1];
+  const tx=dir()*(720+360*Math.floor(Math.random()*2)),ty=dir()*(720+360*Math.floor(Math.random()*2)),tz=dir()*360;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced&&cube.animate){
+    const tumble=cube.animate([
+      {transform:`rotateX(${sx}deg) rotateY(${sy}deg) rotateZ(0deg)`,offset:0},
+      {transform:`rotateX(${sx+tx*.38}deg) rotateY(${sy+ty*.34}deg) rotateZ(${tz*.42}deg)`,offset:.35},
+      {transform:`rotateX(${sx+tx*.72}deg) rotateY(${sy+ty*.76}deg) rotateZ(${tz*.78}deg)`,offset:.65},
+      {transform:`rotateX(${tx+fx}deg) rotateY(${ty+fy}deg) rotateZ(${tz}deg)`,offset:.88},
+      {transform:`rotateX(${tx+fx}deg) rotateY(${ty+fy}deg) rotateZ(${tz}deg) scale(1.04)`,offset:.94},
+      {transform:`rotateX(${tx+fx}deg) rotateY(${ty+fy}deg) rotateZ(${tz}deg)`,offset:1}
+    ],{duration:450,easing:'cubic-bezier(.25,.75,.35,1)',fill:'forwards'});
+    d.animate([
+      {transform:'translateY(0)'},{transform:'translateY(-46px)',offset:.35},
+      {transform:'translateY(-28px)',offset:.65},{transform:'translateY(0)',offset:.88},
+      {transform:'translateY(-4px)',offset:.94},{transform:'translateY(0)'}
+    ],{duration:450,easing:'cubic-bezier(.3,.7,.4,1)'});
+    const sh=d.querySelector('.dshadow');
+    if(sh)sh.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.55)',opacity:.45,offset:.35},{transform:'scale(.7)',opacity:.6,offset:.65},{transform:'scale(1)',opacity:1}],{duration:450,easing:'ease-out'});
+    await tumble.finished.catch(()=>{});
+    tumble.cancel();
+  }else{await sleep(450)}
   d.classList.remove('rolling');showDice(v,c);return v;
 }
 async function moveToken(c,i,v){
