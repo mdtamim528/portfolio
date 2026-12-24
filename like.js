@@ -38,7 +38,12 @@
     '.like-btn.liked{background:#e11d63!important;color:#fff!important}' +
     '.dislike-btn.disliked{background:#475569!important;color:#fff!important}' +
     '.like-btn:disabled,.dislike-btn:disabled{opacity:.85;cursor:default}' +
-    '.like-box{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;margin:22px 0 4px}' +
+    '.like-box{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;text-align:center;margin:22px 0 4px}' +
+    '.nav-post-btn{display:inline-flex;align-items:center;padding:11px 16px;border-radius:999px;border:2px solid #0b6e4f;background:#e6f4ef;color:#0b6e4f;font-weight:800;text-decoration:none;transition:transform .18s ease,background .18s ease}' +
+    '.nav-post-btn:hover{transform:translateY(-2px);background:#0b6e4f;color:#fff}' +
+    '.nav-disabled{opacity:.35;pointer-events:none}' +
+    ':root[data-theme="dark"] .nav-post-btn{background:rgba(11,110,79,.25);color:#6ee7b7}' +
+    '@media(max-width:560px){.like-box{justify-content:center}.nav-post-btn{order:2}}' +
     '.like-box .like-btn,.like-box .dislike-btn{padding:11px 24px;font-size:1.05rem}' +
     /* Desktop hover animation */
     '@media(hover:hover) and (min-width:900px){' +
