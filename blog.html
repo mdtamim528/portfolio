@@ -1252,14 +1252,33 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 @media(min-width:1280px){
  section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(3,1fr)!important}
 }
-</style><style>@keyframes ludoDiceRoll{0%,55%,100%{transform:translateY(0) rotate(0deg)}60%{transform:translateY(-8px) rotate(-30deg)}68%{transform:translateY(0) rotate(20deg)}75%{transform:translateY(-6px) rotate(45deg)}82%{transform:translateY(0) rotate(-16deg)}88%{transform:translateY(-3px) rotate(9deg)}93%{transform:translateY(0) rotate(0deg)}}.ludo-top-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0!important;font-size:1.65rem!important;line-height:1;background:none!important;border:none;box-shadow:none!important;border-radius:0;text-decoration:none;white-space:nowrap;transform-origin:50% 60%;animation:ludoDiceRoll 3.2s ease-in-out infinite}.ludo-top-btn:hover{animation-duration:.8s}@media(max-width:640px){.ludo-top-btn{width:40px;height:40px;font-size:1.5rem!important}}@media(prefers-reduced-motion:reduce){.ludo-top-btn{animation:none}}</style><style>/* unified-thumbnail */.post-card .cover{padding:0!important;min-height:0!important;aspect-ratio:16/9;max-height:190px;overflow:hidden}.post-card .cover img{width:100%;height:100%;object-fit:cover;display:block}</style></head>
+</style><style>/* ludo dice: random variants, movement bounded inside the 42px button box */
+.ludo-top-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0 3px;padding:0!important;font-size:1.65rem!important;line-height:1;background:none!important;border:none;box-shadow:none!important;border-radius:0;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.ludo-top-btn .dice-icon{display:inline-block;transform-origin:50% 60%;will-change:transform;pointer-events:none}
+@keyframes diceJumpSpin{0%,100%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(0,-5px) rotate(-28deg)}55%{transform:translate(0,0) rotate(18deg)}75%{transform:translate(0,-3px) rotate(-10deg)}}
+@keyframes diceRollRight{0%,100%{transform:translate(0,0) rotate(0deg)}35%{transform:translate(4px,-2px) rotate(26deg)}60%{transform:translate(4px,0) rotate(12deg)}80%{transform:translate(1px,-1px) rotate(-6deg)}}
+@keyframes diceRollLeft{0%,100%{transform:translate(0,0) rotate(0deg)}35%{transform:translate(-4px,-2px) rotate(-26deg)}60%{transform:translate(-4px,0) rotate(-12deg)}80%{transform:translate(-1px,-1px) rotate(6deg)}}
+@keyframes diceWiggle{0%,100%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(-2px,0) rotate(-12deg)}40%{transform:translate(2px,0) rotate(12deg)}60%{transform:translate(-2px,-1px) rotate(-8deg)}80%{transform:translate(1px,0) rotate(5deg)}}
+@keyframes diceBounce{0%,100%{transform:translate(0,0) scale(1,1)}30%{transform:translate(0,-5px) scale(1,1.05)}55%{transform:translate(0,0) scale(1.06,.92)}75%{transform:translate(0,-3px) scale(1,1.03)}}
+@keyframes diceFlip{0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(0,-4px) rotate(180deg) scale(.92)}}
+.ludo-top-btn .dice-icon.dice-anim{animation-duration:.95s;animation-timing-function:ease-in-out;animation-iteration-count:1}
+.ludo-top-btn .dice-icon.dice-v0{animation-name:diceJumpSpin}
+.ludo-top-btn .dice-icon.dice-v1{animation-name:diceRollRight}
+.ludo-top-btn .dice-icon.dice-v2{animation-name:diceRollLeft}
+.ludo-top-btn .dice-icon.dice-v3{animation-name:diceWiggle}
+.ludo-top-btn .dice-icon.dice-v4{animation-name:diceBounce}
+.ludo-top-btn .dice-icon.dice-v5{animation-name:diceFlip}
+.ludo-top-btn:hover .dice-icon.dice-anim{animation-duration:.55s}
+@media(max-width:640px){.ludo-top-btn{width:40px;height:40px;font-size:1.5rem!important}}
+@media(prefers-reduced-motion:reduce){.ludo-top-btn .dice-icon{animation:none!important}}
+</style><style>/* unified-thumbnail */.post-card .cover{padding:0!important;min-height:0!important;aspect-ratio:16/9;max-height:190px;overflow:hidden}.post-card .cover img{width:100%;height:100%;object-fit:cover;display:block}</style></head>
 <body>
 <div class="wrap">
 
   <header class="menu-bar">
     <button type="button" class="cat-menu-btn" id="catMenuBtn" aria-label="বিভাগসমূহ মেনু" aria-expanded="false" aria-controls="catDrawer"><span></span><span></span><span></span></button>
     <a class="brand" href="index.html"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"><span>TAMIM 528 World<small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></span></a>
-    <a class="ludo-top-btn" href="ludo.html" aria-label="লুড্ডু খেলা">🎲</a>
+    <a class="ludo-top-btn" href="ludo.html" aria-label="লুড্ডু খেলা"><span class="dice-icon" aria-hidden="true">🎲</span></a>
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
   </header>
 
@@ -2009,6 +2028,33 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
     card.addEventListener('touchstart',start,{passive:true});
   });
   window.titleTyping=true;
+})();
+</script>
+<script>
+(function(){
+  var btn=document.querySelector('.ludo-top-btn');
+  if(!btn)return;
+  var icon=btn.querySelector('.dice-icon');
+  if(!icon)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var last=-1,timer=null;
+  function play(){
+    var v;
+    do{v=Math.floor(Math.random()*6);}while(v===last);
+    last=v;
+    icon.classList.remove('dice-anim','dice-v0','dice-v1','dice-v2','dice-v3','dice-v4','dice-v5');
+    void icon.offsetWidth;
+    icon.classList.add('dice-anim','dice-v'+v);
+  }
+  icon.addEventListener('animationend',function(){
+    icon.classList.remove('dice-anim','dice-v0','dice-v1','dice-v2','dice-v3','dice-v4','dice-v5');
+  });
+  function schedule(){
+    timer=setTimeout(function(){play();schedule();},2600+Math.random()*2200);
+  }
+  btn.addEventListener('mouseenter',play);
+  btn.addEventListener('touchstart',play,{passive:true});
+  timer=setTimeout(function(){play();schedule();},1200);
 })();
 </script>
 </body>
