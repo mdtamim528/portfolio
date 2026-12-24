@@ -271,6 +271,7 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
         <button class="btn" type="button" data-gcopy>লিংক কপি</button>
       </div>
     </div>
+    <div class="visitor-stats" data-visitor-stats style="margin-top:14px"></div>
     <div style="margin-top:12px;padding:12px;background:rgba(255,255,255,.65)">
       <div style="font-weight:800">👨‍💻 Developer: MD Tamim</div>
       <p style="margin:4px 0 10px;color:#6b6785">Timekeeper &amp; Document Controller · Saudi Arabia<br>আমার কাজ, skills আর projects দেখতে profile site-এ যাও।</p>
@@ -291,6 +292,7 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
   </div>
 </div>
 
+<div class="visitor-pill"><div class="visitor-stats" data-visitor-stats></div></div>
 <div class="credit">🎲 লুড্ডু খেলা · Developer: MD Tamim · © <span id="devYear">2026</span></div>
 
 <script>
@@ -868,5 +870,6 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
 <script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
+<script src="visitor.js?v=1"></script>
 </body>
 </html>
