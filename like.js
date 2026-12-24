@@ -8,7 +8,7 @@
    counters). Clicking the other button switches the reaction. */
 (function () {
   'use strict';
-  var NS = 'mdtamim528-blog';
+  var NS = 'mdtamim528-blog-v2'; /* reset: fresh counters */
   var API = 'https://abacus.jasoncameron.dev';
 
   var style = document.createElement('style');
@@ -19,12 +19,14 @@
     '.post-card .post-body{flex:1;display:flex;flex-direction:column}' +
     '.post-card .post-body h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}' +
     '.post-card .excerpt{min-height:4.05em}' +
-    '.post-card .meta{margin-top:auto;padding-top:16px;align-items:center;flex-wrap:nowrap;gap:6px 10px;font-size:.8rem}' +
-    '.post-card .meta>span{white-space:nowrap}' +
+    '.post-card .meta{margin-top:auto;padding-top:16px;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:.8rem}' +
+    '.post-card .meta>span{white-space:nowrap;min-width:0}' +
+    '.post-card{overflow:hidden}' +
+    '@media(min-width:900px){.post-card .meta>span:first-child{display:none}}' +
     '@media(max-width:480px){.post-card .meta>span:first-child{display:none}}' +
     /* Reaction buttons: right side of date / reading-time row */
     '.react-group{margin-left:auto;display:inline-flex;gap:6px;flex:0 0 auto}' +
-    '.like-btn,.dislike-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;' +
+    '.like-btn,.dislike-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' +
     'border-radius:999px;font:inherit;font-weight:800;font-size:.85rem;line-height:1.2;cursor:pointer;' +
     'transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease}' +
     '.like-btn{border:2px solid #e11d63;background:#fff0f5;color:#c2184f;box-shadow:0 2px 8px rgba(225,29,99,.18)}' +
@@ -55,7 +57,7 @@
     if (c) c.textContent = bn(n);
   }
   function fetchValue(path) {
-    return fetch(API + path)
+    return fetch(API + path, {signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined})
       .then(function (r) { return r.json(); })
       .then(function (d) { return (d && typeof d.value === 'number') ? d.value : 0; })
       .catch(function () { return 0; });
@@ -74,12 +76,11 @@
 
   Object.keys(groups).forEach(function (slug) {
     var g = groups[slug];
-    var key = 'tamim-react-' + slug;
+    var key = 'tamim-react2-' + slug;
     var reacted = null;
     var counts = { like: 0, dislike: 0 };
     try {
       reacted = localStorage.getItem(key);
-      if (!reacted && localStorage.getItem('tamim-like-' + slug) === '1') reacted = 'like';
     } catch (e) {}
 
     function mark() {
@@ -123,28 +124,31 @@
           }
           ops.push({ path: '/hit/' + NS + '/' + kind + '-' + slug, kind: kind, delta: 1 });
         }
+        var prevReacted = reacted;
+        reacted = reacted === kind ? null : kind;
+        ops.forEach(function(op){ counts[op.kind]+=op.delta; });
+        render(); mark();
         if (g.like) g.like.disabled = true;
         if (g.dislike) g.dislike.disabled = true;
         var chain = Promise.resolve(true);
         ops.forEach(function (op) {
           chain = chain.then(function (ok) {
             if (!ok) return false;
-            return fetch(API + op.path)
+            return fetch(API + op.path, {signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined})
               .then(function (r) { return r.json(); })
               .then(function (d) {
-                if (d && typeof d.value === 'number') { counts[op.kind] += op.delta; return true; }
+                if (d && typeof d.value === 'number') { return true; }
                 return false;
               })
               .catch(function () { return false; });
           });
         });
         chain.then(function (ok) {
+          if (!ok) { reacted = prevReacted; ops.forEach(function(op){ counts[op.kind]-=op.delta; }); render(); }
           if (ok) {
-            reacted = reacted === kind ? null : kind;
             try {
               if (reacted) localStorage.setItem(key, reacted);
               else localStorage.removeItem(key);
-              localStorage.removeItem('tamim-like-' + slug);
             } catch (e) {}
             render();
           }
@@ -159,7 +163,7 @@
   /* Whole blog card opens the post (reaction buttons / links excluded). */
   document.querySelectorAll('.post-card[data-post]').forEach(function (card) {
     card.addEventListener('click', function (ev) {
-      if (ev.target.closest('a,button')) return;
+      if (ev.target.closest('a,button,.react-group')) return;
       window.location.href = 'posts/' + card.getAttribute('data-post') + '.html';
     });
   });
