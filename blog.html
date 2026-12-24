@@ -1806,5 +1806,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  .post-card .excerpt{font-size:.92rem!important}
  .brand h1,.brand .name{font-size:1.05rem!important}
 }
+</style>
+<style>
+/* Desktop: 4 posts per row 2026-12-24 */
+@media(min-width:900px){
+ section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;align-items:start!important}
+ section[aria-label="সাম্প্রতিক পোস্ট"] .post-card{min-width:0;margin-bottom:0!important}
+ section[aria-label="সাম্প্রতিক পোস্ট"] .post-body{padding:18px}
+}
+@media(min-width:1280px){
+ section[aria-label="সাম্প্রতিক পোস্ট"]{gap:22px!important}
+}
 </style></body>
 </html>
