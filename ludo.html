@@ -103,7 +103,7 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
 .dice b.d{background:var(--ink)}
 .dice.ready{cursor:pointer;border-color:var(--c);animation:ready .7s ease-in-out infinite alternate}
 @keyframes ready{from{transform:scale(1)}to{transform:scale(1.1) rotate(-3deg)}}
-.dice.rolling{animation:diceToss .63s cubic-bezier(.3,.7,.4,1)!important;position:relative;z-index:9}
+.dice.rolling{animation:diceToss .45s cubic-bezier(.3,.7,.4,1)!important;position:relative;z-index:9}
 @keyframes diceToss{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-46px) rotate(540deg)}65%{transform:translateY(-30px) rotate(900deg)}100%{transform:translateY(0) rotate(1080deg)}}
 /* turn indicator arrow, toward board */
 .pdock.act::before{content:'';width:0;height:0;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;border:11px solid transparent}
@@ -115,7 +115,7 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
 #board-wrap{width:100%;aspect-ratio:1;position:relative;border-radius:26px;border:4px solid var(--ink);background:#fff;
   box-shadow:8px 10px 0 var(--ink),0 28px 50px -20px rgba(29,27,47,.5);overflow:visible}
 #board{width:100%;height:100%;display:block;overflow:visible;border-radius:22px}
-.tok{cursor:default;transition:transform .26s cubic-bezier(.45,.05,.35,1);will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.tok{cursor:default;transition:transform .17s cubic-bezier(.45,.05,.35,1);will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .tok.snap{transition:none}
 .tok .pulse{transform-box:fill-box;transform-origin:center}
 .tok.movable{cursor:pointer}
@@ -201,6 +201,10 @@ body.music-playing .viz i{opacity:1;animation:vizJump .5s ease-in-out infinite a
   .board-col{width:min(100%,calc(100dvh - 200px))}
   .drow{min-height:58px}
 }
+body.playing .brand{display:none}
+body.playing .board-col{width:min(100%,640px,calc(100dvh - 235px))}
+@media(min-width:960px){body.playing .board-col{width:min(100%,720px,calc(100dvh - 175px))}}
+.drow{padding:0 20px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}.dice.ready{animation:none!important}}
 </style>
 </head>
@@ -507,11 +511,15 @@ function layout(snap){
     (groups[k]=groups[k]||[]).push([c,i,x,y]);
   }));
   Object.values(groups).forEach(arr=>{
+    const cur=active[turn];
+    arr.sort((a,b)=>(a[0]===cur?1:0)-(b[0]===cur?1:0));
+    const mixed=new Set(arr.map(a=>a[0])).size>1;
     const n=arr.length;
     arr.forEach(([c,i,x,y],j)=>{
       let dx=0,dy=0,sc=1;
       if(n>1){sc=n>2?.62:.72;const cols=n>2?2:2;if(n>4)sc=.5;const a=n===2?[[-.16,0],[.16,0]][j]:(n<=4?[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]][j]:[[-.2,-.2],[0,-.2],[.2,-.2],[-.1,.1],[.1,.1],[-.2,.25],[0,.25],[.2,.25]][j%8]);dx=a[0];dy=a[1]}
       const g=tokEls[c][i];
+      if(n>1&&mixed&&c===cur){dy-=.24;sc=Math.min(1,sc*1.18);svg.appendChild(g)}
       g.style.transform=`translate(${x+dx}px,${y+dy}px)`;
       g.firstChild.parentNode.style.setProperty('--sc',sc);
       g.setAttribute('data-n',n);
@@ -530,7 +538,7 @@ function moveTokenTo(c,i,x,y){
       {transform:'translateY(0) scale(1)',filter:'drop-shadow(0 1px 1px rgba(0,0,0,.35))'},
       {transform:'translateY(-.38px) scale(1.12)',filter:'drop-shadow(0 10px 6px rgba(0,0,0,.45))',offset:.5},
       {transform:'translateY(0) scale(1)',filter:'drop-shadow(0 1px 1px rgba(0,0,0,.35))'}
-    ],{duration:190,easing:'ease-out'});
+    ],{duration:170,easing:'ease-out'});
   }
 }
 
@@ -558,6 +566,7 @@ function markTurn(){
   COLORS.forEach(c=>{const d=$('chip-'+c);if(d)d.classList.toggle('turn',active[turn]===c&&!ranks.includes(c))});
   COLORS.forEach(c=>{if(yardGlow[c]){const on=active[turn]===c;yardGlow[c].classList.toggle('yard-active',on);if(!on)yardGlow[c].setAttribute('opacity',0)}});
   COLORS.forEach(k=>{const d=$('dock-'+k);d.style.setProperty('--c',HEX[k]);d.classList.toggle('hidden',!active.includes(k));d.classList.toggle('act',active[turn]===k)});
+  if(active.length&&tokEls[active[0]])layout();
 }
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function showDice(v,c){
@@ -581,7 +590,9 @@ function getMoves(c,v){
 function wouldCapture(c,i,v){
   const p=tokens[c][i],np=p===-1?0:p+v;
   if(np>50)return 0;const ri=ringIdx(c,np);if(SAFE.has(ri))return 0;
-  let n=0;active.forEach(o=>{if(o!==c)tokens[o].forEach(q=>{if(q>=0&&q<=50&&ringIdx(o,q)===ri)n++})});
+  let n=0;active.forEach(o=>{if(o===c)return;if(teamMode&&TEAMMATE[c]===o)return;
+    const m=tokens[o].filter(q=>q>=0&&q<=50&&ringIdx(o,q)===ri).length;
+    if(m===1)n++;}); // block: 2+ same-colour tokens cannot be captured
   return n;
 }
 function danger(c,np){ // enemies within 6 behind
@@ -627,32 +638,34 @@ function onTokenClick(c,i){
 async function rollDice(){
   const c=active[turn];const d=$('dice-'+c);d.classList.add('rolling');
   const v=1+Math.floor(Math.random()*6);
-  for(let k=0;k<9;k++){showDice(1+Math.floor(Math.random()*6),c);if(k===0)snd.tick();await sleep(70)}
+  for(let k=0;k<7;k++){showDice(1+Math.floor(Math.random()*6),c);if(k===0)snd.tick();await sleep(55)}
   d.classList.remove('rolling');showDice(v,c);return v;
 }
 async function moveToken(c,i,v){
   const g=tokEls[c][i];let captured=0,finished=false;
   svg.appendChild(g);
   if(tokens[c][i]===-1){
-    tokens[c][i]=0;snd.out();const [x,y]=cellPos(c,0,i);moveTokenTo(c,i,x,y);await sleep(260);
+    tokens[c][i]=0;snd.out();const [x,y]=cellPos(c,0,i);moveTokenTo(c,i,x,y);await sleep(200);
   }else{
     for(let k=0;k<v;k++){
-      tokens[c][i]++;const [x,y]=cellPos(c,tokens[c][i],i);moveTokenTo(c,i,x,y);snd.step();await sleep(190);
+      tokens[c][i]++;const [x,y]=cellPos(c,tokens[c][i],i);moveTokenTo(c,i,x,y);snd.step();await sleep(175);
     }
   }
   const p=tokens[c][i];
   if(p<=50){
     const ri=ringIdx(c,p);
     if(!SAFE.has(ri)){
-      active.forEach(o=>{if(o===c)return;tokens[o].forEach((q,j)=>{if(q>=0&&q<=50&&ringIdx(o,q)===ri){tokens[o][j]=-1;captured++}})});
+      active.forEach(o=>{if(o===c)return;if(teamMode&&TEAMMATE[c]===o)return;
+        const idxs=tokens[o].map((q,j)=>j).filter(j=>{const q=tokens[o][j];return q>=0&&q<=50&&ringIdx(o,q)===ri});
+        if(idxs.length===1){tokens[o][idxs[0]]=-1;captured++}}); // block rule
     }
   }
   if(captured){snd.cut();layout();
     const ce=document.createElement('div');ce.className='capture-emoji';ce.textContent='🖕';
     document.body.appendChild(ce);setTimeout(()=>ce.remove(),2050);
-    await sleep(500)}
+    await sleep(350)}
   else layout();
-  if(p===56){finished=true;snd.home();await sleep(300)}
+  if(p===56){finished=true;snd.home();await sleep(200)}
   renderChips();
   return {captured,finished};
 }
@@ -671,28 +684,28 @@ async function loop(){
     const human=isHuman(c);
     markTurn();
     if(human){status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span>-এর পালা`,'নিজের কোণের ছক্কায় ট্যাপ করুন');await waitRoll()}
-    else{status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> (কম্পিউটার) ভাবছে…`);await sleep(650)}
+    else{status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> (কম্পিউটার) ভাবছে…`);await sleep(380)}
     if(my!==gid)return;
     initAudio();
     const v=await rollDice();if(my!==gid)return;
     if(v===6)sixes++;else sixes=0;
-    if(sixes===3){status('টানা তিনটি ৬!','চাল বাতিল');snd.none();await sleep(1200);nextTurn();continue}
+    if(sixes===3){status('টানা তিনটি ৬!','চাল বাতিল');snd.none();await sleep(900);nextTurn();continue}
     const moves=getMoves(c,v);
-    if(!moves.length){status(`${bn(v)} পড়েছে`,'কোনো চাল নেই');snd.none();await sleep(1000);if(my!==gid)return;nextTurn();continue}
+    if(!moves.length){status(`${bn(v)} পড়েছে`,'কোনো চাল নেই');snd.none();await sleep(650);if(my!==gid)return;nextTurn();continue}
     let idx;
-    if(moves.length===1){status(`${bn(v)} পড়েছে`);await sleep(260);idx=moves[0]}
-    else if(!human){await sleep(350);idx=cpuPick(c,v,moves)}
+    if(moves.length===1){status(`${bn(v)} পড়েছে`);await sleep(120);idx=moves[0]}
+    else if(!human){await sleep(180);idx=cpuPick(c,v,moves)}
     else{status(`${bn(v)} পড়েছে`,'চালাতে একটি গুটিতে ট্যাপ করুন');idx=await waitPick(c,moves)}
     if(my!==gid)return;
     const res=await moveToken(c,idx,v);if(my!==gid)return;
     if(tokens[c].every(p=>p===56)){
       ranks.push(c);snd.win();renderChips();
-      status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> ${bn(ranks.length)} নম্বরে শেষ করেছে!`);await sleep(1400);
+      status(`<span class="nm" style="background:${HEX[c]}">${NAMES[c]}</span> ${bn(ranks.length)} নম্বরে শেষ করেছে!`);await sleep(1000);
       if(active.length-ranks.length<=1){finish();return}
       nextTurn();continue;
     }
     if(v===6||res.captured||res.finished){
-      status(v===6?'৬ পড়েছে — আবার চাল!':res.captured?'গুটি কেটেছে — আবার চাল!':'গুটি ঘরে পৌঁছেছে — আবার চাল!');await sleep(700);
+      status(v===6?'৬ পড়েছে — আবার চাল!':res.captured?'গুটি কেটেছে — আবার চাল!':'গুটি ঘরে পৌঁছেছে — আবার চাল!');await sleep(450);
     }else nextTurn();
   }
 }
@@ -703,13 +716,13 @@ function finish(){
     const d=document.createElement('div');d.className='rank';d.style.setProperty('--c',HEX[c]);
     d.innerHTML=`<em>${bn(i+1)}.</em><i></i><span>${NAMES[c]}${seats[c]==='cpu'?' (কম্পিউটার)':''}${i===0?' 🏆':''}</span>`;box.appendChild(d);
   });
-  $('result').classList.remove('hide');
+  document.body.classList.remove('playing');$('result').classList.remove('hide');
 }
 function newGame(){
   gid++;rollResolver=null;pickResolver=null;movableSet=null;ranks=[];sixes=0;
   active=COLORS.filter(c=>seats[c]!=='off');turn=0;
   drawBoard();buildTokens();renderChips();showDice(0);COLORS.forEach(k=>$('dice-'+k).classList.remove('ready','rolling'));
-  $('setup').classList.add('hide');$('result').classList.add('hide');
+  $('setup').classList.add('hide');$('result').classList.add('hide');document.body.classList.add('playing');
   loop();
 }
 
@@ -752,8 +765,8 @@ window.addEventListener('beforeunload',e=>{
 });
 $('start').onclick=()=>{initAudio();newGame();musicOn=true;playRandom();};
 $('again').onclick=()=>{initAudio();newGame();if(!ytPlayer||!ytReady||ytPlayer.getPlayerState()!==1)playRandom();};
-$('tosetup').onclick=()=>{$('result').classList.add('hide');$('setup').classList.remove('hide')};
-$('menu').onclick=()=>{if(confirm('লুডু হোমপেজে ফিরে যাবেন? চলমান খেলা বন্ধ হয়ে যাবে।')){gid++;rollResolver=null;pickResolver=null;$('setup').classList.remove('hide')}};
+$('tosetup').onclick=()=>{$('result').classList.add('hide');document.body.classList.remove('playing');$('setup').classList.remove('hide')};
+$('menu').onclick=()=>{if(confirm('লুডু হোমপেজে ফিরে যাবেন? চলমান খেলা বন্ধ হয়ে যাবে।')){gid++;rollResolver=null;pickResolver=null;document.body.classList.remove('playing');$('setup').classList.remove('hide')}};
 COLORS.forEach(k=>{$('dice-'+k).onclick=()=>onDiceClick(k)});
 (function(){const sel=$('soundThemeSel');if(sel){sel.value=soundTheme;
   sel.onchange=()=>{initAudio();soundTheme=sel.value;localStorage.setItem('ludoSoundTheme',soundTheme);diceSound();};}})();
@@ -798,7 +811,7 @@ window.onYouTubeIframeAPIReady=function(){
 };
 function showSongToast(name){
   if(!songToast){songToast=document.createElement('div');
-    songToast.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(29,27,47,.92);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px;z-index:60;max-width:92vw;text-align:center;transition:opacity .4s';
+    songToast.style.cssText='position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(29,27,47,.92);color:#fff;font-weight:800;padding:9px 18px;border-radius:999px;z-index:60;max-width:92vw;text-align:center;transition:opacity .4s';
     document.body.appendChild(songToast);}
   songToast.textContent='🎵 '+name;
   songToast.style.opacity='1';clearTimeout(songToast._t);
@@ -870,6 +883,6 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
 <script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script src="visitor.js?v=1"></script>
+<script src="visitor.js?v=2"></script>
 </body>
 </html>
