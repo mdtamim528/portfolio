@@ -1252,24 +1252,32 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 @media(min-width:1280px){
  section[aria-label="সাম্প্রতিক পোস্ট"]{grid-template-columns:repeat(3,1fr)!important}
 }
-</style><style>/* ludo dice: random variants, movement bounded inside the 42px button box */
-.ludo-top-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0 3px;padding:0!important;font-size:1.65rem!important;line-height:1;background:none!important;border:none;box-shadow:none!important;border-radius:0;text-decoration:none;white-space:nowrap;flex:0 0 auto}
-.ludo-top-btn .dice-icon{display:inline-block;transform-origin:50% 60%;will-change:transform;pointer-events:none}
-@keyframes diceJumpSpin{0%,100%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(0,-5px) rotate(-28deg)}55%{transform:translate(0,0) rotate(18deg)}75%{transform:translate(0,-3px) rotate(-10deg)}}
-@keyframes diceRollRight{0%,100%{transform:translate(0,0) rotate(0deg)}35%{transform:translate(4px,-2px) rotate(26deg)}60%{transform:translate(4px,0) rotate(12deg)}80%{transform:translate(1px,-1px) rotate(-6deg)}}
-@keyframes diceRollLeft{0%,100%{transform:translate(0,0) rotate(0deg)}35%{transform:translate(-4px,-2px) rotate(-26deg)}60%{transform:translate(-4px,0) rotate(-12deg)}80%{transform:translate(-1px,-1px) rotate(6deg)}}
-@keyframes diceWiggle{0%,100%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(-2px,0) rotate(-12deg)}40%{transform:translate(2px,0) rotate(12deg)}60%{transform:translate(-2px,-1px) rotate(-8deg)}80%{transform:translate(1px,0) rotate(5deg)}}
-@keyframes diceBounce{0%,100%{transform:translate(0,0) scale(1,1)}30%{transform:translate(0,-5px) scale(1,1.05)}55%{transform:translate(0,0) scale(1.06,.92)}75%{transform:translate(0,-3px) scale(1,1.03)}}
-@keyframes diceFlip{0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(0,-4px) rotate(180deg) scale(.92)}}
-.ludo-top-btn .dice-icon.dice-anim{animation-duration:.95s;animation-timing-function:ease-in-out;animation-iteration-count:1}
-.ludo-top-btn .dice-icon.dice-v0{animation-name:diceJumpSpin}
-.ludo-top-btn .dice-icon.dice-v1{animation-name:diceRollRight}
-.ludo-top-btn .dice-icon.dice-v2{animation-name:diceRollLeft}
-.ludo-top-btn .dice-icon.dice-v3{animation-name:diceWiggle}
-.ludo-top-btn .dice-icon.dice-v4{animation-name:diceBounce}
-.ludo-top-btn .dice-icon.dice-v5{animation-name:diceFlip}
-.ludo-top-btn:hover .dice-icon.dice-anim{animation-duration:.55s}
-@media(max-width:640px){.ludo-top-btn{width:40px;height:40px;font-size:1.5rem!important}}
+</style><style>/* ludo dice: 6 clearly different random variants; bounded so the glyph never reaches brand text or search.
+   Desktop: 44px box + 5px margin + 14px header gap; glyph ~26px.
+   Max horizontal reach from centre 9px shift + ~18px rotated half-diagonal = 27px vs 13px rest = 14px overflow,
+   leaving >=14px clear on desktop and >=9px on mobile (42px box, 24px glyph, 9px gap). */
+.ludo-top-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 5px;padding:0!important;font-size:1.65rem!important;line-height:1;background:none!important;border:none;box-shadow:none!important;border-radius:0;text-decoration:none;white-space:nowrap;flex:0 0 auto;perspective:140px}
+.ludo-top-btn .dice-icon{display:inline-block;transform-origin:50% 55%;will-change:transform;pointer-events:none}
+/* (a) roll right: travels right while rotating, pauses, rolls back */
+@keyframes diceRollRight{0%{transform:translate(0,0) rotate(0deg)}45%{transform:translate(9px,-1px) rotate(115deg)}60%{transform:translate(9px,0) rotate(115deg)}100%{transform:translate(0,0) rotate(0deg)}}
+/* (b) roll left: mirror */
+@keyframes diceRollLeft{0%{transform:translate(0,0) rotate(0deg)}45%{transform:translate(-9px,-1px) rotate(-115deg)}60%{transform:translate(-9px,0) rotate(-115deg)}100%{transform:translate(0,0) rotate(0deg)}}
+/* (c) big vertical bounce with squash on landing, no sideways move */
+@keyframes diceBounce{0%,100%{transform:translateY(0) scale(1,1)}28%{transform:translateY(-9px) scale(.9,1.14)}48%{transform:translateY(1px) scale(1.2,.76)}66%{transform:translateY(-5px) scale(.95,1.07)}82%{transform:translateY(0) scale(1.1,.9)}}
+/* (d) jump with one full 360 spin */
+@keyframes diceJumpSpin{0%{transform:translateY(0) rotate(0deg) scale(1)}50%{transform:translateY(-8px) rotate(180deg) scale(1.1)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+/* (e) fast small shake in place */
+@keyframes diceShake{0%,100%{transform:translate(0,0) rotate(0deg)}12%{transform:translate(-3px,0) rotate(-15deg)}25%{transform:translate(3px,0) rotate(14deg)}37%{transform:translate(-3px,0) rotate(-13deg)}50%{transform:translate(3px,0) rotate(12deg)}62%{transform:translate(-2px,0) rotate(-9deg)}75%{transform:translate(2px,0) rotate(8deg)}87%{transform:translate(-1px,0) rotate(-4deg)}}
+/* (f) somersault flip around horizontal axis */
+@keyframes diceFlip{0%{transform:translateY(0) rotateX(0deg)}50%{transform:translateY(-6px) rotateX(180deg)}100%{transform:translateY(0) rotateX(360deg)}}
+.ludo-top-btn .dice-icon.dice-anim{animation-timing-function:ease-in-out;animation-iteration-count:1}
+.ludo-top-btn .dice-icon.dice-v0{animation-name:diceRollRight;animation-duration:1.15s}
+.ludo-top-btn .dice-icon.dice-v1{animation-name:diceRollLeft;animation-duration:1.15s}
+.ludo-top-btn .dice-icon.dice-v2{animation-name:diceBounce;animation-duration:1s}
+.ludo-top-btn .dice-icon.dice-v3{animation-name:diceJumpSpin;animation-duration:1s}
+.ludo-top-btn .dice-icon.dice-v4{animation-name:diceShake;animation-duration:.65s}
+.ludo-top-btn .dice-icon.dice-v5{animation-name:diceFlip;animation-duration:1s}
+@media(max-width:640px){.ludo-top-btn{width:42px;height:42px;font-size:1.5rem!important}}
 @media(prefers-reduced-motion:reduce){.ludo-top-btn .dice-icon{animation:none!important}}
 </style><style>/* unified-thumbnail */.post-card .cover{padding:0!important;min-height:0!important;aspect-ratio:16/9;max-height:190px;overflow:hidden}.post-card .cover img{width:100%;height:100%;object-fit:cover;display:block}</style></head>
 <body>
