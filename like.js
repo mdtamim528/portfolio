@@ -1,4 +1,4 @@
-/* Tamim Blog like button — no login/ID needed.
+/* TAMIM 528 World like button — no login/ID needed.
    Count is kept by the free Abacus counter service
    (https://abacus.jasoncameron.dev), one counter per post slug.
    localStorage stops the same browser liking twice. */

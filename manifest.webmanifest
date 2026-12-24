@@ -26,9 +26,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Blog",
-      "short_name": "Blog",
-      "description": "Read MD Tamim's blog",
+      "name": "TAMIM 528 World",
+      "short_name": "TAMIM 528",
+      "description": "প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প",
       "url": "./blog.html"
     },
     {
