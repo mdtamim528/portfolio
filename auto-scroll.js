@@ -1,4 +1,4 @@
-/* Tamim blog auto-scroll 2026-12-24
+/* Tamim blog auto-scroll 2026-12-24 (compact bar, lower position: 2026-12-24)
    Shared by every blog post page: <script src="auto-scroll.js" defer></script>
    Button-started auto scroll with speed control. Does not start on its own. */
 (function () {
@@ -89,18 +89,18 @@
     var style = document.createElement('style');
     style.textContent =
       '.tamim-autoscroll-bar{position:fixed;left:50%;transform:translateX(-50%);' +
-      'bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:310;' +
-      'display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;' +
+      'bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:310;' +
+      'display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:999px;' +
       'background:rgba(12,26,20,.92);color:#fff;border:1px solid rgba(255,255,255,.28);' +
-      'box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px);' +
+      'box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);' +
       '-webkit-backdrop-filter:blur(6px);font-family:inherit;max-width:calc(100vw - 16px);}' +
       '.tamim-autoscroll-bar button{border:0;cursor:pointer;font-family:inherit;font-weight:700;' +
-      'color:#fff;background:rgba(255,255,255,.14);border-radius:999px;min-height:40px;' +
+      'color:#fff;background:rgba(255,255,255,.14);border-radius:999px;min-height:34px;' +
       'display:inline-flex;align-items:center;justify-content:center;}' +
       '.tamim-autoscroll-bar button:active{background:rgba(255,255,255,.3);}' +
-      '.tamim-autoscroll-toggle{padding:0 16px;font-size:15px;background:#0b6e4f !important;white-space:nowrap;}' +
-      '.tamim-autoscroll-step{width:40px;font-size:20px;line-height:1;flex:0 0 auto;}' +
-      '.tamim-autoscroll-speed{font-size:13px;font-weight:700;white-space:nowrap;padding:0 2px;min-width:86px;text-align:center;}' +
+      '.tamim-autoscroll-toggle{padding:0 12px;font-size:13px;background:#0b6e4f !important;white-space:nowrap;}' +
+      '.tamim-autoscroll-step{width:34px;font-size:17px;line-height:1;flex:0 0 auto;}' +
+      '.tamim-autoscroll-speed{font-size:11.5px;font-weight:700;white-space:nowrap;padding:0 1px;min-width:72px;text-align:center;}' +
       '@media print{.tamim-autoscroll-bar{display:none !important;}}';
     document.head.appendChild(style);
 
@@ -140,7 +140,7 @@
 
     /* Reserve room so the floating bar never covers the footer at page end. */
     var current = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
-    document.body.style.paddingBottom = (current + 140) + 'px';
+    document.body.style.paddingBottom = (current + 104) + 'px';
 
     /* Manual scrolling takes over: stop instead of fighting the reader. */
     function manualScroll(e) {
