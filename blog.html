@@ -1236,6 +1236,11 @@ body::before{filter:blur(6px) saturate(.75) brightness(1.05)!important}
 .post-card .cover,.post-card img{max-height:190px;object-fit:cover;width:100%}
 .post-card .excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .menu-bar{padding:6px 10px!important}
+.menu-bar .theme-btn{margin-left:auto!important;order:2;flex:0 0 auto;font-size:1rem}
+:root[data-theme="dark"] .post-card{background:color-mix(in srgb,var(--surface) 94%,transparent)!important;color:var(--ink)}
+:root[data-theme="dark"] .post-card .excerpt,:root[data-theme="dark"] .post-card .meta{color:var(--ink-soft)!important}
+:root[data-theme="dark"] footer,:root[data-theme="dark"] .dev-footer{background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink)!important}
+:root[data-theme="dark"] .pagination button:not(.cur){background:var(--surface);color:var(--ink);border-color:var(--line)}
 .pagination button{background:#fff;color:#111827;border:2px solid #1d1b2f}
 footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:10px;margin:18px auto;max-width:640px;text-align:center;color:#111827!important;font-weight:700}
 </style>
@@ -1745,9 +1750,9 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
     var tb = document.createElement('button');
     tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'থিম বদলান');
     function cur() { return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
-    function paint() { tb.innerHTML = cur() === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+    function paint() { tb.textContent = cur() === 'dark' ? '☀️' : '🌙'; }
     tb.addEventListener('click', function () { root.dataset.theme = cur() === 'dark' ? 'light' : 'dark'; paint(); });
-    paint(); var brand=document.querySelector('.brand'); if(brand)brand.after(tb); else nav.appendChild(tb);
+    paint(); nav.appendChild(tb);
 
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
