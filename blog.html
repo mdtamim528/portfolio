@@ -1926,6 +1926,19 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
       folders.forEach(function(x){x.classList.remove('on')});f.classList.add('on');filter=f.dataset.filter;applyBlog();setDrawer(false);
     });});
     if(search)search.addEventListener('input',applyBlog);
+    /* Category post counts in drawer: counted from cards, Bengali numerals */
+    var bnDigits={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+    function toBn(n){return String(n).replace(/[0-9]/g,function(d){return bnDigits[d];});}
+    var catCounts={};
+    cards.forEach(function(card){var c=card.dataset.cat;if(c)catCounts[c]=(catCounts[c]||0)+1;});
+    folders.forEach(function(f){
+      var n=(f.dataset.filter==='all')?cards.length:(catCounts[f.dataset.filter]||0);
+      var badge=document.createElement('span');
+      badge.className='cat-count';
+      badge.textContent=toBn(n);
+      badge.setAttribute('aria-label',toBn(n)+'টি পোস্ট');
+      f.appendChild(badge);
+    });
   })();
 </script>
 
@@ -1985,6 +1998,8 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 .cat-drawer .folder:hover{transform:none}
 .cat-drawer .folder.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .cat-drawer .folder.on i,.cat-drawer .folder.on small{color:#fff}
+.cat-drawer .folder .cat-count{margin-left:auto;flex:0 0 auto;min-width:26px;text-align:center;font-size:.78rem;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:var(--brand-soft,rgba(11,110,79,.12));color:var(--brand)}
+.cat-drawer .folder.on .cat-count{background:#fff;color:var(--brand)}
 @media(max-width:640px){.cat-menu-btn{width:40px;height:40px}.menu-bar{gap:9px}}
 /* Category badge below thumbnail 2026-12-24 */
 .post-card .post-body .cat-badge{position:static!important;display:inline-flex!important;align-items:center;align-self:flex-start;width:fit-content!important;max-width:100%;font-size:.68rem;padding:3px 10px;margin:0 0 8px;letter-spacing:.3px}
