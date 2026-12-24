@@ -1963,8 +1963,8 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 .post-card .post-body .cat-badge{position:static!important;display:inline-flex!important;align-items:center;align-self:flex-start;width:fit-content!important;max-width:100%;font-size:.68rem;padding:3px 10px;margin:0 0 8px;letter-spacing:.3px}
 </style>
 <style>/* Title typing animation 2026-12-25 */
-.post-card h3 .type-cursor{display:inline-block;margin-left:1px;font-weight:400;animation:typeBlink .7s steps(1) infinite}
-@keyframes typeBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+.post-card h3 .type-cursor{display:inline-block;margin-left:2px;font-size:.85em;animation:penWrite .45s ease-in-out infinite;transform-origin:20% 85%}
+@keyframes penWrite{0%,100%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(1px,-2px) rotate(-9deg)}60%{transform:translate(2px,0) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.post-card h3 .type-cursor{animation:none;display:none}}
 </style>
 <script>
@@ -1983,25 +1983,28 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
       if(restore)h.textContent=full;
     }
     function start(e){
-      if(typing)return;
       if(e&&e.target&&e.target.closest&&e.target.closest('.react-group,button'))return;
       var chars=parts(full); if(!chars.length)return;
-      if(h.offsetHeight)h.style.minHeight=h.offsetHeight+'px';
+      if(timer){clearInterval(timer);timer=null;}
+      if(h.offsetHeight&&!h.style.minHeight)h.style.minHeight=h.offsetHeight+'px';
       typing=true;
-      var i=0,step=Math.max(16,Math.min(45,Math.round(1300/chars.length)));
+      var total=Math.min(2000,Math.max(1400,chars.length*58));
+      var i=0,step=Math.max(16,Math.round(total/chars.length));
       function render(){
         h.textContent=chars.slice(0,i).join('');
-        var c=document.createElement('span');c.className='type-cursor';c.textContent='|';c.setAttribute('aria-hidden','true');
+        var c=document.createElement('span');c.className='type-cursor';c.textContent='✍️';c.setAttribute('aria-hidden','true');
         h.appendChild(c);
       }
       render();
       timer=setInterval(function(){
         i++;
-        if(i>=chars.length){clearInterval(timer);timer=null;render();}
+        if(i>=chars.length){clearInterval(timer);timer=null;h.textContent=full;}
         else render();
       },step);
     }
     card.addEventListener('mouseenter',start);
+    h.addEventListener('mouseenter',start);
+    card.addEventListener('click',start);
     card.addEventListener('mouseleave',function(){stop(true);});
     card.addEventListener('touchstart',start,{passive:true});
   });
