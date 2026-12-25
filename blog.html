@@ -1290,6 +1290,42 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
   </header>
 
+<!-- হেডলাইন বার: Google Sheet থেকে -->
+<div class="news-bar" id="newsBar" dir="ltr" hidden><div class="news-track" id="newsTrack"></div></div>
+<style>
+.news-bar{overflow:hidden;background:var(--brand,#0b6e4f);color:#fff;white-space:nowrap;padding:8px 0;margin:10px 0 14px;border-radius:12px;font-weight:700;font-size:.92rem}
+.news-bar[hidden]{display:none}
+.news-track{display:inline-block;will-change:transform;animation:newsMove 20s linear infinite}
+.news-bar:hover .news-track,.news-bar:active .news-track{animation-play-state:paused}
+.news-track span{margin-right:48px;unicode-bidi:isolate}
+.news-track span::before{content:"●";margin-right:12px;color:#ffd66b}
+@keyframes newsMove{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+</style>
+<script>
+(function () {
+  var bar = document.getElementById('newsBar'), track = document.getElementById('newsTrack'), last = '';
+  window.showNews = function (res) {
+    if (!res || !res.table) return;
+    var list = res.table.rows.map(function (r) { return r.c[0] && r.c[0].v != null ? String(r.c[0].v).trim() : ''; })
+      .filter(function (t) { return t && t.toLowerCase() !== 'headline'; });
+    if (list.join('|') === last) return;
+    last = list.join('|');
+    track.textContent = '';
+    list.forEach(function (t) { var el = document.createElement('span'); el.textContent = t; el.dir = 'auto'; track.appendChild(el); });
+    bar.hidden = !list.length;
+    track.style.animationDuration = Math.max(15, (track.scrollWidth + window.innerWidth) / 70) + 's';
+  };
+  function load() {
+    var sc = document.createElement('script');
+    sc.src = 'https://docs.google.com/spreadsheets/d/1_uBaFwcfklmX-9YoyjijXEtWoKkdla1wyjz0MAyI_8g/gviz/tq?headers=0&range=A:A&tqx=responseHandler:showNews&t=' + Date.now();
+    sc.onload = sc.onerror = function () { sc.remove(); };
+    document.body.appendChild(sc);
+  }
+  load();
+  setInterval(load, 120000);
+})();
+</script>
+
   <div class="cat-overlay" id="catOverlay" hidden></div>
   <aside class="cat-drawer" id="catDrawer" aria-label="বিভাগসমূহ" aria-hidden="true">
     <div class="cat-drawer-head"><span><i class="fas fa-folder-open"></i> বিভাগসমূহ</span><button type="button" class="cat-close-btn" id="catCloseBtn" aria-label="মেনু বন্ধ করুন">✕</button></div>
@@ -1975,7 +2011,7 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 
 <script>
 (function(){var y=new Date().getFullYear();
-  document.getElementById('devYearBlog').textContent=y>2026?('2026–'+y):'2026';})();
+  var el=document.getElementById('devYearBlog');if(el)el.textContent=y>2026?('2026–'+y):'2026';})();
 </script>
 
 <style>
