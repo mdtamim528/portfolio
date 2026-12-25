@@ -1326,6 +1326,41 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
   setInterval(load, 120000);
 })();
 </script>
+<style>
+/* শিরোনাম শেষে ভিজিটের সময় */
+.news-bar{position:relative}
+.news-track{transition:opacity .6s ease}
+.news-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:.78rem;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.news-bar.show-time .news-time{opacity:1}
+.news-bar.show-time .news-track{opacity:0}
+</style>
+<script>
+(function () {
+  var bar = document.getElementById('newsBar'), track = document.getElementById('newsTrack');
+  var start = Date.now();
+  try {
+    start = +sessionStorage.getItem('visitStart') || start;
+    sessionStorage.setItem('visitStart', start);
+  } catch (e) {}
+  var msg = document.createElement('div'); msg.className = 'news-time'; bar.appendChild(msg);
+  function bn(n) { return n.toLocaleString('bn-BD', { useGrouping: false }); }
+  function paint() {
+    var t = Math.floor((Date.now() - start) / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+    msg.textContent = '⏱️ আপনি ' + (h ? bn(h) + ' ঘণ্টা ' : '') + (h || m ? bn(m) + ' মিনিট ' : '') + bn(t % 60) + ' সেকেন্ড ধরে এখানে আছেন';
+  }
+  track.addEventListener('animationiteration', function () {
+    track.style.animationName = 'none';
+    paint();
+    var tick = setInterval(paint, 1000);
+    bar.classList.add('show-time');
+    setTimeout(function () {
+      bar.classList.remove('show-time');
+      clearInterval(tick);
+      setTimeout(function () { track.style.animationName = ''; }, 600);
+    }, 4000);
+  });
+})();
+</script>
 </header>
 
 <style>
