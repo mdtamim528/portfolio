@@ -1,0 +1,27 @@
+{
+  "name": "TAMIM 528 World",
+  "short_name": "TAMIM 528 World",
+  "description": "প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প",
+  "lang": "bn",
+  "dir": "ltr",
+  "id": "./blog.html",
+  "start_url": "./blog.html",
+  "scope": "./blog.html",
+  "display": "standalone",
+  "background_color": "#f5f7f6",
+  "theme_color": "#0b6e4f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

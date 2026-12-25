@@ -6,7 +6,7 @@
   "dir": "ltr",
   "id": "./index.html",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "background_color": "#f5f7f6",
   "theme_color": "#0b6e4f",
