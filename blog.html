@@ -1287,19 +1287,18 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
     <button type="button" class="cat-menu-btn" id="catMenuBtn" aria-label="বিভাগসমূহ মেনু" aria-expanded="false" aria-controls="catDrawer"><span></span><span></span><span></span></button>
     <a class="brand" href="index.html"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"><span>TAMIM 528 World<small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></span></a>
     <a class="ludo-top-btn" href="ludo.html" aria-label="লুড্ডু খেলা"><span class="dice-icon" aria-hidden="true">🎲</span></a>
+    <button type="button" class="search-toggle" id="searchToggle" aria-label="পোস্ট খুঁজুন" aria-expanded="false">🔍</button>
     <input class="search" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="পোস্ট খুঁজুন">
-  </header>
-
-<!-- হেডলাইন বার: Google Sheet থেকে -->
+  <!-- হেডলাইন বার: Google Sheet থেকে -->
 <div class="news-bar" id="newsBar" dir="ltr" hidden><div class="news-track" id="newsTrack"></div></div>
 <style>
-.news-bar{overflow:hidden;background:var(--brand,#0b6e4f);color:#fff;white-space:nowrap;padding:8px 0;margin:10px 0 14px;border-radius:12px;font-weight:700;font-size:.92rem}
+.news-bar{overflow:hidden;background:var(--brand,#0b6e4f);color:#fff;white-space:nowrap;padding:8px 0;order:3;width:100%;min-width:0;border-radius:999px;font-weight:700;font-size:.92rem}
 .news-bar[hidden]{display:none}
 .news-track{display:inline-block;will-change:transform;animation:newsMove 20s linear infinite}
 .news-bar:hover .news-track,.news-bar:active .news-track{animation-play-state:paused}
 .news-track span{margin-right:48px;unicode-bidi:isolate}
 .news-track span::before{content:"●";margin-right:12px;color:#ffd66b}
-@keyframes newsMove{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@keyframes newsMove{from{transform:translateX(var(--news-w,100vw))}to{transform:translateX(-100%)}}
 </style>
 <script>
 (function () {
@@ -1313,7 +1312,9 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
     track.textContent = '';
     list.forEach(function (t) { var el = document.createElement('span'); el.textContent = t; el.dir = 'auto'; track.appendChild(el); });
     bar.hidden = !list.length;
-    track.style.animationDuration = Math.max(15, (track.scrollWidth + window.innerWidth) / 70) + 's';
+    var w = bar.clientWidth || window.innerWidth;
+    track.style.setProperty('--news-w', w + 'px');
+    track.style.animationDuration = Math.max(10, (track.scrollWidth + w) / 60) + 's';
   };
   function load() {
     var sc = document.createElement('script');
@@ -1325,6 +1326,39 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
   setInterval(load, 120000);
 })();
 </script>
+</header>
+
+<style>
+/* মেনু বার: সার্চ আইকন + সার্চের জায়গায় হেডলাইন */
+.menu-bar .ludo-top-btn{order:1;margin:0 0 0 auto}
+.menu-bar .search-toggle{order:1;width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem}
+.menu-bar .theme-btn{margin-left:0!important}
+.menu-bar .search{display:none}
+.menu-bar.searching .search{display:block;order:3;width:100%;max-width:none}
+.menu-bar.searching .news-bar{display:none}
+@media(max-width:640px){
+  .menu-bar{column-gap:4px}
+  .menu-bar .cat-menu-btn{width:34px;height:34px;flex:0 0 auto}
+  .menu-bar .brand .brand-mark{width:30px;height:30px}
+  .menu-bar .brand{min-width:0;flex:0 1 auto;font-size:.82rem;gap:5px}
+  .menu-bar .brand small{font-size:.54rem}
+  .menu-bar .ludo-top-btn{width:32px;height:32px}
+  .menu-bar .search-toggle,.menu-bar .theme-btn{width:30px!important;height:30px;padding:0!important}
+}
+</style>
+<script>
+(function () {
+  var head = document.querySelector('.menu-bar'), btn = document.getElementById('searchToggle'), box = head.querySelector('.search');
+  btn.addEventListener('click', function () {
+    var open = head.classList.toggle('searching');
+    btn.textContent = open ? '✕' : '🔍';
+    btn.setAttribute('aria-expanded', open);
+    if (open) box.focus();
+    else if (box.value) { box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+})();
+</script>
+
 
   <div class="cat-overlay" id="catOverlay" hidden></div>
   <aside class="cat-drawer" id="catDrawer" aria-label="বিভাগসমূহ" aria-hidden="true">
