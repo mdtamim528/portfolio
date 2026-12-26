@@ -1297,7 +1297,15 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
 .post-card .cover::before{content:"";position:absolute;inset:-14px;background-image:var(--thumb);background-size:cover;background-position:center;filter:blur(14px) brightness(1.06);opacity:.5;pointer-events:none}
 .post-card .cover img{position:relative;z-index:1;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;display:block}
 .post-card .cover .cat-badge{z-index:3}
-</style></head>
+</style><style id="menu-flush-blur-20261226">
+/* Menu bar flush with top border, side empty space blurred (2026-12-26) */
+html,body{overflow-x:clip!important}
+body{padding-top:0!important;margin-top:0!important}
+body>.wrap{padding-top:0!important;overflow-x:visible!important}
+.menu-bar{position:sticky!important;top:0!important;margin-top:0!important;border-top:none!important;border-radius:0 0 16px 16px!important}
+.menu-bar::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);border-bottom:1px solid var(--line)}
+</style>
+</head>
 <body>
 <div class="wrap">
 
