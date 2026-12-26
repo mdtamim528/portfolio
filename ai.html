@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f">
 <style>
-/* ai-chatbot-20261227 ai-font-fix-20261227 */
+/* ai-chatbot-20261227 ai-font-fix-20261227 ai-site-search-20261227 */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--brand:#0b6e4f;--brand2:#12a150;--gold:#f5b301;--bg:#f5f7f6;--surface:#fff;--ink:#17211c;--muted:#5b6b62;--line:#dde6e0;--user:#0b6e4f;--bot:#eef6f1}
 html[data-theme="dark"]{--bg:#0d1512;--surface:#16211b;--ink:#eef6f1;--muted:#a7bab0;--line:#26362d;--bot:#1c2b22}
@@ -76,7 +76,7 @@ function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" t
 function add(text,who){var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);d.appendChild(b);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 var history=[];try{history=JSON.parse(sessionStorage.getItem('tamim-ai-history')||'[]')}catch(e){}
 history.forEach(function(m){add(m.t,m.w)});
-if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন।','bot');
+if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন। দরকার হলে আমি তার সব পেজ খুঁজে নির্দিষ্ট তথ্য বের করে দিই।','bot');
 
 var SITE='https://mdtamim528.github.io/portfolio/';
 var KB=[
@@ -89,13 +89,90 @@ var KB=[
  {k:['excel','countif','হাজিরা'],a:'📊 Excel নিয়ে ব্লগে পোস্ট আছে — যেমন COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা:\n'+SITE+'posts/excel-countif-attendance.html\nআরো Excel টিপস ব্লগের Excel টিপস বিভাগে পাবেন।'},
  {k:['সালাম','আসসালামু','hello','hi','হাই'],a:'ওয়ালাইকুম আসসালাম! 😊 কেমন আছেন? আমি Tamim-এর তৈরি AI, তার পক্ষ থেকে উত্তর দিই। টুলস, লুডু, ব্লগ — যেকোনো বিষয়ে প্রশ্ন করুন।'},
  {k:['ধন্যবাদ','thank'],a:'আপনাকেও ধন্যবাদ! ❤️ আর কিছু জানতে চাইলে প্রশ্ন করুন।'},
- {k:['iqama','ইকামা','জন্ম','phone','ফোন নম্বর','নম্বর'],a:'দুঃখিত, ব্যক্তিগত তথ্য আমি দিতে পারি না। 🙏 যোগাযোগের জন্য প্রোফাইল পেজ ব্যবহার করুন: '+SITE}
+ {k:['iqama','ইকামা','জন্ম তারিখ','date of birth','passport','পাসপোর্ট'],a:'দুঃখিত, ব্যক্তিগত তথ্য আমি দিতে পারি না। 🙏 যোগাযোগের জন্য প্রোফাইল পেজ ব্যবহার করুন: '+SITE}
 ];
 function localAnswer(text){
  var t=text.toLowerCase();
  for(var i=0;i<KB.length;i++){for(var j=0;j<KB[i].k.length;j++){if(t.indexOf(KB[i].k[j])!==-1)return KB[i].a}}
  return null;
 }
+
+// ---- Site-wide search: fetch Tamim's own pages, extract specific data ----
+var siteCache=null;
+var SYN={'নাম্বার':['phone','mobile','tel','whatsapp'],'নম্বর':['phone','mobile','tel','whatsapp'],'মোবাইল':['phone','mobile'],'ফোন':['phone','call'],'ইমেইল':['email','mail'],'ঠিকানা':['address','tabuk','তাবুক'],'কোথায়':['tabuk','address','location'],'থাকে':['tabuk','live'],'চাকরি':['job','timekeeper','work'],'কাজ':['work','timekeeper','experience'],'অভিজ্ঞতা':['experience','years'],'শিক্ষা':['education','degree'],'দক্ষতা':['skill','excel'],'প্রজেক্ট':['project'],'টুল':['tool','calculator'],'খেলা':['ludo','game'],'পোস্ট':['post','blog']};
+function norm(t){return (t||'').toLowerCase().replace(/[।,?!:;()\[\]"']/g,' ')}
+async function loadSite(){
+ if(siteCache)return siteCache;
+ var base=['index.html','blog.html','ludo.html','528.html'];
+ var pages=[];
+ async function get(u){try{var r=await fetch(u,{cache:'no-cache'});if(!r.ok)return null;return await r.text()}catch(e){return null}}
+ var blogHtml=await get('blog.html');
+ var urls=base.slice();
+ if(blogHtml){var m=blogHtml.match(/data-post=\"([a-z0-9\-]+)\"/g)||[];m.forEach(function(x){var u='posts/'+x.slice(11,-1)+'.html';if(urls.indexOf(u)===-1)urls.push(u)});var m2=blogHtml.match(/posts\/[a-z0-9\-]+\.html/g)||[];m2.forEach(function(u){if(urls.indexOf(u)===-1)urls.push(u)})}
+ var htmls=await Promise.all(urls.map(get));
+ urls.forEach(function(u,i){
+  var h=htmls[i];if(!h)return;
+  var doc=new DOMParser().parseFromString(h,'text/html');
+  doc.querySelectorAll('script,style,noscript,svg').forEach(function(n){n.remove()});
+  var title=(doc.querySelector('title')||{}).textContent||u;
+  var chunks=[],seen={};
+  doc.querySelectorAll('h1,h2,h3,h4,p,li,td,th,.card-title,.post-title').forEach(function(n){
+   var t=(n.textContent||'').replace(/\s+/g,' ').trim();
+   if(t.length>=12&&t.length<=600&&!seen[t]){seen[t]=1;chunks.push(t)}
+  });
+  pages.push({url:SITE+u.replace('index.html',''),title:title.trim(),html:h,chunks:chunks});
+ });
+ siteCache=pages;return pages;
+}
+function findInPages(pages,re){
+ for(var i=0;i<pages.length;i++){var m=pages[i].html.match(re);if(m)return{value:m[1],page:pages[i]}}
+ return null;
+}
+async function siteAnswer(text){
+ var t=norm(text);
+ var sensitive=['iqama','ইকামা','জন্ম তারিখ','date of birth','passport','পাসপোর্ট'];
+ for(var i=0;i<sensitive.length;i++)if(t.indexOf(sensitive[i])!==-1)return 'দুঃখিত, এই ব্যক্তিগত তথ্য আমি দিতে পারি না। 🙏 যোগাযোগের জন্য প্রোফাইল পেজ ব্যবহার করুন: '+SITE;
+ var pages;
+ try{pages=await loadSite()}catch(e){return null}
+ if(!pages.length)return null;
+ // Specific: phone / WhatsApp / call — read tel:/wa.me links from his pages
+ if(/নাম্বার|নম্বর|মোবাইল|ফোন|phone|mobile|whatsapp|হোয়াটসঅ্যাপ|কল|call/.test(t)){
+  var ph=findInPages(pages,/href=["']tel:(\+?[0-9]+)["']/i)||findInPages(pages,/wa\.me\/([0-9]+)/i);
+  if(ph){
+   var num=ph.value.charAt(0)==='+'?ph.value:'+'+ph.value;
+   var pretty=num.replace(/^(\+966)(\d{2})(\d{3})(\d{4})$/,'$1 $2 $3 $4');
+   return '📱 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর মোবাইল / WhatsApp নম্বর: '+pretty+'**\n\n• কল: '+num+'\n• WhatsApp: https://wa.me/'+num.replace('+','')+'\n\nসূত্র: '+ph.page.url;
+  }
+ }
+ // Specific: email
+ if(/ইমেইল|email|mail/.test(t)){
+  var em=findInPages(pages,/href=["']mailto:([^"'?]+)["']/i);
+  if(em)return '📧 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর ইমেইল: '+em.value+'**\n\nসূত্র: '+em.page.url;
+ }
+ // General site search over all pages + blog posts
+ var stop=['তামিমের','তামিম','tamim','আমি','আমার','কী','কি','করে','হবে','লাগবে','দাও','বলো','জানতে','চাই','আছে','কোথায়','কেমন','the','is','what','how','please','tell','me','about'];
+ var words=t.split(/\s+/).filter(function(w){return w.length>=2&&stop.indexOf(w)===-1});
+ var terms=words.slice();
+ words.forEach(function(w){(SYN[w]||[]).forEach(function(x){terms.push(x)})});
+ if(!terms.length)return null;
+ var scored=[];
+ pages.forEach(function(pg){pg.chunks.forEach(function(c){
+  var cl=c.toLowerCase(),score=0;
+  terms.forEach(function(w){if(cl.indexOf(w)!==-1)score+=w.length>=4?2:1});
+  if(score>0)scored.push({score:score,text:c,page:pg});
+ })});
+ scored.sort(function(a,b){return b.score-a.score});
+ // Only answer from site when match is strong / question is about Tamim or his site
+ var aboutSite=/তামিম|tamim|ব্লগ|blog|টুল|tools|লুডু|ludo|প্রোফাইল|profile|পেজ|page|ওয়েবসাইট|website|যোগাযোগ|contact|চাকরি|কাজ|অভিজ্ঞতা|শিক্ষা|দক্ষতা|প্রজেক্ট|ঠিকানা|থাকে/.test(t);
+ if(scored.length&&(scored[0].score>=4||(aboutSite&&scored[0].score>=2))){
+  var top=scored.slice(0,3),out='🔍 আমি Tamim-এর সব পেজ খুঁজে দেখলাম। তার পক্ষ থেকে নির্দিষ্ট তথ্যটা দিচ্ছি:\n';
+  var used={};
+  top.forEach(function(r){if(used[r.text])return;used[r.text]=1;out+='\n• '+r.text+'\n  সূত্র: '+r.page.url+'\n'});
+  return out.trim();
+ }
+ return null;
+}
+
 function save(){try{sessionStorage.setItem('tamim-ai-history',JSON.stringify(history.slice(-40)))}catch(e){}}
 async function wiki(text){
  var langs=/[\u0980-\u09FF]/.test(text)?['bn','en']:['en','bn'];
@@ -112,7 +189,7 @@ async function wiki(text){
  return null;
 }
 async function askAPI(text){
- var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him, do not claim to be human or Tamim himself). MD Tamim (Timekeeper in Tabuk, Saudi Arabia). His blog TAMIM 528 World: '+SITE+'blog.html , Ludo game: '+SITE+'ludo.html , 528 free tools open by searching 528 in blog search. Answer briefly in the same language as the user (Bengali if Bengali). Never reveal personal data like iqama, birth date or phone number.';
+ var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him, do not claim to be human or Tamim himself). MD Tamim (Timekeeper in Tabuk, Saudi Arabia). His blog TAMIM 528 World: '+SITE+'blog.html , Ludo game: '+SITE+'ludo.html , 528 free tools open by searching 528 in blog search. Answer briefly in the same language as the user (Bengali if Bengali). Never reveal iqama or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked.';
  try{
   var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},45000);
   var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(text)+'?model=openai&system='+encodeURIComponent(sys),{signal:ctl.signal});
@@ -122,7 +199,7 @@ async function askAPI(text){
  }catch(e){}
  return await wiki(text);
 }
-var chips=['528 tools কীভাবে খুলবো?','লুডু খেলা কোথায়?','Tamim কে?','ব্লগে কী কী পোস্ট আছে?','যোগাযোগ করবো কীভাবে?'];
+var chips=['তামিমের মোবাইল নাম্বারটা লাগবে','528 tools কীভাবে খুলবো?','লুডু খেলা কোথায়?','Tamim কে?','ব্লগে কী কী পোস্ট আছে?','যোগাযোগ করবো কীভাবে?'];
 var chipsEl=document.getElementById('chips');
 chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.onclick=function(){submit(c)};chipsEl.appendChild(b)});
 var busy=false;
@@ -131,7 +208,8 @@ async function submit(text){
  busy=true;send.disabled=true;q.value='';
  add(text,'user');history.push({t:text,w:'user'});save();
  var typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div>';chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
- var ans=localAnswer(text);
+ var ans=await siteAnswer(text);
+ if(!ans)ans=localAnswer(text);
  if(!ans)ans=await askAPI(text);
  typing.remove();
  if(!ans)ans='দুঃখিত, এখন উত্তর আনতে পারছি না। 🙏 ফ্রি AI সার্ভিস ব্যস্ত থাকতে পারে — একটু পরে আবার চেষ্টা করুন।\n\nতবে Tamim-এর পক্ষ থেকে 528 tools, লুডু ও ব্লগ সম্পর্কে প্রশ্ন করলে আমি সবসময় উত্তর দিতে পারি।';
