@@ -18,7 +18,6 @@
 <meta name="author" content="Md Tamim">
 <meta name="theme-color" content="#0b6e4f">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="MD Tamim">
 <meta property="og:site_name" content="Md Tamim | Timekeeper & Document Controller">
 <meta property="og:locale" content="en_US">
 <meta property="og:image:alt" content="Md Tamim, Timekeeper & Document Controller">
@@ -608,7 +607,6 @@
     transition: background .25s ease, color .25s ease, transform .25s ease;
   }
   .nav a:hover { background: var(--brand-soft); color: var(--brand); transform: translateY(-1px); }
-  .nav a.web-link { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
   .nav a.active {
     background: var(--brand); color: #fff;
     box-shadow: 0 8px 18px -10px var(--brand);
@@ -787,18 +785,18 @@
   }
   @media print { .card::before, .stat::before, .project::before, .quote::before, details::before { display: none; } }
 
-  /* ===== Memories section (text + Drive photo) ===== */
-  .memory-grid { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: center; }
-  .memory-text p { color: var(--ink-soft); font-size: .95rem; margin-bottom: 10px; }
-  .memory-photo { margin: 0; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
-  .memory-photo a { display: block; overflow: hidden; border-radius: 12px; }
-  .memory-photo img { width: 100%; height: 280px; object-fit: cover; display: block; border-radius: 12px; transition: transform .5s ease; }
-  .memory-photo:hover img { transform: scale(1.05); }
-  @media (max-width: 768px) { .memory-grid { grid-template-columns: 1fr; } .memory-photo img { height: 240px; } }
+  /* ===== About section (text + Drive photo) ===== */
+  .about-grid { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: center; }
+  .about-text p { color: var(--ink-soft); font-size: .95rem; margin-bottom: 10px; }
+  .about-photo { margin: 0; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+  .about-photo a { display: block; overflow: hidden; border-radius: 12px; }
+  .about-photo img { width: 100%; height: 280px; object-fit: cover; display: block; border-radius: 12px; transition: transform .5s ease; }
+  .about-photo:hover img { transform: scale(1.05); }
+  @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } .about-photo img { height: 240px; } }
 
   /* ===== Orbiting emojis around the photo ===== */
   .photo-wrap { position: relative; padding: 30px; }
-  .photo-wrap .memory-photo { position: relative; z-index: 1; }
+  .photo-wrap .about-photo { position: relative; z-index: 1; }
   .emoji-orbit { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: visible; }
   .emoji-orbit span { position: absolute; font-size: 24px; line-height: 1; animation: emojiLoop 4s linear infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
   .emoji-orbit span:nth-child(1) { top: -4px; left: 50%; margin-left: -12px; }
@@ -1065,24 +1063,7 @@
  .wrap,main,.container,section{max-width:min(1600px,96vw)!important}
  body>.wrap,body>main{width:96vw!important;margin-left:auto!important;margin-right:auto!important}
 }
-</style><style>
-/* মোবাইল মেনু: ভাষার বাটন শুধু আইকন, পাশে Web বাটন */
-@media (max-width:600px){
-  .nav #langBtn{order:1;width:36px;height:32px;padding:0;justify-content:center;font-size:0}
-  .nav #langBtn .mobile-label{display:none}
-  .nav #langBtn::before{content:"\f1ab";font-family:"Font Awesome 6 Free";font-weight:900;font-size:15px}
-  .nav a.web-link{display:inline-flex;order:2;align-items:center;height:32px;padding:0 12px}
-  .nav .share-wrap{order:3}
-}
-</style>
-<style>
-/* স্মৃতি অংশ: ভাষা অনুযায়ী লেখা */
-.mem-ar{display:none}
-html[lang="ar"] .mem-ar{display:revert}
-html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
-.memory-text .mem-en{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-</style>
-</head>
+</style></head>
 <body>
 <div class="wrap">
 
@@ -1103,8 +1084,8 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
     <a href="#contact">Contact</a>
     <a href="#message">Message</a>
     <a href="blog.html">Blog</a>
-    <a href="ludo.html">Game</a>
-    <a href="blog.html" class="web-link" aria-label="TAMIM 528 World">Post</a>
+    <a href="ludo.html">🎲 Ludo</a>
+    <a href="ai.html">🤖 AI</a>
   </nav>
 
 <ul class="sr-only" aria-label="Keywords"><li>Timekeeper Saudi Arabia</li><li>Senior Timekeeper</li><li>Document Controller</li><li>Workforce Management</li><li>Payroll Support</li><li>Construction Administration</li><li>HR Coordinator</li><li>Employee Attendance Management</li><li>Manpower Reporting</li></ul>
@@ -1132,31 +1113,14 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
   </section>
 
 
-  <!-- MEMORIES: Raju Khan -->
-  <section class="card" id="memories">
-    <h2 class="section-title"><i class="fas fa-heart"></i> <span class="mem-bn">রাজু খানের স্মৃতি ও আমাদের পথচলা</span> <span class="mem-en">· Memories with Raju Khan</span><span class="mem-ar">ذكرياتي مع راجو خان</span></h2>
-    <div class="memory-grid">
-      <div class="memory-text">
-        <div class="mem-bn" lang="bn">
-          <p>সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব।</p>
-          <p>কাজের জায়গায় সব দিন সমান যায় না। কিন্তু পাশে একজন ভালো বন্ধু থাকলে কঠিন দিনও অনেক সহজ মনে হয়। কাজের কঠিন মুহূর্তগুলো আমরা একসাথে পার করেছি, আর ওর হাসিমুখের সহযোগিতা আমাকে সাহস জুগিয়েছে।</p>
-          <p>প্রতিদিনের আড্ডাগুলো হয়তো তখন খুব সাধারণ মনে হতো। আজ বুঝি, সেই ছোট ছোট মুহূর্তগুলোই সবচেয়ে দামি স্মৃতি। এগুলো সত্যিই সবসময় মনে থাকবে।</p>
-          <p>রাজু, তোমার ভবিষ্যৎ পথচলার জন্য অনেক শুভকামনা ও ভালোবাসা। যেখানেই থাকো, ভালো থেকো, আর তোমার হাসিটা এভাবেই ধরে রেখো।</p>
-        </div>
-        <div class="mem-en" lang="en">
-          <p>The bonds we build with colleagues are the greatest inspiration at work. At this stage of my professional life, I will truly miss my dear colleague and friend, Raju Khan.</p>
-          <p>Not every day at work is the same. But with a good friend beside you, even a hard day feels much lighter. We got through the tough moments together, and his cheerful support gave me courage.</p>
-          <p>Our daily chats may have seemed ordinary back then. Today I realise those little moments are the most precious memories. They will always stay with me.</p>
-          <p>Raju, I wish you the very best and send you much love for the road ahead. Wherever you are, stay well and keep smiling.</p>
-        </div>
-        <div class="mem-ar" lang="ar" dir="rtl">
-          <p>إن الروابط التي نبنيها مع زملاء العمل هي أعظم مصدر للإلهام. وفي هذه المرحلة من حياتي المهنية، سأفتقد كثيرًا زميلي وصديقي العزيز راجو خان.</p>
-          <p>أيام العمل ليست كلها متشابهة، لكن وجود صديق طيب إلى جانبك يجعل حتى اليوم الصعب أخف بكثير. لقد تجاوزنا اللحظات الصعبة معًا، وكان دعمه المبتسم يمنحني الشجاعة.</p>
-          <p>ربما كانت أحاديثنا اليومية تبدو عادية حينها، لكنني أدرك اليوم أن تلك اللحظات الصغيرة هي أغلى الذكريات، وستبقى معي دائمًا.</p>
-          <p>راجو، أتمنى لك كل التوفيق في مسيرتك القادمة مع خالص المحبة. أينما كنت، أرجو أن تكون بخير وأن تبقى ابتسامتك.</p>
-        </div>
+  <!-- ABOUT (new section) -->
+  <section class="card" id="about">
+    <h2 class="section-title"><i class="fas fa-heart"></i> রাজু খানের স্মৃতি ও আমাদের পথচলা</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>সহকর্মীদের সঙ্গে গড়ে ওঠা বন্ধনগুলোই কাজের সবচেয়ে বড় অনুপ্রেরণা। পেশাদার জীবনের এই পর্যায়ে এসে আমার প্রিয় সহকর্মী ও বন্ধু রাজু খান (Raju Khan)-কে খুব মিস করব। কাজের কঠিন মুহূর্তগুলো একসাথে পার করা, প্রতিদিনের আড্ডা আর ওর হাসিমুখের সহযোগিতা সত্যি সবসময় মনে থাকবে। ওর ভবিষ্যৎ পথচলার জন্য অনেক শুভকামনা ও ভালোবাসা।</p>
       </div>
-      <div class="photo-wrap"><figure class="memory-photo">
+      <div class="photo-wrap"><figure class="about-photo">
         <a href="https://drive.google.com/file/d/1MUAT0QU9YZWubviAtl3yL7mTJ9gqffmS/view?usp=sharing" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=1MUAT0QU9YZWubviAtl3yL7mTJ9gqffmS&amp;sz=w1000" alt="Raju Khan" loading="lazy"></a>
       </figure><div class="emoji-orbit" aria-hidden="true"><span>🤝</span><span>❤️</span><span>🌟</span><span>😊</span><span>🌸</span><span>✨</span><span>💐</span><span>🥰</span></div></div>
     </div>
@@ -1614,8 +1578,6 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
       'November 2026': 'نوفمبر 2026',
       'Gallery': 'المعرض',
       'Blog': 'المدونة',
-      'Game': 'لعبة',
-      'Web': 'ويب',
       'Reference photo 1': 'صورة مرجعية 1',
       'Reference photo 2': 'صورة مرجعية 2',
       'Reference photo 3': 'صورة مرجعية 3',
@@ -1662,8 +1624,6 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
       document.querySelectorAll('[data-al-en]').forEach(function (el) {
         el.setAttribute('aria-label', ar ? el.dataset.alAr : el.dataset.alEn);
       });
-      var webLink = document.querySelector('.web-link');
-      if (webLink) webLink.textContent = ar ? 'منشورات' : (lang === 'bn' ? 'পোস্ট' : 'Post');
       btn.innerHTML = '<span class="mobile-label" style="margin:0 6px 0 0">Language</span>' + (ar ? 'English' : 'العربية');
       btn.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
     }
@@ -2319,7 +2279,7 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
   // Light 3D tilt on small cards
   (function () {
     if (!window.matchMedia('(hover: hover)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.querySelectorAll('.project, .stat, .memory-photo, .quote').forEach(function (c) {
+    document.querySelectorAll('.project, .stat, .about-photo, .quote').forEach(function (c) {
       c.classList.add('tilt');
       c.addEventListener('mousemove', function (e) {
         var r = c.getBoundingClientRect();
@@ -2341,7 +2301,7 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
   (function () {
     var nav = document.querySelector('.nav');
     if (!nav) return;
-    var icons = { projects: 'fa-city', experience: 'fa-briefcase', skills: 'fa-gears', education: 'fa-graduation-cap', contact: 'fa-paper-plane', message: 'fa-envelope-open-text', 'blog.html': 'fa-pen-nib', 'ludo.html': 'fa-gamepad' };
+    var icons = { projects: 'fa-city', experience: 'fa-briefcase', skills: 'fa-gears', education: 'fa-graduation-cap', contact: 'fa-paper-plane', message: 'fa-envelope-open-text', 'blog.html': 'fa-pen-nib', 'ludo.html': 'fa-dice', 'ai.html': 'fa-robot' };
     var tg = document.createElement('button');
     tg.type = 'button'; tg.className = 'nav-toggle';
     tg.setAttribute('aria-label', 'Menu'); tg.setAttribute('aria-expanded', 'false');
@@ -2360,9 +2320,8 @@ html[lang="ar"] .mem-bn,html[lang="ar"] .mem-en{display:none}
     var sub = dr.querySelector('.drawer-sub');
         function build() {
       list.innerHTML = '';
-      var rank = function (x) { return x.classList.contains('web-link') ? 0 : x.getAttribute('href') === 'ludo.html' ? 1 : 2; };
-      Array.from(nav.querySelectorAll('a')).sort(function (x, y) { return rank(x) - rank(y); }).forEach(function (a, i) {
-        var id = a.getAttribute('href').slice(1);
+      nav.querySelectorAll('a').forEach(function (a, i) {
+        var href = a.getAttribute('href'); var id = href.charAt(0) === '#' ? href.slice(1) : href;
         var l = document.createElement('a');
         l.href = a.getAttribute('href'); l.style.setProperty('--i', i);
         if (a.classList.contains('active')) l.className = 'active';
