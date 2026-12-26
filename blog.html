@@ -2244,6 +2244,15 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       }
     }
     window.__applyBlog=applyBlog;
+    window.__getBlogState=function(){return {page:blogPage,filter:filter,search:search?search.value:''};};
+    window.__setBlogState=function(st){
+      if(!st)return;
+      filter=st.filter||'all';
+      folders.forEach(function(f){f.classList.toggle('on',f.dataset.filter===filter);});
+      if(search)search.value=st.search||'';
+      blogPage=st.page||0;
+      applyBlog(true);
+    };
     folders.forEach(function(f){f.addEventListener('click',function(){
       folders.forEach(function(x){x.classList.remove('on')});f.classList.add('on');filter=f.dataset.filter;applyBlog();setDrawer(false);
     });});
@@ -2414,5 +2423,75 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 .cat-drawer-foot .cdf-mail{background:#ea4335}
 .cat-drawer-foot .cdf-portfolio{background:var(--brand)}
 </style>
+
+<script>
+/* Back-restore 2026-12-26: back/home from a post returns to the clicked card position (back-restore-20261226) */
+(function(){
+  var KEY='tamim-blog-return-v1';
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  function save(card){
+    try{
+      var st=(window.__getBlogState?window.__getBlogState():{});
+      sessionStorage.setItem(KEY,JSON.stringify({
+        slug:card.getAttribute('data-post'),
+        y:window.scrollY||window.pageYOffset||0,
+        offset:card.getBoundingClientRect().top,
+        page:st.page||0,filter:st.filter||'all',search:st.search||'',
+        ts:Date.now()
+      }));
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t||!t.closest)return;
+    if(t.closest('.react-group,button,a'))return;
+    var card=t.closest('.post-card[data-post]');
+    if(card)save(card);
+  },true);
+
+  function shouldRestore(){
+    var navType='';
+    try{
+      var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      navType=nav?nav.type:(performance.navigation&&performance.navigation.type===2?'back_forward':'');
+    }catch(e){}
+    if(navType==='back_forward')return true;
+    return /\/posts\/[^\/]+\.html/.test(document.referrer||'');
+  }
+  var done=false,userMoved=false;
+  ['wheel','touchmove','keydown'].forEach(function(ev){
+    window.addEventListener(ev,function(){userMoved=true;},{passive:true,once:true});
+  });
+  function restore(){
+    if(done)return; done=true;
+    var raw=null;
+    try{raw=sessionStorage.getItem(KEY);}catch(e){}
+    if(!raw||!shouldRestore())return;
+    var data=null;
+    try{data=JSON.parse(raw);}catch(e){return;}
+    if(!data||!data.slug||Date.now()-(data.ts||0)>6*60*60*1000)return;
+    try{sessionStorage.removeItem(KEY);}catch(e){}
+    if(window.__setBlogState)window.__setBlogState(data);
+    var card=document.querySelector('.post-card[data-post="'+data.slug+'"]');
+    if(!card||card.style.display==='none')return;
+    function place(){
+      if(userMoved)return;
+      var target=(window.scrollY||0)+card.getBoundingClientRect().top-(data.offset||0);
+      if(target<0)target=0;
+      var de=document.documentElement,old=de.style.scrollBehavior;de.style.scrollBehavior='auto';window.scrollTo(0,target);de.style.scrollBehavior=old;
+    }
+    place();
+    requestAnimationFrame(place);
+    [60,180,400,900].forEach(function(ms){setTimeout(place,ms);});
+    window.addEventListener('load',place);
+    card.style.transition='box-shadow .3s ease';
+    card.style.boxShadow='0 0 0 3px #00a651';
+    setTimeout(function(){card.style.boxShadow='';},1800);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore);
+  else restore();
+  window.addEventListener('pageshow',function(e){if(e.persisted){done=false;restore();}});
+})();
+</script>
 </body>
 </html>
