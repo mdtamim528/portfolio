@@ -1415,6 +1415,38 @@ footer,.dev-footer{background:rgba(255,255,255,.95);border-radius:14px;padding:1
   <section aria-label="সাম্প্রতিক পোস্ট">
     <h2 class="sec-title">সাম্প্রতিক পোস্ট</h2>
 
+    <article class="post-card" data-cat="Excel টিপস" data-post="excel-countif-attendance">
+      <div class="cover" style="padding:0;min-height:0">
+        <img src="posts/photo/excel-countif-attendance.jpg" alt="Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:16/9">
+      </div>
+      <div class="post-body">
+        <span class="cat-badge">Excel টিপস</span>
+        <h3>Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?</h3>
+        <p class="excerpt">মাস শেষে হাজিরা গুনতে গুনতে চোখ ব্যথা? COUNTIF ফর্মুলা দিয়ে উপস্থিত, অনুপস্থিত আর ছুটির হিসাব এক সেকেন্ডে বের করুন…</p>
+        <div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। মাস শেষে হাজিরা খাতা নিয়ে বসে এক এক করে “P” গুনতে গুনতে কি চোখ ব্যথা হয়ে যায়? একটা ভুল হলেই পুরো হিসাব আবার মেলাতে হয়! ভালো খবর হলো, Excel-এর ছোট্ট একটা ফর্মুলা <strong>COUNTIF</strong> দিয়ে উপস্থিত, অনুপস্থিত আর ছুটির হিসাব এক সেকেন্ডেই বের করা যায় — গোনার ঝামেলা ছাড়াই।</p>
+<h4 style="margin:18px 0 8px">COUNTIF আসলে কী করে?</h4>
+<p>COUNTIF মানে হলো — “শর্ত মিললে গুনে দাও”। আপনি Excel-কে বলবেন, এই সারিতে যতগুলো ঘরে <strong>P</strong> লেখা আছে, গুনে সংখ্যাটা দাও। Excel নিজেই গুনে উত্তর দিয়ে দেবে। হাজিরা, ছাত্রদের উপস্থিতি, এমনকি গুদামের মাল গণনাতেও এই ফর্মুলা দারুণ কাজে লাগে।</p>
+<h4 style="margin:18px 0 8px">আগে হাজিরা শিটটা সাজান</h4>
+<p>ধরুন, <strong>B2 থেকে AF2</strong> পর্যন্ত ঘরে একজন কর্মীর পুরো মাসের হাজিরা লেখা আছে — উপস্থিত হলে <strong>P</strong>, অনুপস্থিত হলে <strong>A</strong>, আর ছুটি হলে <strong>L</strong>। প্রতিদিনের ঘরে শুধু এই একটা অক্ষরই লিখবেন, বাড়তি কিছু নয়।</p>
+<h4 style="margin:18px 0 8px">এবার ফর্মুলা বসান</h4>
+<p>মোট উপস্থিতির ঘরে লিখুন:</p>
+<p><strong>=COUNTIF(B2:AF2,"P")</strong></p>
+<p>Enter চাপলেই ওই সারিতে কয়টা P আছে, Excel গুনে দেখিয়ে দেবে। একইভাবে অনুপস্থিতির জন্য <strong>=COUNTIF(B2:AF2,"A")</strong> আর ছুটির জন্য <strong>=COUNTIF(B2:AF2,"L")</strong> লিখুন। ব্যাস, তিনটা হিসাবই তৈরি!</p>
+<h4 style="margin:18px 0 8px">সবার জন্য একবারে কপি করুন</h4>
+<p>প্রতিজনের জন্য আলাদা করে ফর্মুলা লিখতে হবে না। ফর্মুলার ঘরটা সিলেক্ট করে ঘরের নিচের ডান কোণার ছোট্ট বর্গটা ধরে নিচের দিকে টেনে দিন — সবার হিসাব একসঙ্গে হয়ে যাবে। নতুন দিনের হাজিরা বসালেই মোট সংখ্যা নিজে নিজে বদলে যাবে, আবার গুনতে হবে না।</p>
+<h4 style="margin:18px 0 8px">যে ভুলগুলোতে হিসাব মেলে না</h4>
+<p>১. <strong>অক্ষরের পাশে ফাঁকা জায়গা:</strong> “P ” লিখলে Excel সেটাকে P বলে ধরবে না। শুধু অক্ষরটাই লিখুন।<br>২. <strong>উদ্ধৃতি চিহ্ন ভুলে যাওয়া:</strong> ফর্মুলায় "P" এভাবে দুই পাশে উদ্ধৃতি চিহ্ন দিতেই হবে।<br>৩. <strong>সারি ভুল ধরা:</strong> ফর্মুলার B2:AF2 অংশটা যেন ঠিক হাজিরার ঘরগুলোই ধরে, নামের ঘর যেন এর মধ্যে না থাকে।</p>
+<h4 style="margin:18px 0 8px">আরেকটা কাজের টিপস</h4>
+<p>সবার মোট উপস্থিতি একসঙ্গে দেখতে চাইলে পুরো হাজিরার জায়গাটা ধরে একই ফর্মুলা দিন, যেমন <strong>=COUNTIF(B2:AF50,"P")</strong> — পুরো শিটে মোট কয়টা P আছে, একবারেই জানা যাবে।</p>
+<p>প্রিয় পাঠক, এতক্ষণ ধৈর্য ধরে পুরো লেখাটি পড়ার জন্য আপনাকে আন্তরিক ধন্যবাদ। লেখাটি আপনার বা আপনার পরিচিত কারও উপকারে এলে দয়া করে পরিবার, বন্ধু ও পরিচিতদের সঙ্গে share করে দিন, যাতে আরও মানুষ মাস শেষের হাজিরা গণনার ঝামেলা থেকে বাঁচতে পারে। <strong>Tamim 528 World</strong>-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p></div>
+        <div class="meta">
+          <span><i class="fas fa-circle-user"></i> মোঃ তামিম</span>
+          <span><i class="far fa-calendar"></i> ২৬ ডিসেম্বর ২০২৬</span>
+          <span><i class="far fa-clock"></i> ৪ মিনিট</span>
+        <span class="react-group"><button type="button" class="like-btn" data-like="excel-countif-attendance" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button><button type="button" class="dislike-btn" data-dislike="excel-countif-attendance" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div>
+      </div>
+    </article>
+
     <article class="post-card" data-cat="সরকারি সেবা" data-post="birth-registration-verify-correction">
       <div class="cover" style="padding:0;min-height:0">
         <img src="posts/photo/birth-registration-verify-correction.jpg" alt="জন্ম নিবন্ধন অনলাইনে যাচাই করবেন কীভাবে? ভুল থাকলে সংশোধনের সহজ উপায়" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:16/9">
