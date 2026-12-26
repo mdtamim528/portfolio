@@ -1149,11 +1149,11 @@
   .news-logo{flex:0 0 auto;display:flex;align-items:center;text-decoration:none}
   .news-home{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;text-decoration:none;font-size:1.05rem;line-height:1}
   .news-bar{flex:1 1 auto;min-width:0;position:relative;height:38px;overflow:hidden}
-  .news-brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;transition:opacity .45s ease}
+  .news-brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;transition:opacity .45s ease;color:inherit;text-decoration:none;cursor:pointer}
   .news-brand strong{font-size:.95rem;white-space:nowrap}
   .news-brand small{color:var(--muted);font-weight:600;font-size:.72rem;white-space:nowrap}
   .news-ticker{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity .45s ease}
-  .news-bar.show-ticker .news-brand{opacity:0}
+  .news-bar.show-ticker .news-brand{opacity:0;pointer-events:none}
   .news-bar.show-ticker .news-ticker{opacity:1}
   .news-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsTickerLeft 18s linear infinite paused}
   .news-bar.show-ticker .news-track{animation-play-state:running}
@@ -1279,9 +1279,9 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 <body>
 <div class="wrap" style="max-width:860px">
   <header class="menu-bar">
-    <a class="news-logo" href="../index.html" aria-label="TAMIM 528 World"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"></a>
+    <a class="news-logo" href="../blog.html" aria-label="TAMIM 528 World"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"></a>
     <div class="news-bar" aria-label="পোস্টের শিরোনাম">
-      <div class="news-brand"><strong>TAMIM 528 World</strong><small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></div>
+      <a class="news-brand" href="../blog.html" aria-label="TAMIM 528 World — ব্লগ হোমপেজ"><strong>TAMIM 528 World</strong><small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></a>
       <div class="news-ticker"><div class="news-track"><span>Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?</span><span aria-hidden="true">Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?</span></div></div>
     </div>
     <a class="news-home" href="../blog.html" aria-label="হোম" title="হোম">🏠</a>
