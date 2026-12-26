@@ -3,19 +3,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>528</title>
+<title>528 Tools | TAMIM 528 World</title>
+<meta name="description" content="528টি ফ্রি টুলের লক্ষ্যে TAMIM 528 World-এর ফ্রি অনলাইন টুলস — সব টুল ব্রাউজারেই চলে।">
 <meta name="theme-color" content="#0b6e4f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{min-height:100%}
-  body{background:#f5f7f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
-  /* 528 page — blank for now, will be decorated gradually (2026-12-26) */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f5f7f6;--card:#fff;--text:#17211c;--muted:#5d6b63;--brand:#0b6e4f;--brand2:#0a5a40;--line:#dfe8e2;--soft:#e8f3ee;--gold:#f5b301}
+html[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--text:#eef5f1;--muted:#a9bab1;--line:#2a3a32;--soft:#1d2d25}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:.1rem;z-index:50;max-width:1180px;margin:.1rem auto 0;padding:0 12px}
+.bar{background:var(--brand);color:#fff;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.bar img{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:cover}
+.bar b{font-size:1.15rem;display:block;line-height:1.1}.bar small{opacity:.9}
+.bar .sp{flex:1}.bar button,.bar a.btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 12px 50px}
+.hero{text-align:center;padding:26px 10px 10px}.hero h1{font-size:clamp(2rem,6vw,3.4rem);color:var(--brand)}html[data-theme="dark"] .hero h1{color:#3ddc97}
+.hero p{color:var(--muted);max-width:720px;margin:8px auto}
+.progress{max-width:640px;margin:16px auto;background:var(--soft);border:1px solid var(--line);border-radius:999px;height:22px;overflow:hidden;position:relative}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#19a974);width:0}
+.progress span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700}
+.search{max-width:640px;margin:14px auto;display:flex;gap:8px}
+.search input{flex:1;padding:13px 16px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 20px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:.18s;position:relative;text-align:left;font:inherit;color:var(--text);width:100%}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.12);border-color:var(--brand)}
+.card .ic{font-size:1.9rem}.card h3{margin:8px 0 4px;font-size:1.02rem}.card p{color:var(--muted);font-size:.9rem}
+.card .cat{display:inline-block;margin-top:10px;background:var(--soft);color:var(--brand);padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700}
+html[data-theme="dark"] .card .cat{color:#3ddc97}
+.fav{position:absolute;top:10px;right:12px;font-size:1.15rem;background:none;border:0;cursor:pointer;color:#bbb}.fav.on{color:var(--gold)}
+.panel{display:none;background:var(--card);border:2px solid var(--brand);border-radius:20px;padding:20px;margin:0 0 22px}
+.panel.show{display:block}.panel h2{color:var(--brand)}html[data-theme="dark"] .panel h2{color:#3ddc97}
+.panel .desc{color:var(--muted);margin:4px 0 14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fields label{font-weight:600;font-size:.92rem;display:block}
+.fields input,.fields textarea,.fields select{width:100%;margin-top:5px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.fields textarea{min-height:110px;resize:vertical}.wide{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.btn2{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font:inherit;font-weight:700}
+.btn2.alt{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.out{background:var(--soft);border:1px dashed var(--brand);border-radius:14px;padding:15px;white-space:pre-wrap;word-break:break-word;min-height:56px;font-size:1rem}
+.out img{max-width:100%;border-radius:10px}
+footer{text-align:center;color:var(--muted);padding:24px}
+.big{font-size:2.4rem;font-weight:800;text-align:center}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.card{padding:13px}.card p{display:none}.bar small{display:none}}
 </style>
 </head>
 <body>
-<!-- 528: খালি পেজ, ধীরে ধীরে সাজানো হবে -->
-<main id="page-528"></main>
+<!-- 528-tools-20261226 : free client-side tools, goal 528 -->
+<header class="top"><div class="bar">
+<a href="blog.html" style="display:flex;gap:12px;align-items:center"><img src="favicon.png" alt="TAMIM 528 World"><span><b>TAMIM 528 World</b><small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></span></a>
+<span class="sp"></span><a class="btn" href="blog.html">🏠 Blog</a><a class="btn" href="ludo.html">🎲</a>
+<button id="themeBtn" aria-label="Theme">🌙</button></div></header>
+
+<main class="wrap" id="page-528">
+<section class="hero"><h1>🛠️ 528 Tools</h1>
+<p>সব টুল একদম ফ্রি, আর সরাসরি তোমার ব্রাউজারেই চলে — কোনো তথ্য সার্ভারে যায় না। ধীরে ধীরে এখানে <b>৫২৮টা টুল</b> যোগ হবে ইনশাআল্লাহ।</p>
+<div class="progress"><i id="progBar"></i><span id="progText"></span></div>
+<div class="search"><input id="q" type="search" placeholder="🔍 টুল খুঁজুন… যেমন: password, বয়স, EMI, QR"></div>
+<div class="chips" id="chips"></div></section>
+
+<section class="panel" id="panel">
+<h2 id="pTitle"></h2><p class="desc" id="pDesc"></p>
+<div class="fields" id="pFields"></div>
+<div class="actions"><button class="btn2" id="runBtn">▶ চালাও</button>
+<button class="btn2 alt" id="copyBtn">📋 Copy</button>
+<button class="btn2 alt" id="dlBtn">⬇ Download</button>
+<button class="btn2 alt" id="closeBtn">✖ বন্ধ</button></div>
+<div class="out" id="pOut">এখানে ফলাফল দেখাবে…</div>
+</section>
+
+<div class="grid" id="grid"></div>
+<p id="none" style="display:none;text-align:center;color:var(--muted);padding:30px">কোনো টুল পাওয়া যায়নি 😔 অন্য নামে খুঁজে দেখো।</p>
+</main>
+<footer>TAMIM 528 World • 528 Tools • সব টুল ফ্রি ❤️</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const N=v=>parseFloat(String(v).replace(/,/g,''))||0;
+const F=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const lines=t=>String(t||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bnD=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const enD=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+function T(id,ic,name,cat,desc,inputs,run){return{id,ic,name,cat,desc,inputs,run}}
+const TOOLS=[
+/* ---------- TEXT ---------- */
+T('wordcount','🔢','Word Counter','Text','শব্দ, অক্ষর, বাক্য, লাইন আর পড়ার সময় গুনো।',[{k:'t',l:'লেখা',t:'textarea',v:'আসসালামু আলাইকুম! TAMIM 528 World-এ স্বাগতম।'}],v=>{const t=v.t,w=t.trim()?t.trim().split(/\s+/).length:0;return `শব্দ: ${w}\nঅক্ষর (space সহ): ${t.length}\nঅক্ষর (space ছাড়া): ${t.replace(/\s/g,'').length}\nবাক্য: ${(t.match(/[.!?।]+/g)||[]).length}\nলাইন: ${t?t.split(/\n/).length:0}\nপড়ার সময়: ~${Math.max(1,Math.ceil(w/180))} মিনিট`}),
+T('case','Aa','Case Converter','Text','UPPER, lower, Title, Sentence case বদলাও।',[{k:'t',l:'লেখা',t:'textarea',v:'tamim 528 world'}],v=>`UPPER: ${v.t.toUpperCase()}\nlower: ${v.t.toLowerCase()}\nTitle: ${v.t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}\nSentence: ${v.t.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g,c=>c.toUpperCase())}\nReverse Case: ${[...v.t].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('')}`),
+T('reverse','↩️','Text Reverser','Text','লেখা উল্টো করে দাও।',[{k:'t',l:'লেখা',t:'textarea',v:'Tamim 528'}],v=>[...v.t].reverse().join('')),
+T('slug','🔗','Slug Generator','Text','Title থেকে URL slug বানাও।',[{k:'t',l:'Title',t:'text',v:'My New Blog Post 2026!'}],v=>v.t.toLowerCase().trim().replace(/[^a-z0-9\u0980-\u09FF]+/g,'-').replace(/^-+|-+$/g,'')),
+T('findreplace','🔍','Find & Replace','Text','লেখার ভিতরে শব্দ খুঁজে বদলাও।',[{k:'t',l:'লেখা',t:'textarea',v:'আমি স্কুলে যাই, স্কুল ভালো'},{k:'a',l:'খুঁজো',t:'text',v:'স্কুল'},{k:'b',l:'বদলে দাও',t:'text',v:'মাদরাসা'}],v=>v.a?v.t.split(v.a).join(v.b):v.t),
+T('dedup','🧹','Duplicate Line Remover','Text','একই লাইন বারবার থাকলে একটা রাখো।',[{k:'t',l:'লাইনগুলো',t:'textarea',v:'apple\nbanana\napple\nmango'}],v=>[...new Set(lines(v.t))].join('\n')),
+T('sortlines','↕️','Sort Lines','Text','লাইন A-Z বা Z-A সাজাও।',[{k:'t',l:'লাইনগুলো',t:'textarea',v:'mango\napple\nbanana'},{k:'o',l:'ক্রম',t:'select',o:['A → Z','Z → A']}],v=>lines(v.t).sort((a,b)=>v.o.startsWith('A')?a.localeCompare(b):b.localeCompare(a)).join('\n')),
+T('shuffle','🔀','Shuffle Lines / Names','Text','নাম বা লাইন এলোমেলো করো — লটারির জন্য ভালো।',[{k:'t',l:'লাইনগুলো',t:'textarea',v:'রহিম\nকরিম\nজামাল\nকামাল'}],v=>lines(v.t).sort(()=>Math.random()-.5).join('\n')),
+T('spaces','✂️','Extra Space Remover','Text','বাড়তি space আর ফাঁকা লাইন সরাও।',[{k:'t',l:'লেখা',t:'textarea',v:'আমি   ভালো   আছি\n\n\nতুমি কেমন?'}],v=>v.t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()),
+T('repeat','🔁','Text Repeater','Text','একই লেখা যতবার চাও repeat করো।',[{k:'t',l:'লেখা',t:'text',v:'আলহামদুলিল্লাহ '},{k:'n',l:'কতবার',t:'number',v:10}],v=>v.t.repeat(Math.min(1000,Math.max(0,N(v.n))))),
+T('extract','📧','Email / URL Extractor','Text','বড় লেখা থেকে email আর link বের করো।',[{k:'t',l:'লেখা',t:'textarea',v:'যোগাযোগ: test@example.com ও https://example.com'}],v=>{const e=v.t.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[],u=v.t.match(/https?:\/\/[^\s]+/g)||[];return `Email (${e.length}):\n${e.join('\n')||'—'}\n\nURL (${u.length}):\n${u.join('\n')||'—'}`}),
+T('palindrome','🪞','Palindrome Checker','Text','লেখা উল্টালেও একই কিনা দেখো।',[{k:'t',l:'লেখা',t:'text',v:'madam'}],v=>{const s=v.t.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g,'');return s===[...s].reverse().join('')?'✅ হ্যাঁ, Palindrome!':'❌ না, Palindrome নয়।'}),
+T('bndigits','৫২৮','বাংলা ↔ English সংখ্যা','Text','৫২৮ ↔ 528 সংখ্যা বদলাও।',[{k:'t',l:'সংখ্যা / লেখা',t:'text',v:'৫২৮'}],v=>`English: ${enD(v.t)}\nবাংলা: ${bnD(enD(v.t))}`),
+T('lorem','📄','Lorem Ipsum Generator','Text','Design-এর জন্য dummy লেখা বানাও।',[{k:'n',l:'কয়টা paragraph',t:'number',v:2}],v=>{const s='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.';return Array.from({length:Math.min(20,Math.max(1,N(v.n)))},()=>s).join('\n\n')}),
+T('morse','📡','Morse Code','Text','English লেখা ↔ Morse code।',[{k:'t',l:'লেখা / Morse',t:'text',v:'SOS'}],v=>{const m={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',0:'-----',' ':'/'};if(/^[.\-/ ]+$/.test(v.t.trim())){const r=Object.fromEntries(Object.entries(m).map(([k,x])=>[x,k]));return v.t.trim().split(/\s+/).map(x=>r[x]||'?').join('').toUpperCase()}return [...v.t.toLowerCase()].map(c=>m[c]||'').join(' ')}),
+T('rot13','🔐','ROT13 Cipher','Text','সাধারণ গোপন লেখা বানাও / পড়ো।',[{k:'t',l:'লেখা',t:'text',v:'Hello Tamim'}],v=>v.t.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b)})),
+T('hashtag','🏷️','Hashtag Generator','Text','Keyword থেকে hashtag বানাও।',[{k:'t',l:'Keyword (comma দিয়ে)',t:'text',v:'tamim 528, islamic, bangladesh'}],v=>v.t.split(',').map(s=>'#'+s.trim().replace(/\s+/g,'')).filter(s=>s.length>1).join(' ')),
+T('linenum','🔢','Add Line Numbers','Text','প্রতি লাইনের আগে নম্বর বসাও।',[{k:'t',l:'লাইনগুলো',t:'textarea',v:'প্রথম\nদ্বিতীয়\nতৃতীয়'}],v=>lines(v.t).map((s,i)=>`${i+1}. ${s}`).join('\n')),
+/* ---------- MATH / FINANCE ---------- */
+T('calc','🧮','Calculator','Math','যোগ বিয়োগ গুণ ভাগ, bracket, power (^) — সব।',[{k:'e',l:'হিসাব',t:'text',v:'(1500+250)*2'}],v=>{const e=v.e.replace(/\^/g,'**');if(!/^[\d+\-*/(). %*]+$/.test(e))throw'শুধু সংখ্যা আর + - * / ( ) % ^ ব্যবহার করো';return `${v.e} = ${F(Function('return('+e+')')(),6)}`}),
+T('percent','％','Percentage Calculator','Math','শতকরা হিসাব সহজে।',[{k:'a',l:'কত %',t:'number',v:15},{k:'b',l:'কিসের (মোট)',t:'number',v:2000}],v=>`${v.a}% of ${v.b} = ${F(N(v.a)*N(v.b)/100)}\nবাকি থাকে: ${F(N(v.b)-N(v.a)*N(v.b)/100)}`),
+T('discount','🏷️','Discount Calculator','Finance','ছাড়ের পর দাম কত হবে।',[{k:'p',l:'আসল দাম',t:'number',v:1000},{k:'d',l:'ছাড় %',t:'number',v:20}],v=>`ছাড়: ${F(N(v.p)*N(v.d)/100)}\nদিতে হবে: ${F(N(v.p)*(1-N(v.d)/100))}`),
+T('vat','🧾','VAT / Tax Calculator','Finance','VAT যোগ বা বাদ দিয়ে হিসাব।',[{k:'p',l:'দাম',t:'number',v:1150},{k:'r',l:'VAT %',t:'number',v:15}],v=>`VAT ছাড়া দাম: ${F(N(v.p)/(1+N(v.r)/100))}\nVAT-এর পরিমাণ: ${F(N(v.p)-N(v.p)/(1+N(v.r)/100))}\nএই দামে VAT যোগ করলে: ${F(N(v.p)*(1+N(v.r)/100))}`),
+T('emi','🏦','Loan EMI Calculator','Finance','ঋণের মাসিক কিস্তি হিসাব করো।',[{k:'p',l:'ঋণের পরিমাণ',t:'number',v:100000},{k:'r',l:'সুদের হার % (বছরে)',t:'number',v:10},{k:'y',l:'কত বছর',t:'number',v:5}],v=>{const r=N(v.r)/1200,n=N(v.y)*12,e=r?N(v.p)*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):N(v.p)/n;return `মাসিক কিস্তি (EMI): ${F(e)}\nমোট দিতে হবে: ${F(e*n)}\nমোট সুদ: ${F(e*n-N(v.p))}`}),
+T('interest','💰','Simple & Compound Interest','Finance','সরল ও চক্রবৃদ্ধি সুদ একসাথে।',[{k:'p',l:'মূল টাকা',t:'number',v:50000},{k:'r',l:'হার % (বছরে)',t:'number',v:8},{k:'y',l:'বছর',t:'number',v:3}],v=>{const si=N(v.p)*N(v.r)*N(v.y)/100,ci=N(v.p)*Math.pow(1+N(v.r)/100,N(v.y))-N(v.p);return `সরল সুদ: ${F(si)} (মোট ${F(N(v.p)+si)})\nচক্রবৃদ্ধি সুদ: ${F(ci)} (মোট ${F(N(v.p)+ci)})`}),
+T('sip','📈','Monthly Savings (SIP)','Finance','প্রতি মাসে জমালে কত হবে।',[{k:'m',l:'মাসিক জমা',t:'number',v:5000},{k:'r',l:'লাভ % (বছরে)',t:'number',v:10},{k:'y',l:'বছর',t:'number',v:10}],v=>{const i=N(v.r)/1200,n=N(v.y)*12,fv=i?N(v.m)*((Math.pow(1+i,n)-1)/i)*(1+i):N(v.m)*n;return `মোট জমা: ${F(N(v.m)*n)}\nসম্ভাব্য মোট: ${F(fv)}\nসম্ভাব্য লাভ: ${F(fv-N(v.m)*n)}`}),
+T('tip','🍽️','Tip & Bill Split','Finance','বিল ভাগ আর tip হিসাব।',[{k:'b',l:'বিল',t:'number',v:1200},{k:'t',l:'Tip %',t:'number',v:10},{k:'n',l:'কতজন',t:'number',v:4}],v=>{const tot=N(v.b)*(1+N(v.t)/100);return `Tip: ${F(N(v.b)*N(v.t)/100)}\nমোট বিল: ${F(tot)}\nজনপ্রতি: ${F(tot/Math.max(1,N(v.n)))}`}),
+T('overtime','⏰','Overtime Pay Calculator','Finance','OT ঘণ্টা থেকে টাকা হিসাব — timekeeper-দের জন্য।',[{k:'s',l:'মাসিক Basic বেতন',t:'number',v:1500},{k:'h',l:'OT ঘণ্টা',t:'number',v:40},{k:'m',l:'OT গুণ (1.5 / 2)',t:'number',v:1.5}],v=>{const hr=N(v.s)/30/8;return `ঘণ্টার রেট: ${F(hr)}\nOT রেট: ${F(hr*N(v.m))}\nOT টাকা: ${F(hr*N(v.m)*N(v.h))}`}),
+T('salary','💼','Salary Converter','Finance','মাসিক বেতন থেকে দিন/ঘণ্টা/বছর।',[{k:'s',l:'মাসিক বেতন',t:'number',v:3000}],v=>`বছরে: ${F(N(v.s)*12)}\nসপ্তাহে: ${F(N(v.s)*12/52)}\nদিনে (30 দিন): ${F(N(v.s)/30)}\nঘণ্টায় (8 ঘণ্টা/দিন): ${F(N(v.s)/30/8)}`),
+T('profit','📊','Profit Margin','Finance','লাভ আর margin % হিসাব।',[{k:'c',l:'কেনা দাম',t:'number',v:800},{k:'s',l:'বেচা দাম',t:'number',v:1000}],v=>`লাভ: ${F(N(v.s)-N(v.c))}\nMargin: ${F((N(v.s)-N(v.c))/N(v.s)*100)}%\nMarkup: ${F((N(v.s)-N(v.c))/N(v.c)*100)}%`),
+T('average','📐','Average / Median / Mode','Math','সংখ্যার গড়, মধ্যমা, সর্বোচ্চ-সর্বনিম্ন।',[{k:'t',l:'সংখ্যা (comma / space)',t:'text',v:'10, 20, 30, 40, 50'}],v=>{const a=v.t.match(/-?\d+\.?\d*/g)?.map(Number)||[];if(!a.length)throw'সংখ্যা দাও';const s=[...a].sort((x,y)=>x-y),mid=s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2;return `মোট: ${F(a.reduce((x,y)=>x+y,0))}\nগড়: ${F(a.reduce((x,y)=>x+y,0)/a.length)}\nমধ্যমা: ${F(mid)}\nসর্বোচ্চ: ${Math.max(...a)}  সর্বনিম্ন: ${Math.min(...a)}\nসংখ্যা: ${a.length}টি`}),
+T('prime','🔎','Prime / Factorial / GCD','Math','মৌলিক সংখ্যা, factorial, গসাগু-লসাগু।',[{k:'a',l:'সংখ্যা ১',t:'number',v:17},{k:'b',l:'সংখ্যা ২ (GCD/LCM)',t:'number',v:12}],v=>{const n=Math.abs(Math.round(N(v.a)));let p=n>1;for(let i=2;i*i<=n;i++)if(n%i===0)p=false;let f=1;for(let i=2;i<=Math.min(n,170);i++)f*=i;const g=(x,y)=>y?g(y,x%y):x,gg=g(n,Math.abs(Math.round(N(v.b))));return `${n} ${p?'✅ মৌলিক (Prime)':'❌ মৌলিক নয়'}\n${n}! = ${n>170?'অনেক বড়':f}\nGCD(${n},${v.b}) = ${gg}\nLCM = ${gg?n*Math.abs(Math.round(N(v.b)))/gg:0}`}),
+T('roman','🏛️','Roman Numeral','Math','সংখ্যা ↔ Roman (I, V, X…)।',[{k:'t',l:'সংখ্যা বা Roman',t:'text',v:'2026'}],v=>{const s=v.t.trim().toUpperCase();if(/^\d+$/.test(s)){let n=+s;if(n<1||n>3999)throw'1–3999 দাও';const r=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const[x,y]of r)while(n>=x){o+=y;n-=x}return o}const m={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let o=0;for(let i=0;i<s.length;i++)o+=m[s[i]]<(m[s[i+1]]||0)?-m[s[i]]:m[s[i]];return String(o)}),
+T('numwords','🔤','Number to Words','Math','সংখ্যাকে English কথায় লেখো।',[{k:'n',l:'সংখ্যা',t:'number',v:528}],v=>{const a=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],b=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];const w=n=>n<20?a[n]:n<100?b[Math.floor(n/10)]+(n%10?' '+a[n%10]:''):n<1000?a[Math.floor(n/100)]+' hundred'+(n%100?' '+w(n%100):''):n<1e6?w(Math.floor(n/1000))+' thousand'+(n%1000?' '+w(n%1000):''):w(Math.floor(n/1e6))+' million'+(n%1e6?' '+w(n%1e6):'');const n=Math.round(Math.abs(N(v.n)));return (N(v.n)<0?'minus ':'')+w(n)}),
+T('geometry','📏','Area Calculator','Math','বৃত্ত, ত্রিভুজ, আয়তক্ষেত্রের ক্ষেত্রফল।',[{k:'a',l:'দৈর্ঘ্য / ব্যাসার্ধ / ভূমি',t:'number',v:10},{k:'b',l:'প্রস্থ / উচ্চতা',t:'number',v:5}],v=>`আয়তক্ষেত্র: ${F(N(v.a)*N(v.b))}\nত্রিভুজ: ${F(N(v.a)*N(v.b)/2)}\nবৃত্ত (r=${v.a}): ${F(Math.PI*N(v.a)**2)}\nবৃত্তের পরিধি: ${F(2*Math.PI*N(v.a))}`),
+T('quadratic','✖️','Quadratic Equation','Math','ax² + bx + c = 0 সমাধান।',[{k:'a',l:'a',t:'number',v:1},{k:'b',l:'b',t:'number',v:-5},{k:'c',l:'c',t:'number',v:6}],v=>{const a=N(v.a),b=N(v.b),c=N(v.c),d=b*b-4*a*c;if(!a)throw'a শূন্য হতে পারে না';return d<0?'বাস্তব সমাধান নেই':`x₁ = ${F((-b+Math.sqrt(d))/(2*a),6)}\nx₂ = ${F((-b-Math.sqrt(d))/(2*a),6)}`}),
+/* ---------- CONVERTER ---------- */
+T('unit','📐','Unit Converter','Converter','দৈর্ঘ্য, ওজন, আয়তন, গতি, ডাটা বদলাও।',[{k:'v',l:'মান',t:'number',v:1},{k:'f',l:'থেকে',t:'select',o:['Meter','Kilometer','Centimeter','Mile','Foot','Inch','Kilogram','Gram','Pound','Liter','Milliliter','Gallon','km/h','mph','MB','GB','KB']},{k:'t',l:'তে',t:'select',o:['Kilometer','Meter','Centimeter','Mile','Foot','Inch','Gram','Kilogram','Pound','Milliliter','Liter','Gallon','mph','km/h','GB','MB','KB']}],v=>{const g={Meter:['L',1],Kilometer:['L',1000],Centimeter:['L',.01],Mile:['L',1609.344],Foot:['L',.3048],Inch:['L',.0254],Kilogram:['W',1],Gram:['W',.001],Pound:['W',.453592],Liter:['V',1],Milliliter:['V',.001],Gallon:['V',3.78541],'km/h':['S',1],mph:['S',1.609344],KB:['D',1],MB:['D',1024],GB:['D',1048576]};const a=g[v.f],b=g[v.t];if(a[0]!==b[0])throw'একই ধরনের unit বেছে নাও (যেমন Meter → Kilometer)';return `${v.v} ${v.f} = ${F(N(v.v)*a[1]/b[1],6)} ${v.t}`}),
+T('temp','🌡️','Temperature Converter','Converter','Celsius ↔ Fahrenheit ↔ Kelvin।',[{k:'v',l:'মান',t:'number',v:37},{k:'f',l:'থেকে',t:'select',o:['Celsius','Fahrenheit','Kelvin']}],v=>{const c=v.f==='Celsius'?N(v.v):v.f==='Fahrenheit'?(N(v.v)-32)*5/9:N(v.v)-273.15;return `Celsius: ${F(c)}°C\nFahrenheit: ${F(c*9/5+32)}°F\nKelvin: ${F(c+273.15)} K`}),
+T('currency','💱','Currency Converter (নিজের রেট)','Converter','নিজে রেট বসিয়ে টাকা বদলাও — যেমন SAR → BDT।',[{k:'a',l:'পরিমাণ',t:'number',v:100},{k:'r',l:'1 একক = কত (রেট)',t:'number',v:32.5},{k:'n',l:'মুদ্রার নাম',t:'text',v:'টাকা'}],v=>`${F(N(v.a))} × ${v.r} = ${F(N(v.a)*N(v.r))} ${v.n}\nউল্টো: ${F(N(v.a))} ${v.n} = ${F(N(v.a)/N(v.r),4)} একক`),
+T('base','💻','Binary / Hex Converter','Converter','Decimal, Binary, Hex, Octal বদলাও।',[{k:'t',l:'সংখ্যা',t:'text',v:'528'},{k:'f',l:'কোন base',t:'select',o:['Decimal','Binary','Hexadecimal','Octal']}],v=>{const base={Decimal:10,Binary:2,Hexadecimal:16,Octal:8}[v.f],n=parseInt(v.t,base);if(isNaN(n))throw'সঠিক সংখ্যা দাও';return `Decimal: ${n}\nBinary: ${n.toString(2)}\nOctal: ${n.toString(8)}\nHexadecimal: ${n.toString(16).toUpperCase()}`}),
+T('timeconv','⏱️','Time Converter','Converter','সেকেন্ড থেকে ঘণ্টা-মিনিট, দিন, বছর।',[{k:'s',l:'সেকেন্ড',t:'number',v:90061}],v=>{let s=N(v.s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return `${d} দিন ${h} ঘণ্টা ${m} মিনিট ${x} সেকেন্ড\nমোট মিনিট: ${F(s/60)}\nমোট ঘণ্টা: ${F(s/3600)}`}),
+T('shoesize','👟','Shoe Size Converter','Converter','পায়ের মাপ (cm) থেকে EU/UK/US সাইজ।',[{k:'c',l:'পায়ের দৈর্ঘ্য (cm)',t:'number',v:27}],v=>{const eu=Math.round((N(v.c)+1.5)*1.5);return `EU: ~${eu}\nUK: ~${eu-33}\nUS (পুরুষ): ~${eu-33+0.5}`}),
+/* ---------- DATE / TIME ---------- */
+T('age','🎂','Age Calculator','Date & Time','জন্মতারিখ থেকে বয়স হিসাব।',[{k:'d',l:'জন্মতারিখ',t:'date',v:'2000-01-01'}],v=>{const b=new Date(v.d),n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}const days=Math.floor((n-b)/864e5);return `বয়স: ${y} বছর ${m} মাস ${d} দিন\nমোট দিন: ${F(days,0)}\nমোট ঘণ্টা: ${F(days*24,0)}\nপরের জন্মদিন: ${Math.ceil((new Date(n.getFullYear()+(n>new Date(n.getFullYear(),b.getMonth(),b.getDate())?1:0),b.getMonth(),b.getDate())-n)/864e5)} দিন পর`}),
+T('datediff','📅','Date Difference','Date & Time','দুই তারিখের মধ্যে কত দিন।',[{k:'a',l:'শুরু',t:'date',v:'2026-01-01'},{k:'b',l:'শেষ',t:'date',v:'2026-12-31'}],v=>{const d=Math.round((new Date(v.b)-new Date(v.a))/864e5);return `${F(Math.abs(d),0)} দিন\n≈ ${F(Math.abs(d)/7,1)} সপ্তাহ\n≈ ${F(Math.abs(d)/30.44,1)} মাস\n≈ ${F(Math.abs(d)/365.25,2)} বছর`}),
+T('adddays','➕','Add / Subtract Days','Date & Time','তারিখের সঙ্গে দিন যোগ-বিয়োগ।',[{k:'d',l:'তারিখ',t:'date',v:'2026-12-26'},{k:'n',l:'দিন (+ / −)',t:'number',v:30}],v=>{const d=new Date(v.d);d.setDate(d.getDate()+N(v.n));return d.toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'\n'+d.toISOString().slice(0,10)}),
+T('countdown','⏳','Countdown','Date & Time','কোনো তারিখ আসতে কত দিন বাকি।',[{k:'d',l:'লক্ষ্য তারিখ',t:'date',v:'2027-01-01'},{k:'n',l:'কিসের জন্য',t:'text',v:'নতুন বছর'}],v=>{const d=Math.ceil((new Date(v.d)-new Date())/864e5);return d>0?`${v.n} আসতে আর ${d} দিন বাকি ⏳`:d===0?`আজই ${v.n}! 🎉`:`${v.n} ${-d} দিন আগে হয়ে গেছে।`}),
+T('timestamp','🕐','Timestamp Converter','Date & Time','Unix timestamp ↔ তারিখ।',[{k:'t',l:'Timestamp (খালি = এখন)',t:'text',v:''}],v=>{const n=v.t?N(v.t):Math.floor(Date.now()/1000);return `Timestamp: ${n}\nতারিখ: ${new Date(n*1000).toLocaleString('bn-BD')}\nISO: ${new Date(n*1000).toISOString()}`}),
+T('worldclock','🌍','World Clock','Date & Time','বিভিন্ন দেশের এখনকার সময়।',[],v=>['Asia/Riyadh','Asia/Dhaka','Asia/Dubai','Europe/London','America/New_York','Asia/Tokyo'].map(z=>`${z}: ${new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'})}`).join('\n')),
+T('stopwatch','⏱️','Stopwatch','Date & Time','স্টপওয়াচ — start, pause, reset।',[],v=>({html:`<div class="big" id="swT">00:00.0</div><div class="actions" style="justify-content:center"><button class="btn2" onclick="swStart()">▶ Start</button><button class="btn2 alt" onclick="swPause()">⏸ Pause</button><button class="btn2 alt" onclick="swReset()">↺ Reset</button></div>`})),
+T('timer','⏲️','Timer','Date & Time','মিনিটের টাইমার, শেষ হলে শব্দ হবে।',[{k:'m',l:'মিনিট',t:'number',v:5}],v=>({html:`<div class="big" id="tmT">${String(Math.floor(N(v.m))).padStart(2,'0')}:00</div><div class="actions" style="justify-content:center"><button class="btn2" onclick="tmStart(${N(v.m)*60})">▶ Start</button><button class="btn2 alt" onclick="clearInterval(window._tm)">⏸ Stop</button></div>`})),
+T('pomodoro','🍅','Pomodoro Focus','Date & Time','25 মিনিট মনোযোগ, 5 মিনিট বিরতি।',[],v=>({html:`<div class="big" id="pmT">25:00</div><p style="text-align:center" id="pmS">Focus time 🍅</p><div class="actions" style="justify-content:center"><button class="btn2" onclick="pmStart()">▶ Start</button><button class="btn2 alt" onclick="clearInterval(window._pm)">⏸ Stop</button></div>`})),
+/* ---------- HEALTH ---------- */
+T('bmi','⚖️','BMI Calculator','Health','ওজন-উচ্চতা থেকে BMI।',[{k:'w',l:'ওজন (kg)',t:'number',v:70},{k:'h',l:'উচ্চতা (cm)',t:'number',v:170}],v=>{const b=N(v.w)/(N(v.h)/100)**2;return `BMI: ${F(b,1)}\nঅবস্থা: ${b<18.5?'কম ওজন':b<25?'✅ স্বাভাবিক':b<30?'বেশি ওজন':'স্থূলতা'}\nস্বাভাবিক ওজন: ${F(18.5*(N(v.h)/100)**2,1)} – ${F(24.9*(N(v.h)/100)**2,1)} kg`}),
+T('bmr','🔥','Calorie / BMR Calculator','Health','প্রতিদিন কত calorie লাগবে।',[{k:'w',l:'ওজন (kg)',t:'number',v:70},{k:'h',l:'উচ্চতা (cm)',t:'number',v:170},{k:'a',l:'বয়স',t:'number',v:30},{k:'g',l:'লিঙ্গ',t:'select',o:['পুরুষ','মহিলা']}],v=>{const b=10*N(v.w)+6.25*N(v.h)-5*N(v.a)+(v.g==='পুরুষ'?5:-161);return `BMR: ${F(b,0)} kcal/দিন\nহালকা কাজে: ${F(b*1.375,0)} kcal\nমাঝারি কাজে: ${F(b*1.55,0)} kcal\nভারী কাজে: ${F(b*1.725,0)} kcal`}),
+T('water','💧','Water Intake','Health','প্রতিদিন কত পানি খাওয়া উচিত।',[{k:'w',l:'ওজন (kg)',t:'number',v:70}],v=>`প্রতিদিন প্রায় ${F(N(v.w)*35/1000,1)} লিটার\n≈ ${Math.round(N(v.w)*35/250)} গ্লাস (250ml)`),
+T('idealweight','🎯','Ideal Weight','Health','উচ্চতা অনুযায়ী আদর্শ ওজন।',[{k:'h',l:'উচ্চতা (cm)',t:'number',v:170},{k:'g',l:'লিঙ্গ',t:'select',o:['পুরুষ','মহিলা']}],v=>{const inch=N(v.h)/2.54-60,base=v.g==='পুরুষ'?50:45.5;return `আদর্শ ওজন: ~${F(base+2.3*Math.max(0,inch),1)} kg`}),
+T('heartrate','❤️','Heart Rate Zones','Health','ব্যায়ামের heart rate zone।',[{k:'a',l:'বয়স',t:'number',v:30}],v=>{const m=220-N(v.a);return `সর্বোচ্চ: ${m} bpm\nহালকা (50-60%): ${Math.round(m*.5)}–${Math.round(m*.6)}\nFat burn (60-70%): ${Math.round(m*.6)}–${Math.round(m*.7)}\nCardio (70-85%): ${Math.round(m*.7)}–${Math.round(m*.85)}`}),
+/* ---------- DEVELOPER ---------- */
+T('json','{ }','JSON Formatter','Developer','JSON সুন্দর করে সাজাও ও যাচাই করো।',[{k:'t',l:'JSON',t:'textarea',v:'{"name":"Tamim","tools":528}'}],v=>JSON.stringify(JSON.parse(v.t),null,2)),
+T('base64','🔡','Base64 Encode / Decode','Developer','লেখা ↔ Base64।',[{k:'t',l:'লেখা',t:'textarea',v:'Tamim 528'}],v=>{let dec='';try{dec=decodeURIComponent(escape(atob(v.t.trim())))}catch(e){dec='(Base64 নয়)'}return `Encode:\n${btoa(unescape(encodeURIComponent(v.t)))}\n\nDecode:\n${dec}`}),
+T('urlenc','🌐','URL Encode / Decode','Developer','Link-এর লেখা encode/decode করো।',[{k:'t',l:'লেখা / URL',t:'text',v:'tamim 528 world'}],v=>{let d='';try{d=decodeURIComponent(v.t)}catch(e){d='—'}return `Encode: ${encodeURIComponent(v.t)}\nDecode: ${d}`}),
+T('htmlenc','</>','HTML Encode / Decode','Developer','< > & চিহ্ন নিরাপদ করো।',[{k:'t',l:'লেখা',t:'text',v:'<b>Tamim</b> & 528'}],v=>`Encode: ${esc(v.t)}\nDecode: ${v.t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')}`),
+T('hash','🔑','SHA-256 Hash','Developer','লেখার SHA-256 hash বানাও।',[{k:'t',l:'লেখা',t:'text',v:'Tamim 528'}],async v=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v.t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}),
+T('uuid','🆔','UUID Generator','Developer','Unique ID বানাও।',[{k:'n',l:'কয়টা',t:'number',v:3}],v=>Array.from({length:Math.min(50,Math.max(1,N(v.n)))},()=>crypto.randomUUID()).join('\n')),
+T('jwt','🎫','JWT Decoder','Developer','JWT token-এর ভিতরের তথ্য দেখো।',[{k:'t',l:'JWT token',t:'textarea',v:''}],v=>{const p=v.t.trim().split('.');if(p.length<2)throw'সঠিক JWT দাও';const d=s=>JSON.stringify(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))),null,2);return `Header:\n${d(p[0])}\n\nPayload:\n${d(p[1])}`}),
+T('regex','🧪','Regex Tester','Developer','Pattern দিয়ে লেখা মেলাও।',[{k:'p',l:'Pattern',t:'text',v:'\\d+'},{k:'t',l:'লেখা',t:'text',v:'Tamim 528, year 2026'}],v=>{const m=v.t.match(new RegExp(v.p,'g'));return m?`মিলেছে ${m.length}টা:\n${m.join('\n')}`:'কিছু মেলেনি ❌'}),
+T('markdown','📝','Markdown → HTML','Developer','সাধারণ Markdown থেকে HTML।',[{k:'t',l:'Markdown',t:'textarea',v:'# Hello\n**Tamim** 528'}],v=>esc(v.t).replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')),
+T('urlparse','🔗','URL Parser','Developer','Link ভেঙে অংশগুলো দেখো।',[{k:'t',l:'URL',t:'text',v:'https://mdtamim528.github.io/portfolio/blog.html?page=2'}],v=>{const u=new URL(v.t);return `Protocol: ${u.protocol}\nHost: ${u.host}\nPath: ${u.pathname}\nQuery: ${u.search||'—'}\nHash: ${u.hash||'—'}`}),
+T('device','📱','My Device Info','Developer','তোমার browser ও screen-এর তথ্য।',[],v=>`Screen: ${screen.width}×${screen.height}\nWindow: ${innerWidth}×${innerHeight}\nLanguage: ${navigator.language}\nOnline: ${navigator.onLine?'হ্যাঁ ✅':'না ❌'}\nBrowser: ${navigator.userAgent}`),
+/* ---------- COLOR / IMAGE ---------- */
+T('color','🎨','Color Converter','Color & Image','HEX ↔ RGB ↔ HSL, রঙ বেছে নাও।',[{k:'c',l:'রঙ',t:'color',v:'#0b6e4f'}],v=>{const r=parseInt(v.c.slice(1,3),16),g=parseInt(v.c.slice(3,5),16),b=parseInt(v.c.slice(5,7),16);return {html:`<div style="height:70px;border-radius:12px;background:${v.c}"></div><p style="margin-top:10px">HEX: ${v.c.toUpperCase()}<br>RGB: rgb(${r}, ${g}, ${b})</p>`}}),
+T('palette','🌈','Random Color Palette','Color & Image','Design-এর জন্য রঙের palette।',[],v=>{const cs=Array.from({length:5},()=> '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));return{html:cs.map(c=>`<div style="display:inline-block;width:19%;height:80px;border-radius:10px;background:${c};margin-right:1%"></div>`).join('')+`<p style="margin-top:10px">${cs.join('  ').toUpperCase()}</p>`}}),
+T('gradient','🌅','Gradient Generator','Color & Image','CSS gradient বানাও।',[{k:'a',l:'রঙ ১',t:'color',v:'#0b6e4f'},{k:'b',l:'রঙ ২',t:'color',v:'#f5b301'}],v=>({html:`<div style="height:90px;border-radius:12px;background:linear-gradient(90deg,${v.a},${v.b})"></div><p style="margin-top:10px">background: linear-gradient(90deg, ${v.a}, ${v.b});</p>`})),
+T('shadow','🌫️','Box Shadow Generator','Color & Image','CSS box-shadow বানাও।',[{k:'x',l:'X (px)',t:'number',v:0},{k:'y',l:'Y (px)',t:'number',v:10},{k:'b',l:'Blur (px)',t:'number',v:25}],v=>{const s=`${v.x}px ${v.y}px ${v.b}px rgba(0,0,0,.25)`;return{html:`<div style="height:80px;border-radius:14px;background:#fff;box-shadow:${s};margin:14px"></div><p>box-shadow: ${s};</p>`}}),
+T('qr','📷','QR Code Generator','Color & Image','Link বা লেখার QR code বানাও (ফ্রি সার্ভিস)।',[{k:'t',l:'Link / লেখা',t:'text',v:'https://mdtamim528.github.io/portfolio/blog.html'}],v=>({html:`<div style="text-align:center"><img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(v.t)}"><p>${esc(v.t)}</p></div>`})),
+T('imgresize','🖼️','Image Resize / Compress','Color & Image','ছবি ছোট করে download করো — ব্রাউজারেই হয়।',[{k:'f',l:'ছবি বেছে নাও',t:'file'},{k:'w',l:'নতুন প্রস্থ (px)',t:'number',v:800}],async v=>imgTool(v,'resize')),
+T('imggray','⬛','Image Black & White','Color & Image','ছবি সাদা-কালো করো।',[{k:'f',l:'ছবি বেছে নাও',t:'file'}],async v=>imgTool(v,'gray')),
+T('imgbase64','🔡','Image to Base64','Color & Image','ছবিকে Base64 লেখায় বদলাও।',[{k:'f',l:'ছবি বেছে নাও',t:'file'}],async v=>{const f=fileOf();if(!f)throw'আগে ছবি বেছে নাও';return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}),
+/* ---------- RANDOM / SECURITY ---------- */
+T('password','🔐','Password Generator','Random','শক্তিশালী password বানাও।',[{k:'n',l:'দৈর্ঘ্য',t:'number',v:16}],v=>{const ch='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';const a=new Uint32Array(Math.min(64,Math.max(6,N(v.n))));crypto.getRandomValues(a);return [...a].map(x=>ch[x%ch.length]).join('')}),
+T('passcheck','🛡️','Password Strength','Random','Password কতটা শক্তিশালী দেখো।',[{k:'t',l:'Password',t:'text',v:''}],v=>{let s=0;if(v.t.length>=8)s++;if(v.t.length>=12)s++;if(/[A-Z]/.test(v.t)&&/[a-z]/.test(v.t))s++;if(/\d/.test(v.t))s++;if(/[^A-Za-z0-9]/.test(v.t))s++;return `শক্তি: ${['খুব দুর্বল ❌','দুর্বল ⚠️','মাঝারি','ভালো ✅','শক্তিশালী 💪','খুব শক্তিশালী 🔥'][s]} (${s}/5)`}),
+T('randomnum','🎲','Random Number','Random','দুই সংখ্যার মধ্যে random সংখ্যা।',[{k:'a',l:'সর্বনিম্ন',t:'number',v:1},{k:'b',l:'সর্বোচ্চ',t:'number',v:100}],v=>String(Math.floor(Math.random()*(N(v.b)-N(v.a)+1))+N(v.a))),
+T('dice','🎲','Dice Roller','Random','ছক্কা ফেলো — লুডুর মতোই!',[],v=>`🎲 ${1+Math.floor(Math.random()*6)}`),
+T('coin','🪙','Coin Flip','Random','টস করো — হেড নাকি টেইল।',[],v=>Math.random()<.5?'🪙 Head (হেড)':'🪙 Tail (টেইল)'),
+T('picker','🎯','Random Name Picker','Random','তালিকা থেকে একজনকে বেছে নাও।',[{k:'t',l:'নামগুলো (প্রতি লাইনে)',t:'textarea',v:'রহিম\nকরিম\nজামাল'}],v=>{const a=lines(v.t);return a.length?'🏆 '+a[Math.floor(Math.random()*a.length)]:'নাম দাও'}),
+T('lottery','🎟️','Lottery Numbers','Random','1–49 থেকে 6টা সংখ্যা।',[],v=>{const s=new Set();while(s.size<6)s.add(1+Math.floor(Math.random()*49));return [...s].sort((a,b)=>a-b).join('  ')}),
+T('pin','🔢','PIN Generator','Random','4/6 সংখ্যার PIN বানাও।',[{k:'n',l:'কয় সংখ্যা',t:'select',o:['4','6']}],v=>Array.from({length:+v.n},()=>Math.floor(Math.random()*10)).join('')),
+/* ---------- UTILITY ---------- */
+T('notepad','🗒️','Notepad','Utility','নোট লিখে রাখো — এই browser-এই save থাকে।',[],v=>({html:`<textarea id="note" style="width:100%;min-height:180px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit" placeholder="এখানে লেখো…">${esc(localStorage.getItem('528-note')||'')}</textarea><div class="actions"><button class="btn2" onclick="localStorage.setItem('528-note',document.getElementById('note').value);this.textContent='✅ Save হয়েছে'">💾 Save</button></div>`})),
+T('todo','✅','To-Do List','Utility','কাজের তালিকা — browser-এ save থাকে।',[],v=>({html:`<div style="display:flex;gap:8px"><input id="todoIn" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit" placeholder="নতুন কাজ…"><button class="btn2" onclick="todoAdd()">➕ যোগ</button></div><div id="todoList" style="margin-top:12px"></div>`})),
+T('whatsapp','💬','WhatsApp Link Maker','Utility','নম্বর দিয়ে WhatsApp chat link বানাও।',[{k:'n',l:'নম্বর (country code সহ)',t:'text',v:'9665xxxxxxxx'},{k:'m',l:'বার্তা',t:'text',v:'আসসালামু আলাইকুম'}],v=>`https://wa.me/${v.n.replace(/\D/g,'')}?text=${encodeURIComponent(v.m)}`),
+T('zodiac','♈','Zodiac Sign','Utility','জন্মতারিখ থেকে রাশি জানো।',[{k:'d',l:'জন্মতারিখ',t:'date',v:'2000-06-15'}],v=>{const d=new Date(v.d),m=d.getMonth()+1,day=d.getDate(),z=[['মকর ♑',19],['কুম্ভ ♒',18],['মীন ♓',20],['মেষ ♈',19],['বৃষ ♉',20],['মিথুন ♊',20],['কর্কট ♋',22],['সিংহ ♌',22],['কন্যা ♍',22],['তুলা ♎',22],['বৃশ্চিক ♏',21],['ধনু ♐',21],['মকর ♑',31]];return 'তোমার রাশি: '+(day<=z[m-1][1]?z[m-1][0]:z[m][0])}),
+T('lovecalc','❤️','Love Calculator (মজা)','Utility','দুই নামের মজার হিসাব — শুধুই মজা!',[{k:'a',l:'নাম ১',t:'text',v:''},{k:'b',l:'নাম ২',t:'text',v:''}],v=>{const s=[...(v.a+v.b).toLowerCase()].reduce((x,c)=>x+c.charCodeAt(0),0);return `❤️ ${50+s%51}% (শুধু মজা, সত্যি নয় 😄)`}),
+T('typing','⌨️','Words Per Minute','Utility','কত শব্দে কত সময় — typing গতি।',[{k:'w',l:'কয়টা শব্দ লিখেছ',t:'number',v:100},{k:'s',l:'কত সেকেন্ড',t:'number',v:60}],v=>`${F(N(v.w)/(N(v.s)/60),1)} WPM`),
+T('fuel','⛽','Fuel Cost Calculator','Utility','যাত্রায় তেলের খরচ হিসাব।',[{k:'d',l:'দূরত্ব (km)',t:'number',v:300},{k:'e',l:'মাইলেজ (km/L)',t:'number',v:15},{k:'p',l:'তেলের দাম /L',t:'number',v:2.2}],v=>`তেল লাগবে: ${F(N(v.d)/N(v.e),1)} L\nখরচ: ${F(N(v.d)/N(v.e)*N(v.p))}`),
+T('electric','💡','Electricity Bill','Utility','Unit থেকে বিলের হিসাব।',[{k:'u',l:'Unit (kWh)',t:'number',v:300},{k:'r',l:'প্রতি unit দাম',t:'number',v:0.18}],v=>`বিল: ${F(N(v.u)*N(v.r))}`),
+T('cgpa','🎓','GPA / CGPA Calculator','Utility','Grade point-এর গড় হিসাব।',[{k:'t',l:'Point গুলো (comma)',t:'text',v:'4.0, 3.5, 3.75, 4.0'}],v=>{const a=v.t.match(/\d+\.?\d*/g)?.map(Number)||[];return a.length?`CGPA: ${F(a.reduce((x,y)=>x+y,0)/a.length)} (${a.length}টা subject)`:'Point দাও'}),
+T('attendance','📋','Attendance % (COUNTIF)','Utility','উপস্থিতির শতকরা হার — P/A/L/V গুনো।',[{k:'t',l:'P A L V লিখো',t:'text',v:'P P A P L P V P'}],v=>{const a=v.t.toUpperCase().match(/[PALV]/g)||[],c=x=>a.filter(y=>y===x).length;return a.length?`Present: ${c('P')}  Absent: ${c('A')}  Leave: ${c('L')}  Vacation: ${c('V')}\nউপস্থিতি: ${F(c('P')/a.length*100,1)}%`:'P/A/L/V দাও'}),
+];
+/* ---------- helpers for special tools ---------- */
+function fileOf(){const f=document.querySelector('#pFields input[type=file]');return f&&f.files[0]}
+async function imgTool(v,mode){const f=fileOf();if(!f)throw'আগে ছবি বেছে নাও';const url=URL.createObjectURL(f),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+const w=mode==='resize'?Math.min(img.width,N(v.w)||800):img.width,h=Math.round(img.height*w/img.width);
+const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(mode==='gray')x.filter='grayscale(1)';x.drawImage(img,0,0,w,h);
+const out=c.toDataURL('image/jpeg',.85);return{html:`<div style="text-align:center"><img src="${out}"><p>${img.width}×${img.height} → ${w}×${h}</p><a class="btn2" style="display:inline-block;margin-top:8px" href="${out}" download="528-image.jpg">⬇ Download ছবি</a></div>`}}
+let _sw={t:0,at:0};window.swStart=()=>{clearInterval(window._swi);_sw.at=Date.now()-_sw.t;window._swi=setInterval(()=>{_sw.t=Date.now()-_sw.at;const e=$('#swT');if(e)e.textContent=`${String(Math.floor(_sw.t/60000)).padStart(2,'0')}:${String(Math.floor(_sw.t/1000)%60).padStart(2,'0')}.${Math.floor(_sw.t/100)%10}`},100)};
+window.swPause=()=>clearInterval(window._swi);window.swReset=()=>{clearInterval(window._swi);_sw.t=0;const e=$('#swT');if(e)e.textContent='00:00.0'};
+window.tmStart=s=>{clearInterval(window._tm);let left=s;window._tm=setInterval(()=>{left--;const e=$('#tmT');if(!e)return clearInterval(window._tm);e.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left<=0){clearInterval(window._tm);e.textContent='⏰ সময় শেষ!';try{new AudioContext().createOscillator().connect(new AudioContext().destination)}catch(_){}navigator.vibrate&&navigator.vibrate(400)}},1000)};
+window.pmStart=()=>{clearInterval(window._pm);let left=25*60,brk=false;window._pm=setInterval(()=>{left--;const e=$('#pmT'),s=$('#pmS');if(!e)return clearInterval(window._pm);e.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left<=0){brk=!brk;left=brk?5*60:25*60;if(s)s.textContent=brk?'বিরতি ☕':'Focus time 🍅';navigator.vibrate&&navigator.vibrate(300)}},1000)};
+window.todoRender=()=>{const a=JSON.parse(localStorage.getItem('528-todo')||'[]'),e=$('#todoList');if(e)e.innerHTML=a.map((x,i)=>`<label style="display:flex;gap:9px;padding:9px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px"><input type="checkbox" ${x.d?'checked':''} onchange="todoTgl(${i})"><span style="flex:1;${x.d?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</span><button onclick="todoDel(${i})" style="border:0;background:none;cursor:pointer">🗑️</button></label>`).join('')||'<p style="color:var(--muted)">কোনো কাজ নেই 🎉</p>'};
+window.todoAdd=()=>{const i=$('#todoIn');if(!i.value.trim())return;const a=JSON.parse(localStorage.getItem('528-todo')||'[]');a.push({t:i.value.trim(),d:false});localStorage.setItem('528-todo',JSON.stringify(a));i.value='';todoRender()};
+window.todoTgl=i=>{const a=JSON.parse(localStorage.getItem('528-todo')||'[]');a[i].d=!a[i].d;localStorage.setItem('528-todo',JSON.stringify(a));todoRender()};
+window.todoDel=i=>{const a=JSON.parse(localStorage.getItem('528-todo')||'[]');a.splice(i,1);localStorage.setItem('528-todo',JSON.stringify(a));todoRender()};
+/* ---------- UI ---------- */
+let curCat='সব',cur=null,favs=new Set(JSON.parse(localStorage.getItem('528-favs')||'[]'));
+const cats=['সব','⭐ প্রিয়',...new Set(TOOLS.map(t=>t.cat))];
+$('#chips').innerHTML=cats.map(c=>`<button class="chip${c==='সব'?' on':''}" data-c="${c}">${c}</button>`).join('');
+$('#progBar').style.width=(TOOLS.length/528*100)+'%';
+$('#progText').textContent=`${bnD(TOOLS.length)} / ৫২৮ টুল যোগ হয়েছে`;
+function render(){const q=$('#q').value.trim().toLowerCase();
+const list=TOOLS.filter(t=>(curCat==='সব'||(curCat==='⭐ প্রিয়'?favs.has(t.id):t.cat===curCat))&&(!q||(t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q)));
+$('#grid').innerHTML=list.map(t=>`<button class="card" onclick="openTool('${t.id}')"><span class="fav${favs.has(t.id)?' on':''}" onclick="event.stopPropagation();toggleFav('${t.id}')">★</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${t.desc}</p><span class="cat">${t.cat}</span></button>`).join('');
+$('#none').style.display=list.length?'none':'block'}
+window.toggleFav=id=>{favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('528-favs',JSON.stringify([...favs]));render()};
+$$('.chip').forEach(ch=>ch.onclick=()=>{curCat=ch.dataset.c;$$('.chip').forEach(x=>x.classList.toggle('on',x===ch));render()});
+$('#q').addEventListener('input',e=>{if(['528','৫২৮'].includes(e.target.value.trim()))return;render()});
+window.openTool=id=>{cur=TOOLS.find(t=>t.id===id);$('#panel').classList.add('show');
+$('#pTitle').textContent=cur.ic+' '+cur.name;$('#pDesc').textContent=cur.desc;$('#pOut').textContent='এখানে ফলাফল দেখাবে…';
+$('#pFields').innerHTML=cur.inputs.map(i=>`<label class="${i.t==='textarea'?'wide':''}">${i.l}${
+i.t==='textarea'?`<textarea data-k="${i.k}">${esc(i.v||'')}</textarea>`:
+i.t==='select'?`<select data-k="${i.k}">${i.o.map(o=>`<option>${o}</option>`).join('')}</select>`:
+`<input data-k="${i.k}" type="${i.t}" value="${esc(i.v??'')}" ${i.t==='file'?'accept="image/*"':''}>`}</label>`).join('');
+$('#panel').scrollIntoView({behavior:'smooth',block:'start'});runTool()};
+async function runTool(){if(!cur)return;const v={};$$('#pFields [data-k]').forEach(e=>v[e.dataset.k]=e.value);
+try{const r=await cur.run(v);if(r&&r.html){$('#pOut').innerHTML=r.html;if(cur.id==='todo')todoRender()}else $('#pOut').textContent=r??''}
+catch(e){$('#pOut').textContent='⚠️ '+(e.message||e)}}
+$('#runBtn').onclick=runTool;
+$('#pFields').addEventListener('input',()=>{if(cur&&!['stopwatch','timer','pomodoro','notepad','todo'].includes(cur.id))runTool()});
+$('#copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('#pOut').innerText);$('#copyBtn').textContent='✅ Copied';setTimeout(()=>$('#copyBtn').textContent='📋 Copy',1500)};
+$('#dlBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#pOut').innerText],{type:'text/plain'}));a.download=(cur?cur.id:'528')+'.txt';a.click()};
+$('#closeBtn').onclick=()=>{$('#panel').classList.remove('show');clearInterval(window._swi);clearInterval(window._tm);clearInterval(window._pm)};
+$('#themeBtn').onclick=()=>{const h=document.documentElement,d=h.dataset.theme!=='dark';h.dataset.theme=d?'dark':'light';$('#themeBtn').textContent=d?'☀️':'🌙';localStorage.setItem('528-theme',h.dataset.theme)};
+if(localStorage.getItem('528-theme')==='dark'){$('html').dataset.theme='dark';$('#themeBtn').textContent='☀️'}
+render();
+</script>
 </body>
 </html>
