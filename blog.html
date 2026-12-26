@@ -2227,6 +2227,9 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       cards.forEach(function(card){card.style.display='none';});
       matched.slice(blogPage*blogPer,(blogPage+1)*blogPer).forEach(function(card){card.style.display='';});
       empty.style.display=matched.length?'none':'block';
+      /* filter-heading-20261226: filtered category name replaces সাম্প্রতিক পোস্ট heading */
+      var secTitle=document.querySelector('.sec-title-text');
+      if(secTitle)secTitle.textContent=(filter==='all')?'সাম্প্রতিক পোস্ট':filter;
       var sec=document.querySelector('section[aria-label="সাম্প্রতিক পোস্ট"]');
       var nav=document.querySelector('.pagination');
       if(!nav&&sec){nav=document.createElement('div');nav.className='pagination';sec.after(nav);}
