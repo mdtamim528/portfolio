@@ -1155,10 +1155,10 @@
   .news-ticker{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity .45s ease}
   .news-bar.show-ticker .news-brand{opacity:0}
   .news-bar.show-ticker .news-ticker{opacity:1}
-  .news-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsTickerRight 18s linear infinite paused}
+  .news-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsTickerLeft 18s linear infinite paused}
   .news-bar.show-ticker .news-track{animation-play-state:running}
   .news-track span{padding-right:64px;font-weight:700;font-size:.95rem}
-  @keyframes newsTickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  @keyframes newsTickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media(max-width:640px){.news-brand strong{font-size:.85rem}.news-brand small{font-size:.64rem}.news-track span{font-size:.88rem}}
   @media (prefers-reduced-motion: reduce){
     .news-track{animation:none;transform:none}
