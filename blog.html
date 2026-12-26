@@ -1305,8 +1305,32 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 .menu-bar{position:sticky!important;top:0.1rem!important;margin-top:0.1rem!important;border-radius:16px!important}
 .menu-bar::before{content:none!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important}
 </style>
+<style id="splash-528-20261227">
+/* Loading splash flash (2026-12-27): 2-2.5s fullscreen logo/name/slogan */
+#splash528{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(16,163,127,.55),transparent 42%),linear-gradient(160deg,#073d2e,#0b6e4f 55%,#062e23);color:#fff;text-align:center;animation:splashFlash 1.15s ease-in-out infinite alternate,splashHide .45s ease 2.3s forwards}
+#splash528::before,#splash528::after{content:"";position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
+#splash528::before{background:#ffd66b;top:-22vmax;left:-18vmax;animation:splashGlow 1.15s ease-in-out infinite alternate}
+#splash528::after{background:#10a37f;bottom:-24vmax;right:-18vmax;animation:splashGlow 1.15s ease-in-out infinite alternate-reverse}
+.splash528-card{position:relative;z-index:1;padding:24px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:splashCard 1.15s ease-in-out infinite alternate}
+.splash528-logo{width:112px;height:112px;object-fit:cover;border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(255,255,255,.14),0 18px 45px rgba(0,0,0,.35)}
+.splash528-name{margin-top:18px;font-family:'Baloo Da 2','Plus Jakarta Sans',sans-serif;font-size:clamp(1.7rem,7vw,2.6rem);font-weight:800;line-height:1.15;letter-spacing:.3px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.splash528-slogan{margin-top:8px;font-size:clamp(.92rem,3.8vw,1.05rem);opacity:.92}
+.splash528-bar{width:min(220px,62vw);height:6px;margin:24px auto 0;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
+.splash528-bar i{display:block;height:100%;width:0;border-radius:999px;background:#ffd66b;animation:splashLoad 2.3s ease forwards}
+.splash528-loading{margin-top:12px;font-size:.9rem;letter-spacing:.4px;opacity:.9}
+@keyframes splashFlash{from{filter:brightness(.92)}to{filter:brightness(1.12)}}
+@keyframes splashGlow{from{opacity:.28;transform:scale(.92)}to{opacity:.62;transform:scale(1.08)}}
+@keyframes splashCard{from{transform:scale(.985);filter:blur(.4px)}to{transform:scale(1.015);filter:blur(0)}}
+@keyframes splashLoad{from{width:0}to{width:100%}}
+@keyframes splashHide{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#splash528,#splash528::before,#splash528::after,.splash528-card{animation:splashHide .3s ease .5s forwards}.splash528-bar i{animation-duration:.5s}}
+</style>
 </head>
 <body>
+<div id="splash528" role="status" aria-label="TAMIM 528 World লোড হচ্ছে"><div class="splash528-card"><img class="splash528-logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World"><div class="splash528-name">TAMIM 528 World</div><div class="splash528-slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div><div class="splash528-bar"><i></i></div><div class="splash528-loading">লোড হচ্ছে…</div></div></div>
+<script>
+(function(){var el=document.getElementById('splash528');if(!el)return;var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.style.overflow='';},reduced?850:2800);})();
+</script>
 <div class="wrap">
 
   <header class="menu-bar">
