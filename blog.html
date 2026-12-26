@@ -2265,6 +2265,7 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     if(search)search.addEventListener('input',function(){
       var q=(search.value||'').trim().toLowerCase().replace(/\s+/g,'');
       if(q==='528'||q==='৫২৮'||q==='পাঁচশোআঠাশ'||q==='পাচশোআঠাশ'||q==='পাঁচশআঠাশ'){
+        try{sessionStorage.setItem('tamim528-unlock',String(Date.now()));}catch(e){}
         window.location.href='528.html';
       }
     });
