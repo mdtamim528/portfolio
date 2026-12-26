@@ -2261,6 +2261,13 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       folders.forEach(function(x){x.classList.remove('on')});f.classList.add('on');filter=f.dataset.filter;applyBlog();setDrawer(false);
     });});
     if(search)search.addEventListener('input',applyBlog);
+    /* search-528-20261226: exact 528 search opens the 528 page */
+    if(search)search.addEventListener('input',function(){
+      var q=(search.value||'').trim().toLowerCase().replace(/\s+/g,'');
+      if(q==='528'||q==='৫২৮'||q==='পাঁচশোআঠাশ'||q==='পাচশোআঠাশ'||q==='পাঁচশআঠাশ'){
+        window.location.href='528.html';
+      }
+    });
     /* Category post counts in drawer: counted from cards, Bengali numerals */
     var bnDigits={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
     function toBn(n){return String(n).replace(/[0-9]/g,function(d){return bnDigits[d];});}
