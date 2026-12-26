@@ -1356,15 +1356,27 @@
 (function(){
   var bar=document.querySelector('.news-bar'); if(!bar) return;
   var track=bar.querySelector('.news-track');
+  var title=document.querySelector('.post-body h3')||document.querySelector('article h3');
+  var header=document.querySelector('.menu-bar');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function show(){
-    if(track && !reduce){
-      var half=track.scrollWidth/2;
-      if(half>0) track.style.animationDuration=Math.max(8,half/65)+'s';
-    }
-    bar.classList.add('show-ticker');
+  if(track && !reduce){
+    var half=track.scrollWidth/2;
+    if(half>0) track.style.animationDuration=Math.max(8,half/65)+'s';
   }
-  if(reduce){ show(); } else { setTimeout(show,2000); }
+  if(!title) return;
+  function update(){
+    var barBottom=header?header.getBoundingClientRect().bottom:0;
+    var gone=title.getBoundingClientRect().bottom<barBottom;
+    bar.classList.toggle('show-ticker',gone);
+  }
+  if('IntersectionObserver' in window){
+    var top=header?Math.round(header.getBoundingClientRect().bottom):0;
+    var io=new IntersectionObserver(update,{rootMargin:(-top)+'px 0px 0px 0px',threshold:0});
+    io.observe(title);
+  }
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  update();
 })();
 </script>
 </body>
