@@ -1143,6 +1143,28 @@
   .menu{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
   .menu a{text-decoration:none;font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;color:var(--ink-soft)}
   .menu a.active,.menu a:hover{background:var(--brand);color:#fff}
+
+  /* News ticker top bar (post pages) */
+  .menu-bar{flex-wrap:nowrap;gap:10px}
+  .news-logo{flex:0 0 auto;display:flex;align-items:center;text-decoration:none}
+  .news-home{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;text-decoration:none;font-size:1.05rem;line-height:1}
+  .news-bar{flex:1 1 auto;min-width:0;position:relative;height:38px;overflow:hidden}
+  .news-brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;transition:opacity .45s ease}
+  .news-brand strong{font-size:.95rem;white-space:nowrap}
+  .news-brand small{color:var(--muted);font-weight:600;font-size:.72rem;white-space:nowrap}
+  .news-ticker{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity .45s ease}
+  .news-bar.show-ticker .news-brand{opacity:0}
+  .news-bar.show-ticker .news-ticker{opacity:1}
+  .news-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsTickerRight 18s linear infinite paused}
+  .news-bar.show-ticker .news-track{animation-play-state:running}
+  .news-track span{padding-right:64px;font-weight:700;font-size:.95rem}
+  @keyframes newsTickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  @media(max-width:640px){.news-brand strong{font-size:.85rem}.news-brand small{font-size:.64rem}.news-track span{font-size:.88rem}}
+  @media (prefers-reduced-motion: reduce){
+    .news-track{animation:none;transform:none}
+    .news-track span:nth-child(2){display:none}
+    .news-brand,.news-ticker{transition:none}
+  }
   .blog-hero{text-align:center;padding:44px 22px;border-radius:28px;margin-bottom:26px;color:#fff;
     background:linear-gradient(135deg,rgba(11,110,79,.92),rgba(16,163,127,.88) 55%,rgba(183,137,43,.9));box-shadow:var(--shadow)}
   .blog-hero h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.15;margin-bottom:8px}
@@ -1244,8 +1266,12 @@
 <body>
 <div class="wrap" style="max-width:860px">
   <header class="menu-bar">
-    <a class="brand" href="../index.html"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"><span>TAMIM 528 World<small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></span></a>
-    <nav class="menu" aria-label="মেনু"><a href="../blog.html" class="active"><i class="fas fa-house"></i> হোম</a></nav>
+    <a class="news-logo" href="../index.html" aria-label="TAMIM 528 World"><img class="brand-mark" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World" style="object-fit:cover;border-radius:50%"></a>
+    <div class="news-bar" aria-label="পোস্টের শিরোনাম">
+      <div class="news-brand"><strong>TAMIM 528 World</strong><small>প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</small></div>
+      <div class="news-ticker"><div class="news-track"><span>গানের নাম জানেন না? শুধু সুরটা গুনগুন করুন, Google খুঁজে দেবে গানের নাম! 🎵</span><span aria-hidden="true">গানের নাম জানেন না? শুধু সুরটা গুনগুন করুন, Google খুঁজে দেবে গানের নাম! 🎵</span></div></div>
+    </div>
+    <a class="news-home" href="../blog.html" aria-label="হোম" title="হোম">🏠</a>
   </header>
   <p style="margin-bottom:16px"><a href="../blog.html" style="font-weight:700;text-decoration:none;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)"><i class="fas fa-arrow-left"></i> সব পোস্টে ফিরে যান</a></p>
   
@@ -1318,5 +1344,20 @@
 </div>
 <script src="../auto-scroll.js" defer></script>
 <script src="../like.js?v=5" defer></script>
+<script>
+(function(){
+  var bar=document.querySelector('.news-bar'); if(!bar) return;
+  var track=bar.querySelector('.news-track');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(){
+    if(track && !reduce){
+      var half=track.scrollWidth/2;
+      if(half>0) track.style.animationDuration=Math.max(8,half/65)+'s';
+    }
+    bar.classList.add('show-ticker');
+  }
+  if(reduce){ show(); } else { setTimeout(show,2000); }
+})();
+</script>
 </body>
 </html>
