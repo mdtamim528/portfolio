@@ -217,7 +217,8 @@ async function submit(text){
  busy=false;send.disabled=false;q.focus();
 }
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();submit()});
-q.focus();
+/* ai-no-autofocus-20261227: page খুললেই keyboard আসবে না; input-এ tap করলেই আসবে। */
+if(document.activeElement===q)q.blur();
 })();
 </script>
 </body>
