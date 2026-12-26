@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
   :root {
@@ -1150,9 +1150,19 @@
   .blog-hero h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.15;margin-bottom:8px}
   .blog-hero p{max-width:560px;margin:0 auto 18px;opacity:.94}
   .blog-hero .search{max-width:520px;margin:0 auto;display:block;border:none}
-  .sec-title{font-family:'Tiro Bangla',serif;font-weight:400;font-size:1.65rem;margin:26px 0 16px;
-    display:flex;align-items:center;gap:16px}
-  .sec-title::after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--brand) 45%,transparent)}
+  .sec-title{font-family:'Baloo Da 2','Hind Siliguri','Tiro Bangla',sans-serif;font-weight:800;font-size:1.8rem;line-height:1.3;margin:26px 0 16px;
+    display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--brand);
+    background:linear-gradient(100deg,var(--brand) 20%,var(--brand-2,#1fa67c) 40%,#c9a227 50%,var(--brand-2,#1fa67c) 60%,var(--brand) 80%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    animation:secTitleShine 6s ease-in-out infinite}
+  .sec-title::before,.sec-title::after{content:'';flex:1 1 0;min-width:24px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--brand) 55%,transparent));
+    transform-origin:right center;animation:secLineGrow 3.2s ease-in-out infinite alternate}
+  .sec-title::after{background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,transparent),transparent);
+    transform-origin:left center}
+  @keyframes secTitleShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  @keyframes secLineGrow{from{transform:scaleX(.82);opacity:.55}to{transform:scaleX(1);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.sec-title,.sec-title::before,.sec-title::after{animation:none}}
   .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
   .folder{font-family:inherit;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:18px;
     background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);color:var(--ink);
