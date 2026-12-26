@@ -1262,7 +1262,12 @@
   .share-row .native{background:var(--brand);color:#fff;border-color:var(--brand)}
   .share-row a:hover,.share-row button:hover{filter:brightness(1.07)}
 </style>
-</head>
+<style>/* full-thumbnail: whole cover image always visible, never cropped (card + post, mobile + desktop) */
+.post-card .cover{padding:0!important;min-height:0!important;aspect-ratio:40/21;max-height:none!important;overflow:hidden;position:relative;background:var(--softbg,#eef2f0)}
+.post-card .cover::before{content:"";position:absolute;inset:-14px;background-image:var(--thumb);background-size:cover;background-position:center;filter:blur(14px) brightness(1.06);opacity:.5;pointer-events:none}
+.post-card .cover img{position:relative;z-index:1;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;display:block}
+.post-card .cover .cat-badge{z-index:3}
+</style></head>
 <body>
 <div class="wrap" style="max-width:860px">
   <header class="menu-bar">
@@ -1275,9 +1280,9 @@
   </header>
   <p style="margin-bottom:16px"><a href="../blog.html" style="font-weight:700;text-decoration:none;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)"><i class="fas fa-arrow-left"></i> সব পোস্টে ফিরে যান</a></p>
   <article class="post-card open" data-cat="Excel টিপস">
-      <div class="cover" style="padding:0;min-height:0">
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('photo/excel-shortcuts.jpg')">
         <span class="cat-badge" style="z-index:2">Excel টিপস</span>
-        <img src="photo/excel-shortcuts.jpg" alt="Excel শর্টকাট" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:16/9">
+        <img src="photo/excel-shortcuts.jpg" alt="Excel শর্টকাট" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <h3>Excel-এর ১০টি দরকারি শর্টকাট, যা প্রতিদিনের কাজ দ্রুত করে</h3>
