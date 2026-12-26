@@ -1335,9 +1335,23 @@
 (function(){
   var bar=document.querySelector('.news-bar'); if(!bar) return;
   var track=bar.querySelector('.news-track');
+  var spans=track?track.querySelectorAll('span'):[];
+  var titleText=spans.length?spans[0].textContent:'';
+  var invite=document.querySelector('.react-invite');
+  var inviteText=invite?invite.textContent.trim():'পোস্টটি ভালো লাগলে লাইক করতে পারেন, আর ভালো না লাগলে ডিসলাইক করতে পারেন।';
   var title=document.querySelector('.post-body h3')||document.querySelector('article h3');
   var header=document.querySelector('.menu-bar');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var showingInvite=false;
+  function setTicker(text){
+    if(!spans.length) return;
+    spans.forEach(function(s){s.textContent=text;});
+    if(track && !reduce){
+      track.style.animation='none'; void track.offsetWidth; track.style.animation='';
+      var half=track.scrollWidth/2;
+      if(half>0) track.style.animationDuration=Math.max(8,half/65)+'s';
+    }
+  }
   if(track && !reduce){
     var half=track.scrollWidth/2;
     if(half>0) track.style.animationDuration=Math.max(8,half/65)+'s';
@@ -1346,12 +1360,16 @@
   function update(){
     var barBottom=header?header.getBoundingClientRect().bottom:0;
     var gone=title.getBoundingClientRect().bottom<barBottom;
-    bar.classList.toggle('show-ticker',gone);
+    var inviteReached=invite?invite.getBoundingClientRect().top<window.innerHeight:false;
+    if(inviteReached && !showingInvite){showingInvite=true;setTicker(inviteText);}
+    else if(!inviteReached && showingInvite){showingInvite=false;setTicker(titleText);}
+    bar.classList.toggle('show-ticker',gone||showingInvite);
+    bar.setAttribute('aria-label',showingInvite?inviteText:'পোস্টের শিরোনাম');
   }
   if('IntersectionObserver' in window){
     var top=header?Math.round(header.getBoundingClientRect().bottom):0;
     var io=new IntersectionObserver(update,{rootMargin:(-top)+'px 0px 0px 0px',threshold:0});
-    io.observe(title);
+    io.observe(title); if(invite) io.observe(invite);
   }
   window.addEventListener('scroll',update,{passive:true});
   window.addEventListener('resize',update);
