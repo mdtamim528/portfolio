@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TAMIM 528 AI — চ্যাটবট</title>
-<meta name="description" content="TAMIM 528 World-এর AI চ্যাটবট — প্রোফাইল, ৫২৮ টুলস, লুডু গেম ও ব্লগ সম্পর্কে প্রশ্ন করুন, অন্য প্রশ্নের উত্তরও পান।">
+<title>TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী</title>
+<meta name="description" content="Tamim-এর নিজের তৈরি AI সহকারী — Tamim-এর পক্ষ থেকে তার প্রোফাইল, ৫২৮ টুলস, লুডু গেম ও ব্লগ সম্পর্কে উত্তর দেয়, অন্য প্রশ্নের উত্তরও পান।">
 <link rel="icon" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f">
@@ -49,7 +49,7 @@ form{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-a
 <body>
 <header>
   <a href="blog.html" aria-label="Blog"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528"></a>
-  <div class="ht"><b>🤖 TAMIM 528 AI</b><span><span class="dot"></span>প্রোফাইল • টুলস • লুডু • ব্লগ — সব প্রশ্নের উত্তর</span></div>
+  <div class="ht"><b>🤖 TAMIM 528 AI</b><span><span class="dot"></span>Tamim-এর নিজের তৈরি AI • Tamim-এর পক্ষ থেকে উত্তর দিই</span></div>
   <a class="hbtn" href="blog.html" aria-label="Blog home">🏠</a>
   <button class="hbtn" id="theme" type="button" aria-label="Theme">🌙</button>
 </header>
@@ -70,18 +70,18 @@ function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" t
 function add(text,who){var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);d.appendChild(b);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 var history=[];try{history=JSON.parse(sessionStorage.getItem('tamim-ai-history')||'[]')}catch(e){}
 history.forEach(function(m){add(m.t,m.w)});
-if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI।\n\nআমাকে Tamim-এর প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে জিজ্ঞেস করতে পারেন। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন।','bot');
+if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন।','bot');
 
 var SITE='https://mdtamim528.github.io/portfolio/';
 var KB=[
- {k:['528','৫২৮','পাঁচশো আঠাশ','tools','টুল'],a:'🛠️ **পাঁচশো আঠাশ টুলস** হলো Tamim-এর ফ্রি টুলের পেজ। এখন ৯২টা টুল আছে, লক্ষ্য মোট ৫২৮টা।\n\nখোলার উপায়:\n১. ব্লগে যান: '+SITE+'blog.html\n২. সার্চ বক্সে লিখুন: 528\n৩. সরাসরি টুলস পেজ খুলে যাবে 🔓\n\nCalculator, Overtime Pay, Word Counter, QR Code, Password Generator, BMI সহ অনেক টুল পাবেন — সব ফ্রি, অ্যাপ লাগবে না।'},
+ {k:['528','৫২৮','পাঁচশো আঠাশ','tools','টুল'],a:'🛠️ **পাঁচশো আঠাশ টুলস** হলো আমার (Tamim-এর) ফ্রি টুলের পেজ। এখন ৯২টা টুল আছে, লক্ষ্য মোট ৫২৮টা।\n\nখোলার উপায়:\n১. আমার ব্লগে যান: '+SITE+'blog.html\n২. সার্চ বক্সে লিখুন: 528\n৩. সরাসরি টুলস পেজ খুলে যাবে 🔓\n\nCalculator, Overtime Pay, Word Counter, QR Code, Password Generator, BMI সহ অনেক টুল পাবেন — সব ফ্রি, অ্যাপ লাগবে না।'},
  {k:['লুডু','ludo','গেম','game'],a:'🎲 **লুড্ডু খেলা** খেলতে এখানে যান:\n'+SITE+'ludo.html\n\nSingle ও Double মোড, গান, সাউন্ড আর 3D ডাইস আছে। মোবাইল ও কম্পিউটার দুটোতেই খেলা যায়।'},
  {k:['ব্লগ','blog','পোস্ট','post','লেখা'],a:'📝 **TAMIM 528 World** ব্লগ:\n'+SITE+'blog.html\nস্লোগান: প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প।\n\nবিভাগ: প্রযুক্তি টিপস, Excel টিপস, ব্যাংক, সরকারি সেবা, কাজের অভিজ্ঞতা, প্রবাস জীবন, বাংলাদেশ, শিক্ষা ও ইসলামি। প্রতিদিন নতুন পোস্ট আসে।'},
- {k:['tamim','তামিম','কে','who','প্রোফাইল','profile','পরিচয়'],a:'👤 **MD Tamim** — সৌদি আরবের তাবুকে থাকেন, পেশায় Timekeeper ও Document Controller।\n\nতার প্রোফাইল: '+SITE+'\nব্লগ: '+SITE+'blog.html\nতিনি প্রযুক্তি, Excel, প্রবাস জীবন ও কাজের অভিজ্ঞতা নিয়ে লেখেন।'},
- {k:['কাজ','job','চাকরি','timekeeper','টাইমকিপার','অভিজ্ঞতা','experience','skill','দক্ষতা'],a:'💼 Tamim একজন **Timekeeper ও Document Controller**। হাজিরা, overtime হিসাব, manpower report ও Excel-এ তিনি দক্ষ।\n\nবিস্তারিত প্রোফাইলে দেখুন: '+SITE},
- {k:['যোগাযোগ','contact','whatsapp','হোয়াটসঅ্যাপ','email','ইমেইল','মেসেজ'],a:'📩 Tamim-এর সঙ্গে যোগাযোগ:\n• প্রোফাইল পেজের Message ফর্ম: '+SITE+'#message\n• ব্লগের ☰ drawer-এ WhatsApp ও Email বাটন আছে: '+SITE+'blog.html'},
+ {k:['tamim','তামিম','কে','who','প্রোফাইল','profile','পরিচয়'],a:'👤 আমি **MD Tamim**-এর পক্ষ থেকে বলছি — তিনি সৌদি আরবের তাবুকে থাকেন, পেশায় Timekeeper ও Document Controller।\n\nতার প্রোফাইল: '+SITE+'\nব্লগ: '+SITE+'blog.html\nতিনি প্রযুক্তি, Excel, প্রবাস জীবন ও কাজের অভিজ্ঞতা নিয়ে লেখেন। আমি তারই তৈরি AI সহকারী।'},
+ {k:['কাজ','job','চাকরি','timekeeper','টাইমকিপার','অভিজ্ঞতা','experience','skill','দক্ষতা'],a:'💼 Tamim-এর পক্ষ থেকে বলছি — তিনি একজন **Timekeeper ও Document Controller**। হাজিরা, overtime হিসাব, manpower report ও Excel-এ তিনি দক্ষ।\n\nবিস্তারিত প্রোফাইলে দেখুন: '+SITE},
+ {k:['যোগাযোগ','contact','whatsapp','হোয়াটসঅ্যাপ','email','ইমেইল','মেসেজ'],a:'📩 Tamim-এর সঙ্গে যোগাযোগ (তার পক্ষ থেকে আমি জানাচ্ছি):\n• প্রোফাইল পেজের Message ফর্ম: '+SITE+'#message\n• ব্লগের ☰ drawer-এ WhatsApp ও Email বাটন আছে: '+SITE+'blog.html'},
  {k:['excel','countif','হাজিরা'],a:'📊 Excel নিয়ে ব্লগে পোস্ট আছে — যেমন COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা:\n'+SITE+'posts/excel-countif-attendance.html\nআরো Excel টিপস ব্লগের Excel টিপস বিভাগে পাবেন।'},
- {k:['সালাম','আসসালামু','hello','hi','হাই'],a:'ওয়ালাইকুম আসসালাম! 😊 কেমন আছেন? Tamim, টুলস, লুডু, ব্লগ — যেকোনো বিষয়ে প্রশ্ন করুন।'},
+ {k:['সালাম','আসসালামু','hello','hi','হাই'],a:'ওয়ালাইকুম আসসালাম! 😊 কেমন আছেন? আমি Tamim-এর তৈরি AI, তার পক্ষ থেকে উত্তর দিই। টুলস, লুডু, ব্লগ — যেকোনো বিষয়ে প্রশ্ন করুন।'},
  {k:['ধন্যবাদ','thank'],a:'আপনাকেও ধন্যবাদ! ❤️ আর কিছু জানতে চাইলে প্রশ্ন করুন।'},
  {k:['iqama','ইকামা','জন্ম','phone','ফোন নম্বর','নম্বর'],a:'দুঃখিত, ব্যক্তিগত তথ্য আমি দিতে পারি না। 🙏 যোগাযোগের জন্য প্রোফাইল পেজ ব্যবহার করুন: '+SITE}
 ];
@@ -106,7 +106,7 @@ async function wiki(text){
  return null;
 }
 async function askAPI(text){
- var sys='You are TAMIM 528 AI, friendly assistant of MD Tamim (Timekeeper in Tabuk, Saudi Arabia). His blog TAMIM 528 World: '+SITE+'blog.html , Ludo game: '+SITE+'ludo.html , 528 free tools open by searching 528 in blog search. Answer briefly in the same language as the user (Bengali if Bengali). Never reveal personal data like iqama, birth date or phone number.';
+ var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him, do not claim to be human or Tamim himself). MD Tamim (Timekeeper in Tabuk, Saudi Arabia). His blog TAMIM 528 World: '+SITE+'blog.html , Ludo game: '+SITE+'ludo.html , 528 free tools open by searching 528 in blog search. Answer briefly in the same language as the user (Bengali if Bengali). Never reveal personal data like iqama, birth date or phone number.';
  try{
   var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},45000);
   var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(text)+'?model=openai&system='+encodeURIComponent(sys),{signal:ctl.signal});
@@ -128,7 +128,7 @@ async function submit(text){
  var ans=localAnswer(text);
  if(!ans)ans=await askAPI(text);
  typing.remove();
- if(!ans)ans='দুঃখিত, এখন উত্তর আনতে পারছি না। 🙏 ফ্রি AI সার্ভিস ব্যস্ত থাকতে পারে — একটু পরে আবার চেষ্টা করুন।\n\nতবে Tamim, 528 tools, লুডু ও ব্লগ সম্পর্কে প্রশ্ন করলে আমি সবসময় উত্তর দিতে পারি।';
+ if(!ans)ans='দুঃখিত, এখন উত্তর আনতে পারছি না। 🙏 ফ্রি AI সার্ভিস ব্যস্ত থাকতে পারে — একটু পরে আবার চেষ্টা করুন।\n\nতবে Tamim-এর পক্ষ থেকে 528 tools, লুডু ও ব্লগ সম্পর্কে প্রশ্ন করলে আমি সবসময় উত্তর দিতে পারি।';
  add(ans,'bot');history.push({t:ans,w:'bot'});save();
  busy=false;send.disabled=false;q.focus();
 }
