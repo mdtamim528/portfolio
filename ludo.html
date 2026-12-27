@@ -30,6 +30,9 @@
 }
 @property --rb{syntax:'<angle>';initial-value:0deg;inherits:false}
 *{box-sizing:border-box;margin:0}
+/* ludo-hide-scrollbar-20261227: no visible scrollbar, scrolling still works */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 html,body{min-height:100%}
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{
