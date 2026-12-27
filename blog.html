@@ -1153,19 +1153,16 @@
   .blog-hero .search{max-width:520px;margin:0 auto;display:block;border:none}
   .sec-title{font-family:'Baloo Da 2','Hind Siliguri','Tiro Bangla',sans-serif;font-weight:800;font-size:1.8rem;line-height:1.3;margin:26px 0 16px;
     display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--brand)}
-  .sec-title .sec-title-text{background:linear-gradient(100deg,var(--brand) 20%,var(--brand-2,#1fa67c) 40%,#c9a227 50%,var(--brand-2,#1fa67c) 60%,var(--brand) 80%);
-    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  .sec-title .sec-title-text{color:var(--brand);
     filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
-      drop-shadow(1.06px 1.06px 0 #fff) drop-shadow(-1.06px 1.06px 0 #fff) drop-shadow(1.06px -1.06px 0 #fff) drop-shadow(-1.06px -1.06px 0 #fff);
-    animation:secTitleShine 6s linear infinite}
+      drop-shadow(1.06px 1.06px 0 #fff) drop-shadow(-1.06px 1.06px 0 #fff) drop-shadow(1.06px -1.06px 0 #fff) drop-shadow(-1.06px -1.06px 0 #fff)}
   .sec-title::before,.sec-title::after{content:'';flex:1 1 0;min-width:24px;height:2px;border-radius:2px;
     background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--brand) 55%,transparent));
     transform-origin:right center;animation:secLineGrow 3.2s ease-in-out infinite alternate}
   .sec-title::after{background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,transparent),transparent);
     transform-origin:left center}
-  @keyframes secTitleShine{from{background-position:100% 50%}to{background-position:0% 50%}}
   @keyframes secLineGrow{from{transform:scaleX(.82);opacity:.55}to{transform:scaleX(1);opacity:1}}
-  @media (prefers-reduced-motion:reduce){.sec-title .sec-title-text,.sec-title::before,.sec-title::after{animation:none}}
+  @media (prefers-reduced-motion:reduce){.sec-title::before,.sec-title::after{animation:none}}
   .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
   .folder{font-family:inherit;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:18px;
     background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);color:var(--ink);
@@ -1327,30 +1324,23 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 @media (prefers-reduced-motion:reduce){#splash528,#splash528::before,#splash528::after,.splash528-card{animation:splashHide .3s ease .5s forwards}.splash528-bar i{animation-duration:.5s}}
 </style>
 <style>
-  /* ===== Headline bars: left-to-right colour shade sweep on text ===== */
+  /* ===== Shade: top bar name/slogan as before; headline ticker single narrow diagonal band ===== */
   @keyframes headlineShade{from{background-position:100% 50%}to{background-position:0% 50%}}
-  .menu-bar .brand>span,.menu-bar .brand small,
-  .cat-drawer .cat-drawer-head>span{
+  .menu-bar .brand>span,.menu-bar .brand small{
     background:linear-gradient(100deg,var(--ink) 20%,#00a152 36%,#ffb300 50%,#00a152 64%,var(--ink) 80%);
     background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent;
     animation:headlineShade 4.5s linear infinite}
   .menu-bar .brand small{animation-delay:.4s}
   #newsBar .news-track span{
-    background:linear-gradient(100deg,#fff 22%,#ffd54f 38%,#ff8f00 50%,#ffd54f 62%,#fff 78%);
-    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
+    background:linear-gradient(115deg,#fff 45%,#ffe082 48.5%,#fffde7 50%,#ffe082 51.5%,#fff 55%);
+    background-size:280% 100%;-webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent;
     animation:headlineShade 4s linear infinite}
   #newsBar .news-track span::before{-webkit-text-fill-color:#ffd66b;color:#ffd66b}
-  #newsBar .news-time{
-    background:linear-gradient(100deg,#ffd600 20%,#fffde7 38%,#fff 50%,#fffde7 62%,#ffd600 80%);
-    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;text-shadow:none;
-    filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
-    animation:headlineShade 4s linear infinite}
   @media (prefers-reduced-motion:reduce){
-    .menu-bar .brand>span,.menu-bar .brand small,.cat-drawer .cat-drawer-head>span,
-    #newsBar .news-track span,#newsBar .news-time{animation:none}}
+    .menu-bar .brand>span,.menu-bar .brand small,
+    #newsBar .news-track span{animation:none}}
 </style>
 </head>
 <body>
