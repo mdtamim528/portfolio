@@ -1326,12 +1326,13 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 <style>
   /* ===== Shade: top bar name/slogan as before; headline ticker single narrow diagonal band ===== */
   @keyframes headlineShade{from{background-position:100% 50%}to{background-position:0% 50%}}
+  @keyframes brandShade{from{background-position:100% 50%}to{background-position:0% 50%}}
   .menu-bar .brand>span,.menu-bar .brand small{
-    background:linear-gradient(100deg,var(--ink) 20%,#00a152 36%,#ffb300 50%,#00a152 64%,var(--ink) 80%);
-    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
+    background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 22%,#0b7a4b 36%,#57b06a 44%,#e6b93d 50%,#57b06a 56%,#0b7a4b 64%,var(--ink) 78%,var(--ink) 100%);
+    background-size:250% 100%;-webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent;
-    animation:headlineShade 4.5s linear infinite}
-  .menu-bar .brand small{animation-delay:.4s}
+    animation:brandShade 7s ease-in-out infinite alternate}
+  .menu-bar .brand small{animation-delay:-1.4s}
   #newsBar .news-track span{
     background:linear-gradient(115deg,#fff 45%,#ffe082 48.5%,#fffde7 50%,#ffe082 51.5%,#fff 55%);
     background-size:280% 100%;-webkit-background-clip:text;background-clip:text;
