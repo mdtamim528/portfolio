@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f">
 <style>
-/* ai-chatbot-20261227 ai-font-fix-20261227 ai-site-search-20261227 ai-fixed-viewport-20261227 ai-hide-scrollbar-20261227 ai-free-api-v2-20261227 */
+/* ai-chatbot-20261227 ai-font-fix-20261227 ai-site-search-20261227 ai-fixed-viewport-20261227 ai-hide-scrollbar-20261227 ai-free-api-v2-20261227 ai-power-tools-20261227 ai-gemini-style-20261227 */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--brand:#0b6e4f;--brand2:#12a150;--gold:#f5b301;--bg:#f5f7f6;--surface:#fff;--ink:#17211c;--muted:#5b6b62;--line:#dde6e0;--user:#0b6e4f;--bot:#eef6f1}
 html[data-theme="dark"]{--bg:#0d1512;--surface:#16211b;--ink:#eef6f1;--muted:#a7bab0;--line:#26362d;--bot:#1c2b22}
@@ -49,21 +49,29 @@ form{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-a
 #q:focus{border-color:var(--brand)}
 #send{flex:0 0 auto;width:50px;height:50px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:1.15rem;cursor:pointer}
 #send:disabled{opacity:.5}
+.bubble img.gen{max-width:100%;border-radius:12px;display:block;margin-top:8px}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:3px 10px;font-size:.78rem;cursor:pointer}
+.tbtn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:1.05rem;cursor:pointer}
+.tbtn.rec{background:#dc2626;color:#fff;animation:bl 1s infinite}
+.tbtn.on{border-color:var(--brand);color:var(--brand);font-weight:700}
 .note{flex:0 0 auto;text-align:center;font-size:.78rem;line-height:1.5;color:var(--muted);padding:0 12px calc(6px + env(safe-area-inset-bottom));background:var(--surface)}
 @media(min-width:700px){.bubble{max-width:72%;font-size:1.02rem}}
-@media(max-width:420px){.ht b{font-size:1rem}.ht span{font-size:.74rem}.bubble{max-width:92%;padding:11px 13px}#chat{padding:14px 10px}}
+@media(max-width:420px){header{gap:6px;padding-left:10px;padding-right:10px}header img{width:38px;height:38px}.hbtn{width:38px;height:38px}.ht b{font-size:.95rem}.ht span{font-size:.74rem}.bubble{max-width:92%;padding:11px 13px}#chat{padding:14px 10px}.tbtn{width:40px;height:40px}form{gap:6px;padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
 <header>
   <a href="blog.html" aria-label="Blog"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528"></a>
   <div class="ht"><b>🤖 TAMIM 528 AI</b><span><span class="dot"></span>Tamim-এর নিজের তৈরি AI • Tamim-এর পক্ষ থেকে উত্তর দিই</span></div>
-  <a class="hbtn" href="blog.html" aria-label="Blog home">🏠</a>
+  <button class="hbtn" id="deep" type="button" aria-label="Deep answer mode" title="গভীর উত্তর মোড">🧠</button>
+  <button class="hbtn" id="dl" type="button" aria-label="Download chat" title="চ্যাট ডাউনলোড">⬇️</button>
+  <button class="hbtn" id="clear" type="button" aria-label="Clear chat" title="চ্যাট মুছুন">🗑️</button>
   <button class="hbtn" id="theme" type="button" aria-label="Theme">🌙</button>
 </header>
 <main id="chat" aria-live="polite"></main>
 <div id="chips"></div>
-<form id="f"><input id="q" autocomplete="off" placeholder="প্রশ্ন লিখুন… যেমন: 528 tools কীভাবে খুলবো?"><button id="send" type="submit" aria-label="Send">➤</button></form>
+<form id="f"><button class="tbtn" id="attach" type="button" aria-label="Attach text file" title="টেক্সট ফাইল দিন">📎</button><button class="tbtn" id="mic" type="button" aria-label="Voice input" title="কথা বলে লিখুন">🎤</button><input type="file" id="file" accept=".txt,.md,.csv,.json,.log,text/plain" hidden><input id="q" autocomplete="off" placeholder="প্রশ্ন লিখুন… ছবি বানাও, নামাজের সময়, অনুবাদ…"><button id="send" type="submit" aria-label="Send">➤</button></form>
 <div class="note">AI উত্তর সবসময় ১০০% সঠিক নাও হতে পারে। ব্যক্তিগত তথ্য দেবেন না।</div>
 <script>
 (function(){
@@ -74,11 +82,19 @@ function setTheme(t){if(window.TamimTheme)TamimTheme.set(t);themeBtn.textContent
 themeBtn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
 themeBtn.onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
 function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-function add(text,who){var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);d.appendChild(b);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^#{1,3}\s+(.+)$/gm,'<b>$1</b>')}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').replace(/[*#`]/g,''));u.lang=isBn(t)?'bn-BD':'en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function add(text,who,img){var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);
+ if(img){var im=document.createElement('img');im.className='gen';im.src=img;im.alt='AI generated image';im.loading='lazy';im.onload=function(){chat.scrollTop=chat.scrollHeight};b.appendChild(im);
+  var dl=document.createElement('div');dl.className='acts';dl.innerHTML='<a href="'+img+'" target="_blank" rel="noopener">⬇️ ছবিটা খুলুন / ডাউনলোড</a>';b.appendChild(dl)}
+ if(who==='bot'){var a=document.createElement('div');a.className='acts';
+  var cp=document.createElement('button');cp.type='button';cp.textContent='📋 কপি';cp.onclick=function(){try{navigator.clipboard.writeText(text);cp.textContent='✅ কপি হয়েছে'}catch(e){cp.textContent='কপি হয়নি'}};
+  var ls=document.createElement('button');ls.type='button';ls.textContent='🔊 শুনুন';ls.onclick=function(){speak(text)};
+  a.appendChild(cp);a.appendChild(ls);b.appendChild(a)}
+ d.appendChild(b);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 var history=[];try{history=JSON.parse(sessionStorage.getItem('tamim-ai-history')||'[]')}catch(e){}
 history.forEach(function(m){add(m.t,m.w)});
-if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন। দরকার হলে আমি তার সব পেজ খুঁজে নির্দিষ্ট তথ্য বের করে দিই।','bot');
+if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন। দরকার হলে আমি তার সব পেজ খুঁজে নির্দিষ্ট তথ্য বের করে দিই।\n\n🛠️ আরো পারি: ছবি বানানো, নামাজের সময়, আবহাওয়া, মুদ্রার রেট, অনুবাদ, QR code, ওভারটাইম/BMI/বয়সের হিসাব, কথা বলে প্রশ্ন (🎤), টেক্সট ফাইল পড়ে সারাংশ (📎)। সব ফিচার দেখতে লিখুন: কী কী পারো?','bot');
 
 var SITE='https://mdtamim528.github.io/portfolio/';
 var KB=[
@@ -235,15 +251,16 @@ async function weather(text){
  try{
   var g=await (await fetchT('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=en&format=json',{},12000)).json();
   var loc=g&&g.results&&g.results[0];if(!loc)return null;
-  var w=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1',{},12000)).json();
+  var w=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3',{},12000)).json();
   var c=w.current,d=w.daily;
-  return '🌡️ **'+loc.name+'-এর এখনকার আবহাওয়া**\n\n• অবস্থা: '+(WMO[c.weather_code]||'—')+'\n• তাপমাত্রা: '+Math.round(c.temperature_2m)+'°C (অনুভূত '+Math.round(c.apparent_temperature)+'°C)\n• আজ সর্বোচ্চ '+Math.round(d.temperature_2m_max[0])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[0])+'°C\n• আর্দ্রতা: '+c.relative_humidity_2m+'% • বাতাস: '+Math.round(c.wind_speed_10m)+' km/h\n• বৃষ্টির সম্ভাবনা: '+(d.precipitation_probability_max[0]||0)+'%\n\nসূত্র: Open-Meteo (ফ্রি)';
+  var fc='';for(var di=0;di<Math.min(3,d.time.length);di++){fc+='\n• '+d.time[di]+': সর্বোচ্চ '+Math.round(d.temperature_2m_max[di])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[di])+'°C, বৃষ্টি '+(d.precipitation_probability_max[di]||0)+'%'}
+  return '🌡️ **'+loc.name+'-এর এখনকার আবহাওয়া**\n\n• অবস্থা: '+(WMO[c.weather_code]||'—')+'\n• তাপমাত্রা: '+Math.round(c.temperature_2m)+'°C (অনুভূত '+Math.round(c.apparent_temperature)+'°C)\n• আজ সর্বোচ্চ '+Math.round(d.temperature_2m_max[0])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[0])+'°C\n• আর্দ্রতা: '+c.relative_humidity_2m+'% • বাতাস: '+Math.round(c.wind_speed_10m)+' km/h\n• বৃষ্টির সম্ভাবনা: '+(d.precipitation_probability_max[0]||0)+'%\n\n📅 আগামী ৩ দিন:'+fc+'\n\nসূত্র: Open-Meteo (ফ্রি)';
  }catch(e){return null}
 }
 async function currency(text){
  var t=text.toLowerCase();
  if(!/টাকা|রিয়াল|ডলার|taka|bdt|sar|usd|eur|pound|exchange|রেট|কত টাকা/.test(t))return null;
- var codes=[['রিয়াল','SAR'],['sar','SAR'],['ডলার','USD'],['usd','USD'],['টাকা','BDT'],['bdt','BDT'],['ইউরো','EUR'],['eur','EUR'],['পাউন্ড','GBP'],['gbp','GBP']];
+ var codes=[['রিয়াল','SAR'],['sar','SAR'],['ডলার','USD'],['usd','USD'],['টাকা','BDT'],['bdt','BDT'],['ইউরো','EUR'],['eur','EUR'],['পাউন্ড','GBP'],['gbp','GBP'],['দিরহাম','AED'],['aed','AED'],['দিনার','KWD'],['kwd','KWD'],['রুপি','INR'],['inr','INR'],['কাতারি রিয়াল','QAR'],['qar','QAR'],['ওমানি রিয়াল','OMR'],['omr','OMR']];
  var found=[];
  codes.forEach(function(c){var i=t.indexOf(c[0]);if(i!==-1)found.push([i,c[1]])});
  found.sort(function(a,b){return a[0]-b[0]});
@@ -282,12 +299,13 @@ function smartLocal(text){
 var polliCoolUntil=0;
 async function pollinations(text){
  if(Date.now()<polliCoolUntil)return null;
- var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Be honest when unsure, never invent links, prices, dates or facts. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+ var deepMode=false;try{deepMode=sessionStorage.getItem('tamim-ai-deep')==='1'}catch(e){}
+var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Be honest when unsure, never invent links, prices, dates or facts. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Answer quality (Gemini-style): think carefully before answering; give a direct answer first, then a clear structured explanation with short headings/bullets, a concrete example when helpful, and end with one useful next step or follow-up question when natural. Natural human tone, not robotic. For how/why/compare/plan questions, be thorough and step-by-step; for simple questions stay short. If the user asks to write a letter/email/application/caption/poem/story/CV, write the complete ready-to-use piece, not advice about writing it. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
  var msgs=[{role:'system',content:sys}];
  history.slice(-9,-1).forEach(function(m){msgs.push({role:m.w==='user'?'user':'assistant',content:String(m.t).slice(0,1200)})});
- msgs.push({role:'user',content:text});
+ var complex=/কীভাবে|কেন|তুলনা|পরিকল্পনা|বিস্তারিত|how|why|compare|plan|explain/i.test(text);msgs.push({role:'user',content:text+((deepMode||complex)?'\n\n[নির্দেশ: গভীর ও বিস্তারিত উত্তর দাও — ধাপে ধাপে, উদাহরণসহ, সহজ বাংলায় (প্রশ্ন ইংরেজি হলে ইংরেজিতে)।]':'')});
  try{
-  var r=await fetchT('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:msgs})},60000);
+  var r=await fetchT('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:msgs,temperature:0.7})},60000);
   if(r.status===402||r.status===429){polliCoolUntil=Date.now()+45000;return null}
   var d=await r.json().catch(function(){return null});
   var ans=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
@@ -300,20 +318,184 @@ async function pollinations(text){
   return cleanAns(await r2.text());
  }catch(e){return null}
 }
+
+// ---- Power tools (free, no key): image, QR, prayer, dictionary, translate, calculators ----
+function bnNum(t){return (t||'').replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)})}
+function nums(t){return (bnNum(t).match(/-?\d+(?:\.\d+)?/g)||[]).map(Number)}
+function fmt(n){return Number(Number(n).toFixed(2)).toLocaleString('en-US')}
+var CITIES={'তাবুক':'Tabuk','tabuk':'Tabuk','ঢাকা':'Dhaka','dhaka':'Dhaka','রিয়াদ':'Riyadh','riyadh':'Riyadh','জেদ্দা':'Jeddah','jeddah':'Jeddah','মক্কা':'Makkah','makkah':'Makkah','মদিনা':'Madinah','madinah':'Madinah','দাম্মাম':'Dammam','dammam':'Dammam','চট্টগ্রাম':'Chattogram','খুলনা':'Khulna','রাজশাহী':'Rajshahi','সিলেট':'Sylhet','বরিশাল':'Barishal','কুমিল্লা':'Cumilla','নারায়ণগঞ্জ':'Narayanganj'};
+function pickCity(t){var tl=t.toLowerCase();for(var k in CITIES)if(tl.indexOf(k)!==-1)return CITIES[k];return 'Tabuk'}
+function toolsHelp(){
+ return '🛠️ **আমি যা যা পারি (সব ফ্রি):**\n\n'
+ +'🤖 **AI উত্তর** — যেকোনো প্রশ্ন, গভীর উত্তরের জন্য উপরের 🧠 বাটন\n'
+ +'🎨 **ছবি বানানো** — লিখুন: ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত\n'
+ +'🕌 **নামাজের সময়** — লিখুন: তাবুকের নামাজের সময়\n'
+ +'🌡️ **আবহাওয়া (৩ দিন)** — লিখুন: ঢাকার আবহাওয়া কেমন?\n'
+ +'💱 **মুদ্রার রেট** — লিখুন: 500 রিয়াল কত টাকা?\n'
+ +'🌐 **অনুবাদ** — লিখুন: ইংরেজিতে অনুবাদ করো: আমি ভালো আছি\n'
+ +'📖 **শব্দের অর্থ** — লিখুন: attendance মানে কী?\n'
+ +'🔳 **QR code** — লিখুন: QR বানাও: https://example.com\n'
+ +'🧮 **হিসাব** — ওভারটাইম, BMI, বয়স, EMI, যাকাত, VAT, ডিসকাউন্ট, একক বদল\n'
+ +'🎤 **কথা বলে প্রশ্ন** — মাইক বাটনে চাপ দিন\n'
+ +'📎 **ফাইল পড়া** — টেক্সট ফাইল দিয়ে সারাংশ নিন\n'
+ +'🔊 **উত্তর শোনা ও কপি** — প্রতিটা উত্তরের নিচে বাটন আছে\n\n'
+ +'উদাহরণ: "বেসিক 1350, ওভারটাইম 50 ঘণ্টা" লিখলেই ওভারটাইমের টাকা হিসাব করে দেবো।';
+}
+function powerLocal(text){
+ var t=text.trim(),tl=t.toLowerCase(),n=nums(t);
+ if(/কী কী পারো|কি কি পারো|তোমার ফিচার|help|সাহায্য|tools list/.test(tl))return toolsHelp();
+ if(/হিজরি|hijri|ইসলামি তারিখ/.test(tl)){
+  try{return '🌙 আজকের হিজরি তারিখ: **'+new Intl.DateTimeFormat('bn-BD-u-ca-islamic',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(new Date()).replace('যুগ','হিজরি')+'**'}catch(e){}
+ }
+ // Overtime pay (Saudi: hourly = basic/30/8, OT 1.5x)
+ if(/ওভারটাইম|overtime|\bot\b/.test(tl)&&n.length>=2){
+  var basic=n[0],hours=n[1];
+  if(/ঘণ্টা|hour/.test(tl)&&n.length>=2&&basic<hours){var tmp=basic;basic=hours;hours=tmp}
+  var hourly=basic/240,ot=hourly*1.5*hours;
+  return '⏰ **ওভারটাইমের হিসাব**\n\n• বেসিক বেতন: '+fmt(basic)+'\n• ঘণ্টা প্রতি বেতন: '+fmt(hourly)+' (বেসিক ÷ ৩০ দিন ÷ ৮ ঘণ্টা)\n• ওভারটাইম রেট (১.৫ গুণ): '+fmt(hourly*1.5)+' / ঘণ্টা\n• ওভারটাইম: '+fmt(hours)+' ঘণ্টা\n\n💰 **ওভারটাইমের টাকা: '+fmt(ot)+'**\nমোট (বেসিক + ওভারটাইম): **'+fmt(basic+ot)+'**\n\nনোট: কোম্পানির নিয়ম আলাদা হলে হিসাব কিছুটা বদলাতে পারে।';
+ }
+ if(/ওভারটাইম|overtime/.test(tl))return '⏰ ওভারটাইম হিসাব করতে বেসিক বেতন আর ঘণ্টা লিখুন।\nউদাহরণ: **বেসিক 1350, ওভারটাইম 50 ঘণ্টা**';
+ // BMI
+ if(/bmi|বিএমআই/.test(tl)&&n.length>=2){
+  var w=n[0],h=n[1];if(h<3&&w>3){var t2=w;w=h;h=t2} if(w>100&&h<=100){var t3=w;w=h;h=t3}
+  var hm=h>3?h/100:h,bmi=w/(hm*hm);
+  var cat=bmi<18.5?'কম ওজন':bmi<25?'স্বাভাবিক ✅':bmi<30?'বেশি ওজন':'স্থূলতা';
+  return '⚖️ **BMI: '+fmt(bmi)+'** ('+cat+')\nওজন '+fmt(w)+' kg, উচ্চতা '+fmt(hm*100)+' cm অনুযায়ী।\nস্বাভাবিক BMI: 18.5 – 24.9';
+ }
+ if(/bmi|বিএমআই/.test(tl))return '⚖️ BMI হিসাব করতে ওজন আর উচ্চতা লিখুন।\nউদাহরণ: **BMI ওজন 70, উচ্চতা 170 cm**';
+ // Age / date diff
+ var dm=bnNum(t).match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/)||bnNum(t).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+ if(dm&&/বয়স|age|জন্ম|কত দিন|days/.test(tl)){
+  var y,mo,da;
+  if(dm[1].length===4){y=+dm[1];mo=+dm[2];da=+dm[3]}else{da=+dm[1];mo=+dm[2];y=+dm[3]}
+  var birth=new Date(y,mo-1,da),now=new Date();
+  var age=now.getFullYear()-y;if(now<new Date(now.getFullYear(),mo-1,da))age--;
+  var days=Math.floor((now-birth)/86400000);
+  return '🎂 বয়স: **'+age+' বছর**\nমোট দিন: '+fmt(days)+' দিন ('+da+'/'+mo+'/'+y+' থেকে আজ পর্যন্ত)';
+ }
+ // Zakat / VAT / discount / EMI
+ if(/যাকাত|zakat/.test(tl)&&n.length)return '🕌 **যাকাত (২.৫%): '+fmt(n[0]*0.025)+'**\n'+fmt(n[0])+' টাকার উপর হিসাব করা। নিসাব ও সম্পদের ধরন অনুযায়ী আলেমের পরামর্শ নিন।';
+ if(/vat|ভ্যাট/.test(tl)&&n.length)return '🧾 **VAT (সৌদি ১৫%): '+fmt(n[0]*0.15)+'**\nVAT সহ মোট: **'+fmt(n[0]*1.15)+'** ('+fmt(n[0])+' এর উপর)';
+ if(/ডিসকাউন্ট|discount|ছাড়/.test(tl)&&n.length>=2)return '🏷️ '+fmt(n[0])+' এর উপর '+fmt(n[1])+'% ছাড় = **'+fmt(n[0]*n[1]/100)+'**\nছাড়ের পর দাম: **'+fmt(n[0]*(1-n[1]/100))+'**';
+ if(/emi|কিস্তি|loan|লোন/.test(tl)&&n.length>=3){
+  var P=n[0],r=n[1]/1200,m=n[2],emi=r>0?P*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1):P/m;
+  return '🏦 **মাসিক কিস্তি (EMI): '+fmt(emi)+'**\nলোন '+fmt(P)+', সুদ '+fmt(n[1])+'% বছরে, '+fmt(m)+' মাসে।\nমোট পরিশোধ: '+fmt(emi*m)+' (সুদ '+fmt(emi*m-P)+')';
+ }
+ // Unit conversion
+ var units=[[/কিমি|km|kilometer/,/মাইল|mile/,0.621371,'km','mile'],[/মাইল|mile/,/কিমি|km/,1.60934,'mile','km'],
+  [/কেজি|kg/,/পাউন্ড|pound|lb/,2.20462,'kg','lb'],[/পাউন্ড|pound|lb/,/কেজি|kg/,0.453592,'lb','kg'],
+  [/সেমি|cm/,/ইঞ্চি|inch/,0.393701,'cm','inch'],[/ইঞ্চি|inch/,/সেমি|cm/,2.54,'inch','cm'],
+  [/লিটার|liter|litre/,/গ্যালন|gallon/,0.264172,'liter','gallon'],[/মিটার|meter|metre/,/ফুট|feet|ft/,3.28084,'meter','feet'],
+  [/ফুট|feet|ft/,/মিটার|meter/,0.3048,'feet','meter'],[/একর|acre/,/শতাংশ|decimal/,100,'acre','শতাংশ']];
+ if(n.length&&/কত|convert|বদল|=/ .test(tl)||n.length&&/কিমি|মাইল|কেজি|পাউন্ড|সেমি|ইঞ্চি|লিটার|গ্যালন|একর/.test(tl)){
+  for(var i=0;i<units.length;i++){var u=units[i];
+   if(u[0].test(tl)&&u[1].test(tl))return '📐 **'+fmt(n[0])+' '+u[3]+' = '+fmt(n[0]*u[2])+' '+u[4]+'**'}
+  var cm=tl.match(/(-?\d+(?:\.\d+)?)\s*(?:°?c|সেলসিয়াস|celsius)/);
+  if(cm&&/ফারেনহাইট|fahrenheit|°?f/.test(tl))return '🌡️ **'+cm[1]+'°C = '+fmt(cm[1]*9/5+32)+'°F**';
+  var fm=tl.match(/(-?\d+(?:\.\d+)?)\s*(?:°?f|ফারেনহাইট|fahrenheit)/);
+  if(fm&&/সেলসিয়াস|celsius|°?c/.test(tl))return '🌡️ **'+fm[1]+'°F = '+fmt((fm[1]-32)*5/9)+'°C**';
+ }
+ // Password / UUID / random / coin / dice / word count
+ if(/পাসওয়ার্ড বানাও|password generate|strong password/.test(tl)){
+  var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*',pw='';
+  var arr=new Uint32Array(16);crypto.getRandomValues(arr);
+  for(var i=0;i<16;i++)pw+=chars[arr[i]%chars.length];
+  return '🔐 শক্তিশালী পাসওয়ার্ড:\n`'+pw+'`\nকারো সঙ্গে শেয়ার করবেন না। আরেকটা চাইলে আবার লিখুন।';
+ }
+ if(/uuid/.test(tl))return '🆔 `'+(crypto.randomUUID?crypto.randomUUID():'—')+'`';
+ if(/কয়েন|coin|টস|toss/.test(tl))return '🪙 কয়েন টস: **'+(Math.random()<.5?'হেড (Head)':'টেল (Tail)')+'**';
+ if(/ডাইস|dice|ছক্কা/.test(tl))return '🎲 ডাইস: **'+(1+Math.floor(Math.random()*6))+'**';
+ if(/র‍্যান্ডম|random/.test(tl)&&n.length>=2){var lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return '🎲 র‍্যান্ডম সংখ্যা ('+fmt(lo)+'–'+fmt(hi)+'): **'+fmt(lo+Math.floor(Math.random()*(hi-lo+1)))+'**'}
+ if(/শব্দ গণনা|word count/.test(tl)){
+  var body=t.replace(/.*?(শব্দ গণনা|word count)[:：]?\s*/i,'');
+  if(body)return '🔢 শব্দ: **'+body.trim().split(/\s+/).length+'** • অক্ষর: '+body.length;
+ }
+ return null;
+}
+async function prayer(text){
+ if(!/নামাজ|prayer|salah|আজান|azan/.test(text.toLowerCase()))return null;
+ var city=pickCity(text);
+ try{
+  var d=await (await fetchT('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=&method=4',{},12000)).json();
+  var tm=d&&d.data&&d.data.timings;if(!tm)return null;
+  var hj=d.data.date&&d.data.date.hijri;
+  return '🕌 **'+city+'-এর নামাজের সময় (আজ)**\n\n• ফজর: '+tm.Fajr+'\n• সূর্যোদয়: '+tm.Sunrise+'\n• যোহর: '+tm.Dhuhr+'\n• আসর: '+tm.Asr+'\n• মাগরিব: '+tm.Maghrib+'\n• এশা: '+tm.Isha
+   +(hj?'\n\n🌙 হিজরি: '+hj.day+' '+hj.month.en+' '+hj.year+' AH':'')
+   +'\n\nসূত্র: Aladhan (ফ্রি), Umm al-Qura পদ্ধতি। মসজিদের সময়ের সঙ্গে মিলিয়ে নিন।';
+ }catch(e){return null}
+}
+async function dictionary(text){
+ var tl=text.toLowerCase(),word=null;
+ var m=tl.match(/meaning of\s+([a-z\-]+)/)||tl.match(/dictionary[:\s]+([a-z\-]+)/)||tl.match(/^([a-z\-]+)\s*(মানে কী|মানে কি|এর অর্থ|meaning)/);
+ if(m)word=m[1];
+ if(!word&&/শব্দের অর্থ|মানে কী|মানে কি/.test(tl)){var w=tl.match(/[a-z\-]{2,}/);if(w)word=w[0]}
+ if(!word)return null;
+ try{
+  var d=await (await fetchT('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{},12000)).json();
+  if(!Array.isArray(d)||!d[0])return null;
+  var out='📖 **'+d[0].word+'**'+(d[0].phonetic?' '+d[0].phonetic:'')+'\n';
+  (d[0].meanings||[]).slice(0,3).forEach(function(mn){
+   out+='\n• ('+mn.partOfSpeech+') '+((mn.definitions[0]||{}).definition||'');
+   if(mn.definitions[0]&&mn.definitions[0].example)out+='\n  উদাহরণ: "'+mn.definitions[0].example+'"';
+  });
+  return out+'\n\nসূত্র: Free Dictionary API';
+ }catch(e){return null}
+}
+async function translate(text){
+ var tl=text.toLowerCase();
+ if(!/অনুবাদ|translate|ইংরেজিতে বলো|বাংলায় বলো|আরবিতে বলো/.test(tl))return null;
+ var body=text.split(/[:：]/).slice(1).join(':').trim();
+ if(!body)body=text.replace(/.*?(অনুবাদ করো|অনুবাদ|translate|ইংরেজিতে বলো|বাংলায় বলো|আরবিতে বলো)\s*/i,'').trim();
+ if(!body)return '🌐 অনুবাদ করতে লিখুন এভাবে:\n**ইংরেজিতে অনুবাদ করো: আমি ভালো আছি**\nঅথবা **বাংলায় অনুবাদ করো: How are you?**';
+ var target=/আরবি|arabic/.test(tl)?'ar':(/বাংলা|bengali/.test(tl)&&!/ইংরেজি|english/.test(tl)?'bn':'en');
+ var source=isBn(body)?'bn':'en';if(source===target)target=source==='bn'?'en':'bn';
+ try{
+  var d=await (await fetchT('https://api.mymemory.translated.net/get?q='+encodeURIComponent(body.slice(0,450))+'&langpair='+source+'|'+target,{},12000)).json();
+  var tr=d&&d.responseData&&d.responseData.translatedText;
+  if(tr&&!/INVALID|QUERY LENGTH|MYMEMORY WARNING/i.test(tr))return '🌐 **অনুবাদ:**\n\n'+tr;
+ }catch(e){}
+ var langName={en:'English',bn:'Bengali',ar:'Arabic'}[target];
+ var ans=await pollinations('Translate the following text to '+langName+'. Reply with ONLY the translation, nothing else:\n\n'+body);
+ return ans?'🌐 **অনুবাদ:**\n\n'+ans:null;
+}
+function imageOrQR(text){
+ var tl=text.toLowerCase();
+ var qm=text.match(/(?:qr\s*(?:code)?\s*(?:বানাও|বানিয়ে দাও|make|create)?|কিউআর\s*বানাও)\s*[:：]?\s*(.+)/i);
+ if(/qr|কিউআর/.test(tl)&&qm&&qm[1].trim()){
+  var data=qm[1].trim();
+  return {text:'🔳 **QR code তৈরি** — "'+data.slice(0,80)+'"\nস্ক্যান করলেই খুলবে।',img:'https://api.qrserver.com/v1/create-qr-code/?size=512x512&margin=16&data='+encodeURIComponent(data)};
+ }
+ var im=text.match(/(?:ছবি\s*(?:বানাও|বানিয়ে দাও|আঁকো|তৈরি করো)|draw|image|picture|photo)\s*[:：]?\s*(.+)/i);
+ if(im&&im[1].trim().length>=3){
+  var prompt=im[1].trim();
+  return {text:'🎨 **ছবি বানিয়ে দিলাম** — "'+prompt.slice(0,100)+'"\nপছন্দ না হলে আরেকটু বিস্তারিত লিখে আবার চান।',
+   img:'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&enhance=true&seed='+Math.floor(Math.random()*99999)};
+ }
+ return null;
+}
+function isPowerCommand(text){
+ return /ছবি\s*(বানাও|বানিয়ে|আঁকো|তৈরি)|qr|কিউআর|নামাজের সময়|prayer time|অনুবাদ|translate|মানে কী|মানে কি|meaning of|ওভারটাইম|overtime|bmi|যাকাত|zakat|\bvat\b|ভ্যাট|emi|কিস্তি|পাসওয়ার্ড বানাও|কী কী পারো|কি কি পারো|হিজরি/.test(text.toLowerCase());
+}
+
 async function askAPI(text){
  var cacheKey='tamim-ai-ans:'+text.toLowerCase().replace(/\s+/g,' ').slice(0,200);
  var volatileQ=/আবহাওয়া|weather|রেট|exchange|এখন|today|আজ|সময়|time|খবর|news/.test(text.toLowerCase());
  if(!volatileQ){try{var hit=sessionStorage.getItem(cacheKey);if(hit)return hit}catch(e){}}
- var ans=smartLocal(text);
+ var ans=powerLocal(text);
+ if(!ans)ans=imageOrQR(text);
+ if(!ans)ans=await prayer(text);
+ if(!ans)ans=await dictionary(text);
+ if(!ans)ans=await translate(text);
+ if(!ans)ans=smartLocal(text);
  if(!ans)ans=await weather(text);
  if(!ans)ans=await currency(text);
  if(!ans)ans=await pollinations(text);
  if(!ans)ans=await duck(text);
  if(!ans)ans=await wiki(text);
- if(ans&&!volatileQ){try{sessionStorage.setItem(cacheKey,ans)}catch(e){}}
+ if(ans&&typeof ans==='string'&&!volatileQ){try{sessionStorage.setItem(cacheKey,ans)}catch(e){}}
  return ans;
 }
-var chips=['তামিমের মোবাইল নাম্বারটা লাগবে','528 tools কীভাবে খুলবো?','লুডু খেলা কোথায়?','Tamim কে?','ব্লগে কী কী পোস্ট আছে?','যোগাযোগ করবো কীভাবে?','তাবুকের আবহাওয়া কেমন?','1 রিয়াল কত টাকা?'];
+var chips=['কী কী পারো?','তাবুকের নামাজের সময়','ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত, নৌকা','তাবুকের আবহাওয়া কেমন?','1 রিয়াল কত টাকা?','বেসিক 1350, ওভারটাইম 50 ঘণ্টা','528 tools কীভাবে খুলবো?','তামিমের মোবাইল নাম্বারটা লাগবে','লুডু খেলা কোথায়?','Tamim কে?'];
 var chipsEl=document.getElementById('chips');
 chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.onclick=function(){submit(c)};chipsEl.appendChild(b)});
 var busy=false;
@@ -322,15 +504,64 @@ async function submit(text){
  busy=true;send.disabled=true;q.value='';
  add(text,'user');history.push({t:text,w:'user'});save();
  var typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div>';chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
- var ans=await siteAnswer(text);
+ var ans=null;
+ if(isPowerCommand(text))ans=await askAPI(text);
+ if(!ans)ans=await siteAnswer(text);
  if(!ans)ans=localAnswer(text);
  if(!ans)ans=await askAPI(text);
  typing.remove();
  if(!ans)ans='দুঃখিত, এই মুহূর্তে ফ্রি AI সার্ভিস থেকে উত্তর আনতে পারলাম না। 🙏\n\nএকটু পরে আবার চেষ্টা করুন, অথবা প্রশ্নটা আরেকটু সহজ করে লিখুন।\n\nতবে আমি সবসময় উত্তর দিতে পারি:\n• Tamim, তার প্রোফাইল ও যোগাযোগ\n• 528 tools, লুডু গেম ও ব্লগ\n• আবহাওয়া, মুদ্রার রেট ও হিসাব';
- add(ans,'bot');history.push({t:ans,w:'bot'});save();
+ var ansText=(ans&&typeof ans==='object')?ans.text:ans;
+ add(ansText,'bot',(ans&&typeof ans==='object')?ans.img:null);history.push({t:ansText,w:'bot'});save();
  busy=false;send.disabled=false;q.focus();
 }
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();submit()});
+
+// ---- Controls: deep mode, clear, download, voice, file ----
+var deepBtn=document.getElementById('deep');
+function paintDeep(){var on=false;try{on=sessionStorage.getItem('tamim-ai-deep')==='1'}catch(e){}
+ deepBtn.style.background=on?'var(--brand)':'';deepBtn.style.color=on?'#fff':'';deepBtn.title=on?'গভীর উত্তর মোড চালু':'গভীর উত্তর মোড'}
+paintDeep();
+deepBtn.onclick=function(){var on=false;try{on=sessionStorage.getItem('tamim-ai-deep')==='1';sessionStorage.setItem('tamim-ai-deep',on?'0':'1')}catch(e){}
+ paintDeep();add(on?'🧠 গভীর উত্তর মোড বন্ধ। এখন ছোট ও সরাসরি উত্তর দেবো।':'🧠 **গভীর উত্তর মোড চালু** — এখন Gemini-র মতো ধাপে ধাপে, উদাহরণসহ বিস্তারিত উত্তর দেবো।','bot')};
+document.getElementById('clear').onclick=function(){
+ if(!confirm('সব চ্যাট মুছে ফেলবেন?'))return;
+ history=[];save();chat.innerHTML='';
+ add('আসসালামু আলাইকুম! 👋 নতুন করে শুরু করলাম। কী জানতে চান?','bot')};
+document.getElementById('dl').onclick=function(){
+ var txt=history.map(function(m){return (m.w==='user'?'আমি: ':'TAMIM 528 AI: ')+m.t}).join('\n\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+ a.download='tamim-528-ai-chat.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+var micBtn=document.getElementById('mic'),rec=null;
+micBtn.onclick=function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){add('দুঃখিত, এই ব্রাউজারে কথা বলে লেখা (voice input) চলবে না। Chrome ব্রাউজারে চেষ্টা করুন। 🎤','bot');return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='bn-BD';rec.interimResults=true;
+ micBtn.classList.add('rec');micBtn.textContent='⏹️';
+ rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;q.value=s};
+ rec.onend=function(){micBtn.classList.remove('rec');micBtn.textContent='🎤';rec=null;if(q.value.trim())submit()};
+ rec.onerror=function(){micBtn.classList.remove('rec');micBtn.textContent='🎤';rec=null};
+ rec.start()};
+var fileEl=document.getElementById('file');
+document.getElementById('attach').onclick=function(){fileEl.click()};
+fileEl.onchange=function(){
+ var f=fileEl.files&&fileEl.files[0];fileEl.value='';if(!f)return;
+ if(f.size>300000){add('ফাইলটা বড় (৩০০KB-এর বেশি)। ছোট টেক্সট ফাইল দিন। 📎','bot');return}
+ var rd=new FileReader();
+ rd.onload=async function(){
+  var content=String(rd.result||'').slice(0,6000);
+  if(busy)return;busy=true;send.disabled=true;
+  add('📎 '+f.name+' — এই ফাইলের সারাংশ দাও','user');
+  history.push({t:'📎 '+f.name+' ফাইল দিলাম, সারাংশ চাই',w:'user'});save();
+  var typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div>';chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
+  var ans=await pollinations('নিচের ফাইলের লেখাটা সহজ বাংলায় সারাংশ করো। মূল পয়েন্টগুলো বুলেটে দাও, গুরুত্বপূর্ণ সংখ্যা/তারিখ/নাম থাকলে আলাদা করে উল্লেখ করো। ফাইলের নাম: '+f.name+'\n\n---\n'+content);
+  typing.remove();
+  if(!ans)ans='দুঃখিত, এই মুহূর্তে ফ্রি AI সার্ভিস থেকে সারাংশ আনতে পারলাম না। একটু পরে আবার ফাইলটা দিন। 🙏';
+  add(ans,'bot');history.push({t:ans,w:'bot'});save();
+  busy=false;send.disabled=false;
+ };
+ rd.readAsText(f)};
 /* ai-no-autofocus-20261227: page খুললেই keyboard আসবে না; input-এ tap করলেই আসবে। */
 if(document.activeElement===q)q.blur();
 })();
