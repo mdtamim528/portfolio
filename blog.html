@@ -2697,5 +2697,18 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
   window.addEventListener('pageshow',function(e){if(e.persisted){done=false;restore();}});
 })();
 </script>
+<style>/* Category text copy বন্ধ 2026-12-27: drawer, card badge, filter heading */
+.cat-drawer,.cat-drawer *,.cat-badge,.cat-badge *,.sec-title,.sec-title *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+</style>
+<script>
+(function(){
+  var sel='.cat-drawer,.cat-badge,.sec-title';
+  ['contextmenu','selectstart','copy','dragstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){
+      if(e.target&&e.target.closest&&e.target.closest(sel)){e.preventDefault();return false;}
+    },true);
+  });
+})();
+</script>
 </body>
 </html>
