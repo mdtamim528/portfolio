@@ -1434,8 +1434,8 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 .news-bar{position:relative}
 .news-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.02rem;font-weight:800;color:#ffeb3b;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;pointer-events:none}
 @media(max-width:640px){.news-time{font-size:.92rem}}
-.news-bar.show-time .news-time{opacity:1;visibility:visible;transition:opacity .35s ease .05s}
-.news-bar.show-time .news-track{opacity:0;visibility:hidden}
+.news-bar.show-time .news-time{opacity:1;visibility:visible;transition:opacity .35s ease}
+.news-bar.show-time .news-track,.news-bar.hide-track .news-track{opacity:0;visibility:hidden;transition:none}
 </style>
 <script>
 (function () {
@@ -1458,11 +1458,18 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     track.style.animationPlayState = 'paused';
     paint();
     var tick = setInterval(paint, 1000);
-    bar.classList.add('show-time');
+    /* আগে welcome লেখা পুরোপুরি লুকাও, তারপর হলুদ লেখা আনো — overlap হবে না */
+    bar.classList.add('hide-track');
+    void bar.offsetWidth;
+    setTimeout(function () { bar.classList.add('show-time'); }, 80);
     setTimeout(function () {
+      /* হলুদ লেখা পুরোপুরি মিলিয়ে যাওয়ার পরই welcome ফেরাও */
       bar.classList.remove('show-time');
       clearInterval(tick);
-      setTimeout(function () { track.style.animationPlayState = ''; showing = false; }, 450);
+      setTimeout(function () {
+        bar.classList.remove('hide-track');
+        track.style.animationPlayState = ''; showing = false;
+      }, 450);
     }, 4000);
   });
 })();
