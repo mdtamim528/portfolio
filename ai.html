@@ -84,7 +84,8 @@ themeBtn.onclick=function(){setTheme(document.documentElement.getAttribute('data
 function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^#{1,3}\s+(.+)$/gm,'<b>$1</b>')}
 function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').replace(/[*#`]/g,''));u.lang=isBn(t)?'bn-BD':'en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function add(text,who,img){var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);
+function stripSource(t){return String(t).replace(/(^|\n)\s*(?:\u09b8\u09c2\u09a4\u09cd\u09b0|Sources?|References?)\s*[:\uFF1A][^\n]*(?=\n|$)/gi,'').replace(/\n{3,}/g,'\n\n').trim()} /* ai-no-source-20261227 */
+function add(text,who,img){if(who==='bot')text=stripSource(text);var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);
  if(img){var im=document.createElement('img');im.className='gen';im.src=img;im.alt='AI generated image';im.loading='lazy';im.onload=function(){chat.scrollTop=chat.scrollHeight};b.appendChild(im);
   var dl=document.createElement('div');dl.className='acts';dl.innerHTML='<a href="'+img+'" target="_blank" rel="noopener">⬇️ ছবিটা খুলুন / ডাউনলোড</a>';b.appendChild(dl)}
  if(who==='bot'){var a=document.createElement('div');a.className='acts';
@@ -176,13 +177,13 @@ async function siteAnswer(text){
   if(ph){
    var num=ph.value.charAt(0)==='+'?ph.value:'+'+ph.value;
    var pretty=num.replace(/^(\+966)(\d{2})(\d{3})(\d{4})$/,'$1 $2 $3 $4');
-   return '📱 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর মোবাইল / WhatsApp নম্বর: '+pretty+'**\n\n• কল: '+num+'\n• WhatsApp: https://wa.me/'+num.replace('+','')+'\n\nসূত্র: '+ph.page.url;
+   return '📱 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর মোবাইল / WhatsApp নম্বর: '+pretty+'**\n\n• কল: '+num+'\n• WhatsApp: https://wa.me/'+num.replace('+','');
   }
  }
  // Specific: email
  if(/ইমেইল|email|mail/.test(t)){
   var em=findInPages(pages,/href=["']mailto:([^"'?]+)["']/i);
-  if(em)return '📧 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর ইমেইল: '+em.value+'**\n\nসূত্র: '+em.page.url;
+  if(em)return '📧 আমি Tamim-এর সব পেজ খুঁজে দেখলাম।\n\n**Tamim-এর ইমেইল: '+em.value+'**';
  }
  // General site search over all pages + blog posts
  var stop=['তামিমের','তামিম','tamim','আমি','আমার','কী','কি','করে','হবে','লাগবে','দাও','বলো','জানতে','চাই','আছে','কোথায়','কেমন','the','is','what','how','please','tell','me','about'];
@@ -202,7 +203,7 @@ async function siteAnswer(text){
  if(scored.length&&aboutSite&&scored[0].score>=2){
   var top=scored.slice(0,3),out='🔍 আমি Tamim-এর সব পেজ খুঁজে দেখলাম। তার পক্ষ থেকে নির্দিষ্ট তথ্যটা দিচ্ছি:\n';
   var used={};
-  top.forEach(function(r){if(used[r.text])return;used[r.text]=1;out+='\n• '+r.text+'\n  সূত্র: '+r.page.url+'\n'});
+  top.forEach(function(r){if(used[r.text])return;used[r.text]=1;out+='\n• '+r.text+'\n'});
   return out.trim();
  }
  return null;
@@ -236,7 +237,6 @@ async function wiki(text){
     if(sm&&sm.extract&&sm.extract.length>60){
      var out='📚 **'+(sm.title||hits[h].title)+'**\n\n'+sm.extract;
      var url=sm.content_urls&&sm.content_urls.desktop&&sm.content_urls.desktop.page;
-     if(url)out+='\n\nসূত্র: '+url;
      return out;
     }
    }
@@ -251,7 +251,6 @@ async function duck(text){
   var ans=(typeof d.Answer==='string'&&d.Answer)||d.AbstractText||d.Definition||'';
   if(ans&&ans.length>20){
    var out=ans;
-   if(d.AbstractURL)out+='\n\nসূত্র: '+d.AbstractURL;
    return out;
   }
   var rel=(d.RelatedTopics||[]).filter(function(x){return x&&x.Text}).slice(0,3);
@@ -271,7 +270,7 @@ async function weather(text){
   var w=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3',{},12000)).json();
   var c=w.current,d=w.daily;
   var fc='';for(var di=0;di<Math.min(3,d.time.length);di++){fc+='\n• '+d.time[di]+': সর্বোচ্চ '+Math.round(d.temperature_2m_max[di])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[di])+'°C, বৃষ্টি '+(d.precipitation_probability_max[di]||0)+'%'}
-  return '🌡️ **'+loc.name+'-এর এখনকার আবহাওয়া**\n\n• অবস্থা: '+(WMO[c.weather_code]||'—')+'\n• তাপমাত্রা: '+Math.round(c.temperature_2m)+'°C (অনুভূত '+Math.round(c.apparent_temperature)+'°C)\n• আজ সর্বোচ্চ '+Math.round(d.temperature_2m_max[0])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[0])+'°C\n• আর্দ্রতা: '+c.relative_humidity_2m+'% • বাতাস: '+Math.round(c.wind_speed_10m)+' km/h\n• বৃষ্টির সম্ভাবনা: '+(d.precipitation_probability_max[0]||0)+'%\n\n📅 আগামী ৩ দিন:'+fc+'\n\nসূত্র: Open-Meteo (ফ্রি)';
+  return '🌡️ **'+loc.name+'-এর এখনকার আবহাওয়া**\n\n• অবস্থা: '+(WMO[c.weather_code]||'—')+'\n• তাপমাত্রা: '+Math.round(c.temperature_2m)+'°C (অনুভূত '+Math.round(c.apparent_temperature)+'°C)\n• আজ সর্বোচ্চ '+Math.round(d.temperature_2m_max[0])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[0])+'°C\n• আর্দ্রতা: '+c.relative_humidity_2m+'% • বাতাস: '+Math.round(c.wind_speed_10m)+' km/h\n• বৃষ্টির সম্ভাবনা: '+(d.precipitation_probability_max[0]||0)+'%\n\n📅 আগামী ৩ দিন:'+fc;
  }catch(e){return 'দুঃখিত, আবহাওয়ার live তথ্য এখন আনতে পারলাম না। 🙏 একটু পরে আবার জিজ্ঞেস করুন — যেমন: তাবুকের আবহাওয়া কেমন?'}
 }
 async function currency(text){
@@ -288,7 +287,7 @@ async function currency(text){
  var amount=m?parseFloat(m[1]):1;
  try{
   var d=await (await fetchT('https://open.er-api.com/v6/latest/'+from,{},12000)).json();
-  if(d&&d.rates&&d.rates[to])return '💱 **'+amount+' '+from+' = '+Number(amount*d.rates[to]).toLocaleString('en-US',{maximumFractionDigits:2})+' '+to+'**\n\nআপডেট: '+(d.time_last_update_utc||'')+'\nসূত্র: ExchangeRate-API (ফ্রি)। ব্যাংক/এক্সচেঞ্জে রেট কিছুটা আলাদা হতে পারে।';
+  if(d&&d.rates&&d.rates[to])return '💱 **'+amount+' '+from+' = '+Number(amount*d.rates[to]).toLocaleString('en-US',{maximumFractionDigits:2})+' '+to+'**\n\nআপডেট: '+(d.time_last_update_utc||'')+'\nব্যাংক/এক্সচেঞ্জে রেট কিছুটা আলাদা হতে পারে।';
  }catch(e){}
  return 'দুঃখিত, মুদ্রার live রেট এখন আনতে পারলাম না। 🙏 একটু পরে আবার জিজ্ঞেস করুন — যেমন: 1 রিয়াল কত টাকা?';
 }
@@ -317,7 +316,7 @@ var polliCoolUntil=0;
 async function pollinations(text){
  if(Date.now()<polliCoolUntil)return null;
  var deepMode=false;try{deepMode=sessionStorage.getItem('tamim-ai-deep')==='1'}catch(e){}
-var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Answer exactly the question asked; do not give a profile introduction unless asked about Tamim. Never invent current weather, temperature, prayer times, exchange rates, news, dates or times - if asked for live data you do not have, say in Bengali that you cannot check it live right now and suggest asking again. Be honest when unsure, never invent links, prices, dates or facts. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Answer quality (Gemini-style): think carefully before answering; give a direct answer first, then a clear structured explanation with short headings/bullets, a concrete example when helpful, and end with one useful next step or follow-up question when natural. Natural human tone, not robotic. For how/why/compare/plan questions, be thorough and step-by-step; for simple questions stay short. If the user asks to write a letter/email/application/caption/poem/story/CV, write the complete ready-to-use piece, not advice about writing it. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Answer exactly the question asked; do not give a profile introduction unless asked about Tamim. Never invent current weather, temperature, prayer times, exchange rates, news, dates or times - if asked for live data you do not have, say in Bengali that you cannot check it live right now and suggest asking again. Be honest when unsure, never invent links, prices, dates or facts. Never add a source or citation line at the end of an answer, and never write a source label followed by a colon. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Answer quality (Gemini-style): think carefully before answering; give a direct answer first, then a clear structured explanation with short headings/bullets, a concrete example when helpful, and end with one useful next step or follow-up question when natural. Natural human tone, not robotic. For how/why/compare/plan questions, be thorough and step-by-step; for simple questions stay short. If the user asks to write a letter/email/application/caption/poem/story/CV, write the complete ready-to-use piece, not advice about writing it. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
  var msgs=[{role:'system',content:sys}];
  history.slice(-9,-1).forEach(function(m){msgs.push({role:m.w==='user'?'user':'assistant',content:String(m.t).slice(0,1200)})});
  var complex=/কীভাবে|কেন|তুলনা|পরিকল্পনা|বিস্তারিত|how|why|compare|plan|explain/i.test(text);msgs.push({role:'user',content:text+((deepMode||complex)?'\n\n[নির্দেশ: গভীর ও বিস্তারিত উত্তর দাও — ধাপে ধাপে, উদাহরণসহ, সহজ বাংলায় (প্রশ্ন ইংরেজি হলে ইংরেজিতে)।]':'')});
@@ -438,7 +437,7 @@ async function prayer(text){
   var hj=d.data.date&&d.data.date.hijri;
   return '🕌 **'+city+'-এর নামাজের সময় (আজ)**\n\n• ফজর: '+tm.Fajr+'\n• সূর্যোদয়: '+tm.Sunrise+'\n• যোহর: '+tm.Dhuhr+'\n• আসর: '+tm.Asr+'\n• মাগরিব: '+tm.Maghrib+'\n• এশা: '+tm.Isha
    +(hj?'\n\n🌙 হিজরি: '+hj.day+' '+hj.month.en+' '+hj.year+' AH':'')
-   +'\n\nসূত্র: Aladhan (ফ্রি), Umm al-Qura পদ্ধতি। মসজিদের সময়ের সঙ্গে মিলিয়ে নিন।';
+   +'\n\nমসজিদের সময়ের সঙ্গে মিলিয়ে নিন।';
  }catch(e){return 'দুঃখিত, নামাজের live সময় এখন আনতে পারলাম না। 🙏 একটু পরে আবার জিজ্ঞেস করুন — যেমন: তাবুকের নামাজের সময়'}
 }
 async function dictionary(text){
@@ -455,7 +454,7 @@ async function dictionary(text){
    out+='\n• ('+mn.partOfSpeech+') '+((mn.definitions[0]||{}).definition||'');
    if(mn.definitions[0]&&mn.definitions[0].example)out+='\n  উদাহরণ: "'+mn.definitions[0].example+'"';
   });
-  return out+'\n\nসূত্র: Free Dictionary API';
+  return out;
  }catch(e){return null}
 }
 async function translate(text){
