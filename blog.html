@@ -1371,12 +1371,12 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 <style>
 .news-bar{overflow:hidden;background:var(--brand,#0b6e4f);color:#fff;white-space:nowrap;padding:8px 0;order:3;width:100%;min-width:0;border-radius:999px;font-weight:700;font-size:.92rem}
 .news-bar[hidden]{display:none}
-.news-track{display:flex;width:max-content;will-change:transform;animation:newsMove 20s linear infinite}
+.news-track{display:flex;width:max-content;will-change:transform;animation:newsMove 20s linear 1 forwards}
 .news-group{display:flex;flex:none;align-items:center}
 .news-bar:hover .news-track,.news-bar:active .news-track{animation-play-state:paused}
 .news-track span{margin-right:48px;unicode-bidi:isolate;flex:none}
 .news-track span::before{content:"●";margin-right:12px;color:#ffd66b}
-@keyframes newsMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes newsMove{from{transform:translateX(var(--news-from,100%))}to{transform:translateX(var(--news-to,-100%))}}
 @media (prefers-reduced-motion:reduce){
 .news-bar{white-space:normal}
 .news-track{animation:none;width:auto;flex-wrap:wrap}
@@ -1396,13 +1396,14 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       items.forEach(function (t) { var el = document.createElement('span'); el.textContent = t; el.dir = 'auto'; group.appendChild(el); });
     }
     addSet();
-    var w = bar.clientWidth || window.innerWidth, guard = 0;
-    while (group.scrollWidth < w && guard++ < 60) addSet();
-    var clone = group.cloneNode(true); clone.setAttribute('aria-hidden', 'true');
-    track.appendChild(clone);
+    /* Headline একবারই পুরো চলবে: ডান দিক থেকে ঢুকে বাম দিকে পুরোপুরি বেরিয়ে শেষ হবে,
+       তারপরই সময়ের লেখা আসবে (নিচের script animationend-এ সেটা দেখায়)। */
+    var w = bar.clientWidth || window.innerWidth;
     builtW = w;
+    track.style.setProperty('--news-from', w + 'px');
+    track.style.setProperty('--news-to', (-group.scrollWidth) + 'px');
     track.style.animation = 'none'; void track.offsetWidth; track.style.animation = '';
-    track.style.animationDuration = Math.max(8, group.scrollWidth / 60) + 's';
+    track.style.animationDuration = Math.max(8, (w + group.scrollWidth) / 60) + 's';
   }
   window.showNews = function (res) {
     if (!res || !res.table) return;
@@ -1452,10 +1453,10 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     msg.textContent = '⏱️ আপনি ' + (h ? bn(h) + ' ঘণ্টা ' : '') + (h || m ? bn(m) + ' মিনিট ' : '') + bn(t % 60) + ' সেকেন্ড ধরে এখানে আছেন';
   }
   var showing = false;
-  track.addEventListener('animationiteration', function () {
-    if (showing) return;
+  /* Headline চলাকালীন সময়ের লেখা নয় — headline পুরো শেষ (animationend) হলেই আসবে */
+  track.addEventListener('animationend', function (e) {
+    if (e.animationName !== 'newsMove' || showing) return;
     showing = true;
-    track.style.animationPlayState = 'paused';
     paint();
     var tick = setInterval(paint, 1000);
     /* আগে welcome লেখা পুরোপুরি লুকাও, তারপর হলুদ লেখা আনো — overlap হবে না */
@@ -1468,7 +1469,11 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       clearInterval(tick);
       setTimeout(function () {
         bar.classList.remove('hide-track');
-        track.style.animationPlayState = ''; showing = false;
+        /* সময়ের লেখা শেষ — headline আবার শুরু থেকে চলবে */
+        var dur = track.style.animationDuration;
+        track.style.animation = 'none'; void track.offsetWidth; track.style.animation = '';
+        if (dur) track.style.animationDuration = dur;
+        showing = false;
       }, 450);
     }, 4000);
   });
