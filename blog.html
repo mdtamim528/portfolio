@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn" data-theme="light">
 <head>
+<script src="theme.js?v=20261227"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TAMIM 528 World | প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</title>
@@ -2218,7 +2219,8 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     tb.type = 'button'; tb.className = 'theme-btn'; tb.setAttribute('aria-label', 'থিম বদলান');
     function cur() { return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
     function paint() { tb.textContent = cur() === 'dark' ? '☀️' : '🌙'; }
-    tb.addEventListener('click', function () { root.dataset.theme = cur() === 'dark' ? 'light' : 'dark'; paint(); });
+    tb.addEventListener('click', function () { var next = cur() === 'dark' ? 'light' : 'dark'; if (window.TamimTheme) window.TamimTheme.set(next); else root.dataset.theme = next; paint(); });
+    document.addEventListener('tamim-theme-change', paint);
     paint(); nav.appendChild(tb);
 
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {

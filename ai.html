@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+<script src="theme.js?v=20261227"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী</title>
@@ -69,8 +70,8 @@ form{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-a
 "use strict";
 var chat=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send');
 var themeBtn=document.getElementById('theme');
-function setTheme(t){document.documentElement.setAttribute('data-theme',t);themeBtn.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('tamim-ai-theme',t)}catch(e){}}
-setTheme((function(){try{return localStorage.getItem('tamim-ai-theme')||'light'}catch(e){return 'light'}})());
+function setTheme(t){if(window.TamimTheme)TamimTheme.set(t);themeBtn.textContent=t==='dark'?'☀️':'🌙'}
+themeBtn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
 themeBtn.onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
 function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}

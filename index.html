@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
+<script src="theme.js?v=20261227"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Md Tamim | Timekeeper & Document Controller</title>
@@ -1649,9 +1650,11 @@
       b.innerHTML = current() === 'dark' ? '<i class="fas fa-sun"></i><span class="mobile-label">Light</span>' : '<i class="fas fa-moon"></i><span class="mobile-label">Dark</span>';
     }
     b.addEventListener('click', function () {
-      root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+      var next = current() === 'dark' ? 'light' : 'dark';
+      if (window.TamimTheme) window.TamimTheme.set(next); else root.dataset.theme = next;
       paint();
     });
+    document.addEventListener('tamim-theme-change', paint);
     paint();
     nav.appendChild(b);
   })();
