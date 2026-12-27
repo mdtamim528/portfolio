@@ -1343,11 +1343,13 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     .menu-bar .brand>span,.menu-bar .brand small,
     #newsBar .news-track span{animation:none}}
 </style>
+<style>html.splash-skip #splash528{display:none!important}</style>
+<script>try{if(sessionStorage.getItem('tamim528-splash-seen'))document.documentElement.classList.add('splash-skip');}catch(e){}</script>
 </head>
 <body>
 <div id="splash528" role="status" aria-label="TAMIM 528 World লোড হচ্ছে"><div class="splash528-card"><img class="splash528-logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World"><div class="splash528-name">TAMIM 528 World</div><div class="splash528-slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div><div class="splash528-bar"><i></i></div><div class="splash528-loading">লোড হচ্ছে…</div></div></div>
 <script>
-(function(){var el=document.getElementById('splash528');if(!el)return;var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.style.overflow='';},reduced?850:2800);})();
+(function(){var el=document.getElementById('splash528');if(!el)return;try{if(sessionStorage.getItem('tamim528-splash-seen')){el.remove();return;}sessionStorage.setItem('tamim528-splash-seen','1');}catch(e){}var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.style.overflow='';},reduced?850:2800);})();
 </script>
 <div class="wrap">
 

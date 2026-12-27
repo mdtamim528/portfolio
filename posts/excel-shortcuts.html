@@ -1389,5 +1389,18 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 })();
 </script>
 <script src="../copy-protect.js?v=20261226" defer></script>
+<script>
+/* Blog home-এ ফেরা: mobile back-এর মতো, splash flash ছাড়া (2026-12-27) */
+(function(){
+  document.querySelectorAll('a[href="../blog.html"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      try{sessionStorage.setItem('tamim528-splash-seen','1');}catch(err){}
+      var fromBlog=false;
+      try{fromBlog=!!document.referrer && new URL(document.referrer).pathname.endsWith('/blog.html');}catch(err){}
+      if(fromBlog && window.history.length>1){e.preventDefault();window.history.back();}
+    });
+  });
+})();
+</script>
 </body>
 </html>
