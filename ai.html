@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f">
 <style>
-/* ai-chatbot-20261227 ai-font-fix-20261227 ai-site-search-20261227 ai-fixed-viewport-20261227 ai-hide-scrollbar-20261227 */
+/* ai-chatbot-20261227 ai-font-fix-20261227 ai-site-search-20261227 ai-fixed-viewport-20261227 ai-hide-scrollbar-20261227 ai-free-api-v2-20261227 */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--brand:#0b6e4f;--brand2:#12a150;--gold:#f5b301;--bg:#f5f7f6;--surface:#fff;--ink:#17211c;--muted:#5b6b62;--line:#dde6e0;--user:#0b6e4f;--bot:#eef6f1}
 html[data-theme="dark"]{--bg:#0d1512;--surface:#16211b;--ink:#eef6f1;--muted:#a7bab0;--line:#26362d;--bot:#1c2b22}
@@ -175,32 +175,144 @@ async function siteAnswer(text){
 }
 
 function save(){try{sessionStorage.setItem('tamim-ai-history',JSON.stringify(history.slice(-40)))}catch(e){}}
+
+// ---- Free APIs only (no key in page): Pollinations -> DuckDuckGo -> Wikipedia, plus Open-Meteo / ExchangeRate / local calc ----
+function fetchT(url,opts,ms){
+ opts=opts||{};var ctl=new AbortController();opts.signal=ctl.signal;
+ var to=setTimeout(function(){ctl.abort()},ms||20000);
+ return fetch(url,opts).then(function(r){clearTimeout(to);return r},function(e){clearTimeout(to);throw e});
+}
+function cleanAns(t){
+ t=(t||'').trim();
+ if(t.length<3)return null;
+ if(/free limit|rate limit|payment required|too many requests|internal server error|bad gateway|service unavailable/i.test(t))return null;
+ if(t.charAt(0)==='{'&&/error/i.test(t.slice(0,200)))return null;
+ return t;
+}
+function isBn(t){return /[\u0980-\u09FF]/.test(t)}
 async function wiki(text){
- var langs=/[\u0980-\u09FF]/.test(text)?['bn','en']:['en','bn'];
+ var langs=isBn(text)?['bn','en']:['en','bn'];
  for(var i=0;i<langs.length;i++){
   try{
-   var r=await fetch('https://'+langs[i]+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(text)+'&srlimit=1&format=json&origin=*');
-   var d=await r.json();var hit=d&&d.query&&d.query.search&&d.query.search[0];
-   if(!hit)continue;
-   var r2=await fetch('https://'+langs[i]+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title));
-   var s=await r2.json();
-   if(s&&s.extract)return s.extract+'\n\n📚 সূত্র: '+((s.content_urls&&s.content_urls.desktop&&s.content_urls.desktop.page)||'Wikipedia');
+   var r=await fetchT('https://'+langs[i]+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(text)+'&srlimit=3&format=json&origin=*',{},12000);
+   var d=await r.json();var hits=(d&&d.query&&d.query.search)||[];
+   for(var h=0;h<hits.length;h++){
+    var r2=await fetchT('https://'+langs[i]+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hits[h].title),{},12000);
+    var sm=await r2.json();
+    if(sm&&sm.extract&&sm.extract.length>60){
+     var out='📚 **'+(sm.title||hits[h].title)+'**\n\n'+sm.extract;
+     var url=sm.content_urls&&sm.content_urls.desktop&&sm.content_urls.desktop.page;
+     if(url)out+='\n\nসূত্র: '+url;
+     return out;
+    }
+   }
   }catch(e){}
  }
  return null;
 }
-async function askAPI(text){
- var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him, do not claim to be human or Tamim himself). MD Tamim (Timekeeper in Tabuk, Saudi Arabia). His blog TAMIM 528 World: '+SITE+'blog.html , Ludo game: '+SITE+'ludo.html , 528 free tools open by searching 528 in blog search. Answer briefly in the same language as the user (Bengali if Bengali). Never reveal iqama or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked.';
+async function duck(text){
  try{
-  var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},45000);
-  var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(text)+'?model=openai&system='+encodeURIComponent(sys),{signal:ctl.signal});
-  clearTimeout(to);
-  var t=(await r.text()).trim();
-  if(r.ok&&t&&t.indexOf('Free limit reached')===-1&&t.length>2)return t;
+  var r=await fetchT('https://api.duckduckgo.com/?q='+encodeURIComponent(text)+'&format=json&no_html=1&skip_disambig=1&no_redirect=1&t=tamim528ai',{},12000);
+  var d=await r.json();
+  var ans=(typeof d.Answer==='string'&&d.Answer)||d.AbstractText||d.Definition||'';
+  if(ans&&ans.length>20){
+   var out=ans;
+   if(d.AbstractURL)out+='\n\nসূত্র: '+d.AbstractURL;
+   return out;
+  }
+  var rel=(d.RelatedTopics||[]).filter(function(x){return x&&x.Text}).slice(0,3);
+  if(rel.length)return rel.map(function(x){return '• '+x.Text+(x.FirstURL?'\n  '+x.FirstURL:'')}).join('\n');
  }catch(e){}
- return await wiki(text);
+ return null;
 }
-var chips=['তামিমের মোবাইল নাম্বারটা লাগবে','528 tools কীভাবে খুলবো?','লুডু খেলা কোথায়?','Tamim কে?','ব্লগে কী কী পোস্ট আছে?','যোগাযোগ করবো কীভাবে?'];
+var WMO={0:'পরিষ্কার আকাশ ☀️',1:'প্রায় পরিষ্কার 🌤️',2:'আংশিক মেঘলা ⛅',3:'মেঘলা ☁️',45:'কুয়াশা 🌫️',48:'কুয়াশা 🌫️',51:'হালকা গুঁড়ি বৃষ্টি 🌦️',53:'গুঁড়ি বৃষ্টি 🌦️',55:'গুঁড়ি বৃষ্টি 🌦️',61:'হালকা বৃষ্টি 🌧️',63:'বৃষ্টি 🌧️',65:'ভারী বৃষ্টি 🌧️',71:'হালকা তুষার ❄️',73:'তুষার ❄️',75:'ভারী তুষার ❄️',80:'বৃষ্টির ঝাপটা 🌦️',81:'বৃষ্টির ঝাপটা 🌧️',82:'ভারী বৃষ্টির ঝাপটা ⛈️',95:'বজ্রবৃষ্টি ⛈️',96:'শিলাসহ বজ্রবৃষ্টি ⛈️',99:'শিলাসহ বজ্রবৃষ্টি ⛈️'};
+async function weather(text){
+ if(!/আবহাওয়া|weather|তাপমাত্রা|temperature|গরম|ঠান্ডা|বৃষ্টি হবে/.test(text.toLowerCase()))return null;
+ var cities={'তাবুক':'Tabuk','tabuk':'Tabuk','ঢাকা':'Dhaka','dhaka':'Dhaka','রিয়াদ':'Riyadh','riyadh':'Riyadh','জেদ্দা':'Jeddah','jeddah':'Jeddah','মক্কা':'Makkah','makkah':'Makkah','মদিনা':'Madinah','madinah':'Madinah','চট্টগ্রাম':'Chattogram','খুলনা':'Khulna','রাজশাহী':'Rajshahi','সিলেট':'Sylhet','বরিশাল':'Barishal'};
+ var city='Tabuk',tl=text.toLowerCase();
+ for(var k in cities){if(tl.indexOf(k)!==-1){city=cities[k];break}}
+ try{
+  var g=await (await fetchT('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=en&format=json',{},12000)).json();
+  var loc=g&&g.results&&g.results[0];if(!loc)return null;
+  var w=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1',{},12000)).json();
+  var c=w.current,d=w.daily;
+  return '🌡️ **'+loc.name+'-এর এখনকার আবহাওয়া**\n\n• অবস্থা: '+(WMO[c.weather_code]||'—')+'\n• তাপমাত্রা: '+Math.round(c.temperature_2m)+'°C (অনুভূত '+Math.round(c.apparent_temperature)+'°C)\n• আজ সর্বোচ্চ '+Math.round(d.temperature_2m_max[0])+'°C, সর্বনিম্ন '+Math.round(d.temperature_2m_min[0])+'°C\n• আর্দ্রতা: '+c.relative_humidity_2m+'% • বাতাস: '+Math.round(c.wind_speed_10m)+' km/h\n• বৃষ্টির সম্ভাবনা: '+(d.precipitation_probability_max[0]||0)+'%\n\nসূত্র: Open-Meteo (ফ্রি)';
+ }catch(e){return null}
+}
+async function currency(text){
+ var t=text.toLowerCase();
+ if(!/টাকা|রিয়াল|ডলার|taka|bdt|sar|usd|eur|pound|exchange|রেট|কত টাকা/.test(t))return null;
+ var codes=[['রিয়াল','SAR'],['sar','SAR'],['ডলার','USD'],['usd','USD'],['টাকা','BDT'],['bdt','BDT'],['ইউরো','EUR'],['eur','EUR'],['পাউন্ড','GBP'],['gbp','GBP']];
+ var found=[];
+ codes.forEach(function(c){var i=t.indexOf(c[0]);if(i!==-1)found.push([i,c[1]])});
+ found.sort(function(a,b){return a[0]-b[0]});
+ var uniq=[];found.forEach(function(f){if(uniq.indexOf(f[1])===-1)uniq.push(f[1])});
+ if(uniq.length<1)return null;
+ var from=uniq[0],to=uniq[1]||(from==='BDT'?'SAR':'BDT');
+ var m=t.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).match(/(\d+(?:\.\d+)?)/);
+ var amount=m?parseFloat(m[1]):1;
+ try{
+  var d=await (await fetchT('https://open.er-api.com/v6/latest/'+from,{},12000)).json();
+  if(d&&d.rates&&d.rates[to])return '💱 **'+amount+' '+from+' = '+Number(amount*d.rates[to]).toLocaleString('en-US',{maximumFractionDigits:2})+' '+to+'**\n\nআপডেট: '+(d.time_last_update_utc||'')+'\nসূত্র: ExchangeRate-API (ফ্রি)। ব্যাংক/এক্সচেঞ্জে রেট কিছুটা আলাদা হতে পারে।';
+ }catch(e){}
+ return null;
+}
+function smartLocal(text){
+ var t=text.trim();
+ if(/^(এখন)?\s*(কয়টা|কটা|সময়|time)|what time|আজকের তারিখ|আজ কি বার|today/.test(t.toLowerCase())){
+  var now=new Date();
+  return '🕐 সৌদি আরবের সময় (Asia/Riyadh): **'+now.toLocaleString('bn-BD',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})+'**';
+ }
+ var expr=t.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/×/g,'*').replace(/÷/g,'/').replace(/,/g,'');
+ var mm=expr.match(/(-?\d+(?:\.\d+)?\s*(?:[+\-*/%]\s*-?\d+(?:\.\d+)?\s*)+)/);
+ if(mm&&/হিসাব|কত|calculate|=|যোগ|বিয়োগ|গুণ|ভাগ/.test(t)||(/^\s*-?\d/.test(expr)&&mm)){
+  try{
+   var e=mm[1].trim();
+   if(/^[0-9+\-*/%().\s]+$/.test(e)){
+    var v=Function('"use strict";return('+e+')')();
+    if(isFinite(v))return '🧮 **'+e.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+Number(v.toFixed(6)).toLocaleString('en-US')+'**';
+   }
+  }catch(err){}
+ }
+ var pc=t.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).match(/(\d+(?:\.\d+)?)\s*(?:%|পার্সেন্ট|শতাংশ)\s*(?:of|এর)?\s*(\d+(?:\.\d+)?)/);
+ if(pc)return '🧮 **'+pc[2]+'-এর '+pc[1]+'% = '+Number((pc[1]*pc[2]/100).toFixed(6)).toLocaleString('en-US')+'**';
+ return null;
+}
+var polliCoolUntil=0;
+async function pollinations(text){
+ if(Date.now()<polliCoolUntil)return null;
+ var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Be honest when unsure, never invent links, prices, dates or facts. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+ var msgs=[{role:'system',content:sys}];
+ history.slice(-9,-1).forEach(function(m){msgs.push({role:m.w==='user'?'user':'assistant',content:String(m.t).slice(0,1200)})});
+ msgs.push({role:'user',content:text});
+ try{
+  var r=await fetchT('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:msgs})},60000);
+  if(r.status===402||r.status===429){polliCoolUntil=Date.now()+45000;return null}
+  var d=await r.json().catch(function(){return null});
+  var ans=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  ans=cleanAns(ans);if(ans)return ans;
+ }catch(e){}
+ // GET fallback (different route, same free service)
+ try{
+  var r2=await fetchT('https://text.pollinations.ai/'+encodeURIComponent(text)+'?model=openai&system='+encodeURIComponent(sys),{},45000);
+  if(r2.status===402||r2.status===429){polliCoolUntil=Date.now()+45000;return null}
+  return cleanAns(await r2.text());
+ }catch(e){return null}
+}
+async function askAPI(text){
+ var cacheKey='tamim-ai-ans:'+text.toLowerCase().replace(/\s+/g,' ').slice(0,200);
+ var volatileQ=/আবহাওয়া|weather|রেট|exchange|এখন|today|আজ|সময়|time|খবর|news/.test(text.toLowerCase());
+ if(!volatileQ){try{var hit=sessionStorage.getItem(cacheKey);if(hit)return hit}catch(e){}}
+ var ans=smartLocal(text);
+ if(!ans)ans=await weather(text);
+ if(!ans)ans=await currency(text);
+ if(!ans)ans=await pollinations(text);
+ if(!ans)ans=await duck(text);
+ if(!ans)ans=await wiki(text);
+ if(ans&&!volatileQ){try{sessionStorage.setItem(cacheKey,ans)}catch(e){}}
+ return ans;
+}
+var chips=['তামিমের মোবাইল নাম্বারটা লাগবে','528 tools কীভাবে খুলবো?','লুডু খেলা কোথায়?','Tamim কে?','ব্লগে কী কী পোস্ট আছে?','যোগাযোগ করবো কীভাবে?','তাবুকের আবহাওয়া কেমন?','1 রিয়াল কত টাকা?'];
 var chipsEl=document.getElementById('chips');
 chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.onclick=function(){submit(c)};chipsEl.appendChild(b)});
 var busy=false;
@@ -213,7 +325,7 @@ async function submit(text){
  if(!ans)ans=localAnswer(text);
  if(!ans)ans=await askAPI(text);
  typing.remove();
- if(!ans)ans='দুঃখিত, এখন উত্তর আনতে পারছি না। 🙏 ফ্রি AI সার্ভিস ব্যস্ত থাকতে পারে — একটু পরে আবার চেষ্টা করুন।\n\nতবে Tamim-এর পক্ষ থেকে 528 tools, লুডু ও ব্লগ সম্পর্কে প্রশ্ন করলে আমি সবসময় উত্তর দিতে পারি।';
+ if(!ans)ans='দুঃখিত, এই মুহূর্তে ফ্রি AI সার্ভিস থেকে উত্তর আনতে পারলাম না। 🙏\n\nএকটু পরে আবার চেষ্টা করুন, অথবা প্রশ্নটা আরেকটু সহজ করে লিখুন।\n\nতবে আমি সবসময় উত্তর দিতে পারি:\n• Tamim, তার প্রোফাইল ও যোগাযোগ\n• 528 tools, লুডু গেম ও ব্লগ\n• আবহাওয়া, মুদ্রার রেট ও হিসাব';
  add(ans,'bot');history.push({t:ans,w:'bot'});save();
  busy=false;send.disabled=false;q.focus();
 }
