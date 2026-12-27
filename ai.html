@@ -86,8 +86,22 @@ function linkify(s){return esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" t
 function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').replace(/[*#`]/g,''));u.lang=isBn(t)?'bn-BD':'en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function stripSource(t){return String(t).replace(/(^|\n)\s*(?:\u09b8\u09c2\u09a4\u09cd\u09b0|Sources?|References?)\s*[:\uFF1A][^\n]*(?=\n|$)/gi,'').replace(/\n{3,}/g,'\n\n').trim()} /* ai-no-source-20261227 */
 function add(text,who,img){if(who==='bot')text=stripSource(text);var d=document.createElement('div');d.className='msg '+who;var b=document.createElement('div');b.className='bubble';b.innerHTML=linkify(text);
- if(img){var im=document.createElement('img');im.className='gen';im.src=img;im.alt='AI generated image';im.loading='lazy';im.onload=function(){chat.scrollTop=chat.scrollHeight};b.appendChild(im);
-  var dl=document.createElement('div');dl.className='acts';dl.innerHTML='<a href="'+img+'" target="_blank" rel="noopener">⬇️ ছবিটা খুলুন / ডাউনলোড</a>';b.appendChild(dl)}
+ if(img){var im=document.createElement('img');im.className='gen';im.alt='AI generated image';b.appendChild(im);
+  var dl=document.createElement('div');dl.className='acts';b.appendChild(dl);
+  var showImg=function(src){im.src=src;im.onload=function(){chat.scrollTop=chat.scrollHeight};
+   dl.innerHTML='<a href="'+src+'" target="_blank" rel="noopener" download="tamim-528-ai-pic.jpg">⬇️ ছবিটা খুলুন / ডাউনলোড</a>'};
+  if(img.indexOf('image.pollinations.ai')!==-1){ /* ai-pic-gen-20261227 */
+   var wait=document.createElement('div');wait.textContent='🎨 ছবি বানানো হচ্ছে… একটু অপেক্ষা করুন (১০–৩০ সেকেন্ড লাগতে পারে)';b.insertBefore(wait,im);
+   (async function(){for(var tryNo=0;tryNo<4;tryNo++){try{
+     var r=await fetch(img);
+     if(r.ok){var bl=await r.blob();wait.remove();showImg(URL.createObjectURL(bl));return}
+     var ra=parseInt(r.headers.get('Retry-After')||'0',10);
+     var secs=Math.min(Math.max(ra||15,5),50);
+     wait.textContent='🎨 ফ্রি ছবির সার্ভার ব্যস্ত — '+secs+' সেকেন্ড পরে আবার চেষ্টা করছি… ('+(tryNo+1)+'/৪)';
+     await new Promise(function(res){setTimeout(res,secs*1000)});
+    }catch(e){wait.remove();showImg(img);return}}
+    wait.textContent='😔 এখন ছবিটা বানানো গেল না — ফ্রি সার্ভার ব্যস্ত। এক মিনিট পরে আবার "ছবি বানাও: …" লিখে চেষ্টা করুন।';im.remove()})();
+  }else showImg(img)}
  if(who==='bot'){var a=document.createElement('div');a.className='acts';
   var cp=document.createElement('button');cp.type='button';cp.textContent='📋 কপি';cp.onclick=function(){try{navigator.clipboard.writeText(text);cp.textContent='✅ কপি হয়েছে'}catch(e){cp.textContent='কপি হয়নি'}};
   var ls=document.createElement('button');ls.type='button';ls.textContent='🔊 শুনুন';ls.onclick=function(){speak(text)};
@@ -344,7 +358,7 @@ function pickCity(t){var tl=t.toLowerCase();for(var k in CITIES)if(tl.indexOf(k)
 function toolsHelp(){
  return '🛠️ **আমি যা যা পারি (সব ফ্রি):**\n\n'
  +'🤖 **AI উত্তর** — যেকোনো প্রশ্ন, গভীর উত্তরের জন্য উপরের 🧠 বাটন\n'
- +'🎨 **ছবি বানানো** — লিখুন: ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত\n'
+ +'🎨 **ছবি বানানো (Pic)** — লিখুন: ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত (chobi banao / draw … লিখলেও হবে)\n'
  +'🕌 **নামাজের সময়** — লিখুন: তাবুকের নামাজের সময়\n'
  +'🌡️ **আবহাওয়া (৩ দিন)** — লিখুন: ঢাকার আবহাওয়া কেমন?\n'
  +'💱 **মুদ্রার রেট** — লিখুন: 500 রিয়াল কত টাকা?\n'
@@ -474,30 +488,40 @@ async function translate(text){
  var ans=await pollinations('Translate the following text to '+langName+'. Reply with ONLY the translation, nothing else:\n\n'+body);
  return ans?'🌐 **অনুবাদ:**\n\n'+ans:null;
 }
-function imageOrQR(text){
+async function imageOrQR(text){ /* ai-pic-gen-20261227 */
  var tl=text.toLowerCase();
  var qm=text.match(/(?:qr\s*(?:code)?\s*(?:বানাও|বানিয়ে দাও|make|create)?|কিউআর\s*বানাও)\s*[:：]?\s*(.+)/i);
  if(/qr|কিউআর/.test(tl)&&qm&&qm[1].trim()){
   var data=qm[1].trim();
   return {text:'🔳 **QR code তৈরি** — "'+data.slice(0,80)+'"\nস্ক্যান করলেই খুলবে।',img:'https://api.qrserver.com/v1/create-qr-code/?size=512x512&margin=16&data='+encodeURIComponent(data)};
  }
- var im=text.match(/(?:ছবি\s*(?:বানাও|বানিয়ে দাও|আঁকো|তৈরি করো)|draw|image|picture|photo)\s*[:：]?\s*(.+)/i);
- if(im&&im[1].trim().length>=3){
-  var prompt=im[1].trim();
-  return {text:'🎨 **ছবি বানিয়ে দিলাম** — "'+prompt.slice(0,100)+'"\nপছন্দ না হলে আরেকটু বিস্তারিত লিখে আবার চান।',
-   img:'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&enhance=true&seed='+Math.floor(Math.random()*99999)};
+ var im=text.match(/(?:(?:একটা|একটি|আমাকে|amar jonno|amake)?\s*(?:ছবি|chobi|chhobi|pic|picture|image|photo)\s*(?:বানাও|বানিয়ে দাও|বানিয়ে|আঁকো|তৈরি করো|তৈরি|দাও|দেখাও|banao|baniye dao|baniye|tayiri karo|toiri koro|dao|make|create|generate|draw)?|(?:draw|make|create|generate)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|pic)?(?:\s+of)?)\s*[:：]?\s*(.+)/i);
+ if(im&&im[1]&&im[1].trim().length>=3){
+  var prompt=im[1].trim().replace(/^(of|er|এর)\s+/i,'');
+  if(/^(বানাও|বানিয়ে দাও|আঁকো|তৈরি করো|দাও|দেখাও|banao|dao|make|create|generate|draw)$/i.test(prompt))
+   return '🎨 অবশ্যই ছবি বানাতে পারি! কীসের ছবি চান সেটা লিখুন — যেমন:\n• ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত, নৌকা\n• chobi banao: pahar ar nodi\n• draw a cat in space';
+  var enPrompt=prompt;
+  if(/[\u0980-\u09FF]/.test(prompt)){try{
+   var d=await (await fetchT('https://api.mymemory.translated.net/get?q='+encodeURIComponent(prompt.slice(0,450))+'&langpair=bn|en',{},8000)).json();
+   var tr=d&&d.responseData&&d.responseData.translatedText;
+   if(tr&&!/INVALID|QUERY LENGTH|MYMEMORY WARNING/i.test(tr))enPrompt=tr;
+  }catch(e){}}
+  return {text:'🎨 **ছবি বানাচ্ছি** — "'+prompt.slice(0,100)+'"\nপছন্দ না হলে আরেকটু বিস্তারিত লিখে আবার চান। যেমন: ছবি বানাও: বৃষ্টিতে ভেজা গ্রামের রাস্তা',
+   img:'https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt+', high quality, detailed')+'?width=768&height=768&seed='+Math.floor(Math.random()*999999)};
  }
+ if(/ছবি|chobi|chhobi|\bpic\b|picture|image|photo/.test(tl)&&/(বানাও|বানিয়ে|আঁকো|তৈরি|দাও|দেখাও|banao|baniye|dao|make|create|generate|draw)/.test(tl))
+  return '🎨 অবশ্যই ছবি বানাতে পারি! কীসের ছবি চান সেটা লিখুন — যেমন:\n• ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত, নৌকা\n• chobi banao: pahar ar nodi\n• draw a cat in space';
  return null;
 }
 function isPowerCommand(text){
- return isDirectQ(text)||/ছবি\s*(বানাও|বানিয়ে|আঁকো|তৈরি)|qr|কিউআর|অনুবাদ|translate|মানে কী|মানে কি|meaning of|ওভারটাইম|overtime|bmi|যাকাত|zakat|\bvat\b|ভ্যাট|emi|কিস্তি|পাসওয়ার্ড বানাও|কী কী পারো|কি কি পারো|হিজরি|hijri/.test(text.toLowerCase());
+ return isDirectQ(text)||/ছবি|chobi|chhobi|\bpic\b|\bdraw\b|qr|কিউআর|অনুবাদ|translate|মানে কী|মানে কি|meaning of|ওভারটাইম|overtime|bmi|যাকাত|zakat|\bvat\b|ভ্যাট|emi|কিস্তি|পাসওয়ার্ড বানাও|কী কী পারো|কি কি পারো|হিজরি|hijri/.test(text.toLowerCase());
 }
 
 async function askAPI(text){
  var cacheKey='tamim-ai-ans:'+text.toLowerCase().replace(/\s+/g,' ').slice(0,200);
  var volatileQ=isDirectQ(text)||/এখন|today|আজ|ajker|সময়|time|খবর|news/.test(text.toLowerCase());
  if(!volatileQ){try{var hit=sessionStorage.getItem(cacheKey);if(hit)return hit}catch(e){}}
- var ans=imageOrQR(text);
+ var ans=await imageOrQR(text);
  if(!ans)ans=await prayer(text);
  if(!ans)ans=await weather(text);
  if(!ans)ans=await translate(text);
