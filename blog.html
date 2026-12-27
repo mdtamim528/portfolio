@@ -1371,28 +1371,54 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 <style>
 .news-bar{overflow:hidden;background:var(--brand,#0b6e4f);color:#fff;white-space:nowrap;padding:8px 0;order:3;width:100%;min-width:0;border-radius:999px;font-weight:700;font-size:.92rem}
 .news-bar[hidden]{display:none}
-.news-track{display:inline-block;will-change:transform;animation:newsMove 20s linear infinite}
+.news-track{display:flex;width:max-content;will-change:transform;animation:newsMove 20s linear infinite}
+.news-group{display:flex;flex:none;align-items:center}
 .news-bar:hover .news-track,.news-bar:active .news-track{animation-play-state:paused}
-.news-track span{margin-right:48px;unicode-bidi:isolate}
+.news-track span{margin-right:48px;unicode-bidi:isolate;flex:none}
 .news-track span::before{content:"●";margin-right:12px;color:#ffd66b}
-@keyframes newsMove{from{transform:translateX(var(--news-w,100vw))}to{transform:translateX(-100%)}}
+@keyframes newsMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+.news-bar{white-space:normal}
+.news-track{animation:none;width:auto;flex-wrap:wrap}
+.news-group{flex-wrap:wrap}
+.news-group[aria-hidden="true"]{display:none}}
 </style>
 <script>
 (function () {
-  var bar = document.getElementById('newsBar'), track = document.getElementById('newsTrack'), last = '';
+  var bar = document.getElementById('newsBar'), track = document.getElementById('newsTrack'), last = '', items = [], builtW = 0;
+  function build() {
+    track.textContent = '';
+    if (!items.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    var group = document.createElement('div'); group.className = 'news-group';
+    track.appendChild(group);
+    function addSet() {
+      items.forEach(function (t) { var el = document.createElement('span'); el.textContent = t; el.dir = 'auto'; group.appendChild(el); });
+    }
+    addSet();
+    var w = bar.clientWidth || window.innerWidth, guard = 0;
+    while (group.scrollWidth < w && guard++ < 60) addSet();
+    var clone = group.cloneNode(true); clone.setAttribute('aria-hidden', 'true');
+    track.appendChild(clone);
+    builtW = w;
+    track.style.animation = 'none'; void track.offsetWidth; track.style.animation = '';
+    track.style.animationDuration = Math.max(8, group.scrollWidth / 60) + 's';
+  }
   window.showNews = function (res) {
     if (!res || !res.table) return;
     var list = res.table.rows.map(function (r) { return r.c[0] && r.c[0].v != null ? String(r.c[0].v).trim() : ''; })
       .filter(function (t) { return t && t.toLowerCase() !== 'headline'; });
     if (list.join('|') === last) return;
-    last = list.join('|');
-    track.textContent = '';
-    list.forEach(function (t) { var el = document.createElement('span'); el.textContent = t; el.dir = 'auto'; track.appendChild(el); });
-    bar.hidden = !list.length;
-    var w = bar.clientWidth || window.innerWidth;
-    track.style.setProperty('--news-w', w + 'px');
-    track.style.animationDuration = Math.max(10, (track.scrollWidth + w) / 60) + 's';
+    last = list.join('|'); items = list;
+    build();
   };
+  var rz;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      if (items.length && !bar.classList.contains('show-time') && Math.abs((bar.clientWidth || 0) - builtW) > 40) build();
+    }, 300);
+  });
   function load() {
     var sc = document.createElement('script');
     sc.src = 'https://docs.google.com/spreadsheets/d/1_uBaFwcfklmX-9YoyjijXEtWoKkdla1wyjz0MAyI_8g/gviz/tq?headers=0&range=A:A&tqx=responseHandler:showNews&t=' + Date.now();
@@ -1406,11 +1432,10 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 <style>
 /* শিরোনাম শেষে ভিজিটের সময় */
 .news-bar{position:relative}
-.news-track{transition:opacity .6s ease}
-.news-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.02rem;font-weight:800;color:#ffeb3b;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:0;transition:opacity .6s ease;pointer-events:none}
+.news-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.02rem;font-weight:800;color:#ffeb3b;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;pointer-events:none}
 @media(max-width:640px){.news-time{font-size:.92rem}}
-.news-bar.show-time .news-time{opacity:1}
-.news-bar.show-time .news-track{opacity:0}
+.news-bar.show-time .news-time{opacity:1;visibility:visible;transition:opacity .35s ease .05s}
+.news-bar.show-time .news-track{opacity:0;visibility:hidden}
 </style>
 <script>
 (function () {
@@ -1426,15 +1451,18 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     var t = Math.floor((Date.now() - start) / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
     msg.textContent = '⏱️ আপনি ' + (h ? bn(h) + ' ঘণ্টা ' : '') + (h || m ? bn(m) + ' মিনিট ' : '') + bn(t % 60) + ' সেকেন্ড ধরে এখানে আছেন';
   }
+  var showing = false;
   track.addEventListener('animationiteration', function () {
-    track.style.animationName = 'none';
+    if (showing) return;
+    showing = true;
+    track.style.animationPlayState = 'paused';
     paint();
     var tick = setInterval(paint, 1000);
     bar.classList.add('show-time');
     setTimeout(function () {
       bar.classList.remove('show-time');
       clearInterval(tick);
-      setTimeout(function () { track.style.animationName = ''; }, 600);
+      setTimeout(function () { track.style.animationPlayState = ''; showing = false; }, 450);
     }, 4000);
   });
 })();
