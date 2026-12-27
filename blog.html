@@ -2,6 +2,11 @@
 <html lang="bn" data-theme="light">
 <head>
 <script src="theme.js?v=20261227"></script>
+<style>/* Drawer no-flash on reload 2026-12-27: hidden before first paint */
+.cat-drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:901;transform:translateX(-105%);visibility:hidden}
+.cat-drawer.open{transform:translateX(0);visibility:visible}
+.cat-overlay[hidden]{display:none!important}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TAMIM 528 World | প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</title>
@@ -2505,14 +2510,22 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 .cat-menu-btn:hover span{background:var(--brand)}
 .cat-overlay{position:fixed;inset:0;background:rgba(10,20,16,.45);z-index:900}
 .cat-overlay[hidden]{display:none}
-.cat-drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:901;background:var(--surface);color:var(--ink);box-shadow:8px 0 32px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .32s ease;overflow-y:auto;padding:18px 16px 28px}
-.cat-drawer.open{transform:translateX(0)}
+.cat-drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:901;background:var(--surface);color:var(--ink);box-shadow:8px 0 32px rgba(0,0,0,.25);transform:translateX(-105%);visibility:hidden;transition:transform .32s ease,visibility 0s linear .32s;overflow-y:auto;padding:18px 16px 28px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cat-drawer.open{transform:translateX(0);visibility:visible;transition:transform .32s ease,visibility 0s}
 .cat-drawer-head{display:flex;align-items:center;justify-content:space-between;font-size:1.25rem;font-weight:700;margin-bottom:16px}
 .cat-drawer-head i{color:var(--brand)}
 .cat-close-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer}
 .cat-close-btn:hover{border-color:var(--brand);color:var(--brand)}
 .cat-drawer .folders{display:flex;flex-direction:column;gap:10px}
-.cat-drawer .folder{flex-direction:row;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;box-shadow:none}
+.cat-drawer .folder{flex-direction:row;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;box-shadow:none;border-width:.5px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cat-drawer .folder strong,.cat-drawer .folder small,.cat-drawer-head,.cat-drawer .cat-count{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cat-drawer.open .folder{animation:catTextIn .45s ease both}
+.cat-drawer.open .folder:nth-child(2){animation-delay:.05s}.cat-drawer.open .folder:nth-child(3){animation-delay:.1s}.cat-drawer.open .folder:nth-child(4){animation-delay:.15s}.cat-drawer.open .folder:nth-child(5){animation-delay:.2s}.cat-drawer.open .folder:nth-child(6){animation-delay:.25s}.cat-drawer.open .folder:nth-child(7){animation-delay:.3s}.cat-drawer.open .folder:nth-child(8){animation-delay:.35s}.cat-drawer.open .folder:nth-child(9){animation-delay:.4s}.cat-drawer.open .folder:nth-child(10){animation-delay:.45s}
+@keyframes catTextIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.cat-drawer .folder strong,.cat-drawer .folder small{transition:transform .25s ease,color .25s ease}
+.cat-drawer .folder:hover strong{transform:translateX(4px)}
+.cat-drawer .folder:hover small{transform:translateX(4px)}
+@media(prefers-reduced-motion:reduce){.cat-drawer,.cat-drawer.open .folder{transition:none;animation:none}.cat-drawer .folder strong,.cat-drawer .folder small{transition:none}.cat-drawer .folder:hover strong,.cat-drawer .folder:hover small{transform:none}}
 .cat-drawer .folder i{font-size:1.25rem;margin:0;width:26px;text-align:center;flex:0 0 auto}
 .cat-drawer .folder strong{display:block;line-height:1.25}
 .cat-drawer .folder small{display:block}
