@@ -1305,7 +1305,7 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 </style>
 <style id="splash-528-20261227">
 /* Loading splash flash (2026-12-27): 2-2.5s fullscreen logo/name/slogan */
-#splash528{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(16,163,127,.55),transparent 42%),linear-gradient(160deg,#073d2e,#0b6e4f 55%,#062e23);color:#fff;text-align:center;animation:splashFlash 1.15s ease-in-out infinite alternate,splashHide .45s ease 2.3s forwards}
+#splash528{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(16,163,127,.55),transparent 42%),linear-gradient(160deg,#073d2e,#0b6e4f 55%,#062e23);color:#fff;text-align:center;animation:splashFlash 1.15s ease-in-out infinite alternate,splashHide .45s ease 2.3s forwards}
 #splash528::before,#splash528::after{content:"";position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
 #splash528::before{background:#ffd66b;top:-22vmax;left:-18vmax;animation:splashGlow 1.15s ease-in-out infinite alternate}
 #splash528::after{background:#10a37f;bottom:-24vmax;right:-18vmax;animation:splashGlow 1.15s ease-in-out infinite alternate-reverse}
@@ -1316,6 +1316,7 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
 .splash528-bar{width:min(220px,62vw);height:6px;margin:24px auto 0;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
 .splash528-bar i{display:block;height:100%;width:0;border-radius:999px;background:#ffd66b;animation:splashLoad 2.3s ease forwards}
 .splash528-loading{margin-top:12px;font-size:.9rem;letter-spacing:.4px;opacity:.9}
+html.splash-show #splash528{display:flex}
 @keyframes splashFlash{from{filter:brightness(.92)}to{filter:brightness(1.12)}}
 @keyframes splashGlow{from{opacity:.28;transform:scale(.92)}to{opacity:.62;transform:scale(1.08)}}
 @keyframes splashCard{from{transform:scale(.985);filter:blur(.4px)}to{transform:scale(1.015);filter:blur(0)}}
@@ -1343,13 +1344,12 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     .menu-bar .brand>span,.menu-bar .brand small,
     #newsBar .news-track span{animation:none}}
 </style>
-<style>html.splash-skip #splash528{display:none!important}</style>
-<script>try{if(sessionStorage.getItem('tamim528-splash-seen'))document.documentElement.classList.add('splash-skip');}catch(e){}</script>
+<script>(function(){var seen=false;try{seen=!!sessionStorage.getItem('tamim528-splash-seen');if(!seen)sessionStorage.setItem('tamim528-splash-seen','1');}catch(e){}if(!seen)document.documentElement.classList.add('splash-show');function killSplash(){document.documentElement.classList.remove('splash-show');var el=document.getElementById('splash528');if(el)el.remove();document.documentElement.style.overflow='';}window.addEventListener('pageshow',function(e){if(e.persisted)killSplash();});window.addEventListener('pagehide',killSplash);})();</script>
 </head>
 <body>
 <div id="splash528" role="status" aria-label="TAMIM 528 World লোড হচ্ছে"><div class="splash528-card"><img class="splash528-logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World"><div class="splash528-name">TAMIM 528 World</div><div class="splash528-slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div><div class="splash528-bar"><i></i></div><div class="splash528-loading">লোড হচ্ছে…</div></div></div>
 <script>
-(function(){var el=document.getElementById('splash528');if(!el)return;try{if(sessionStorage.getItem('tamim528-splash-seen')){el.remove();return;}sessionStorage.setItem('tamim528-splash-seen','1');}catch(e){}var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.style.overflow='';},reduced?850:2800);})();
+(function(){var el=document.getElementById('splash528');if(!el)return;if(!document.documentElement.classList.contains('splash-show')){el.remove();return;}var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.classList.remove('splash-show');document.documentElement.style.overflow='';},reduced?850:2800);})();
 </script>
 <div class="wrap">
 
