@@ -1402,14 +1402,38 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
     track.style.animation = 'none'; void track.offsetWidth; track.style.animation = '';
     track.style.animationDuration = Math.max(8, (w + group.scrollWidth) / 60) + 's';
   }
-  window.showNews = function (res) {
-    if (!res || !res.table) return;
-    var list = res.table.rows.map(function (r) { return r.c[0] && r.c[0].v != null ? String(r.c[0].v).trim() : ''; })
+  function apply(list) {
+    list = list.map(function (t) { return String(t).trim(); })
       .filter(function (t) { return t && t.toLowerCase() !== 'headline'; });
-    if (list.join('|') === last) return;
+    if (!list.length || list.join('|') === last) return false;
     last = list.join('|'); items = list;
     build();
+    return true;
+  }
+  window.showNews = function (res) {
+    if (!res || !res.table) return;
+    apply(res.table.rows.map(function (r) { return r.c[0] && r.c[0].v != null ? r.c[0].v : ''; }));
   };
+  /* CSV-এর প্রথম column বের করো (quote-এর ভিতরের comma/newline সামলে) */
+  function firstColumn(csv) {
+    var out = [], field = '', quoted = false, rowStart = true;
+    for (var i = 0; i < csv.length; i++) {
+      var ch = csv[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (csv[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        } else field += ch;
+      } else if (ch === '"' && rowStart && field === '') quoted = true;
+      else if (ch === ',' && rowStart) { out.push(field); field = ''; rowStart = false; }
+      else if (ch === '\n' || ch === '\r') {
+        if (rowStart) out.push(field);
+        field = ''; rowStart = true;
+        if (ch === '\r' && csv[i + 1] === '\n') i++;
+      } else if (rowStart) field += ch;
+    }
+    if (rowStart && field !== '') out.push(field);
+    return out;
+  }
   var rz;
   window.addEventListener('resize', function () {
     clearTimeout(rz);
@@ -1417,11 +1441,20 @@ body>.wrap{padding-top:0!important;overflow-x:visible!important}
       if (items.length && !bar.classList.contains('show-time') && Math.abs(((view && view.clientWidth) || bar.clientWidth || 0) - builtW) > 40) build();
     }, 300);
   });
-  function load() {
+  function loadGviz() {
     var sc = document.createElement('script');
     sc.src = 'https://docs.google.com/spreadsheets/d/1_uBaFwcfklmX-9YoyjijXEtWoKkdla1wyjz0MAyI_8g/gviz/tq?headers=0&range=A:A&tqx=responseHandler:showNews&t=' + Date.now();
     sc.onload = sc.onerror = function () { sc.remove(); };
     document.body.appendChild(sc);
+  }
+  /* CSV export endpoint no-cache, তাই sheet update-এর পর নতুন headline
+     gviz-এর চেয়ে তাড়াতাড়ি আসে; ব্যর্থ হলে gviz fallback। */
+  function load() {
+    if (!window.fetch) { loadGviz(); return; }
+    fetch('https://docs.google.com/spreadsheets/d/1_uBaFwcfklmX-9YoyjijXEtWoKkdla1wyjz0MAyI_8g/export?format=csv&gid=0&_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (csv) { if (!apply(firstColumn(csv)) && !items.length) loadGviz(); })
+      .catch(loadGviz);
   }
   load();
   setInterval(load, 120000);
