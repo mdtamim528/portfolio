@@ -109,7 +109,7 @@ function add(text,who,img){if(who==='bot')text=stripSource(text);var d=document.
  d.appendChild(b);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 var history=[];try{history=JSON.parse(sessionStorage.getItem('tamim-ai-history')||'[]')}catch(e){}
 history.forEach(function(m){add(m.t,m.w)});
-if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পক্ষ থেকে তার প্রোফাইল, পাঁচশো আঠাশ টুলস, লুডু গেম আর ব্লগ সম্পর্কে উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন। দরকার হলে আমি তার সব পেজ খুঁজে নির্দিষ্ট তথ্য বের করে দিই।\n\n🛠️ আরো পারি: ছবি বানানো, নামাজের সময়, আবহাওয়া, মুদ্রার রেট, অনুবাদ, QR code, ওভারটাইম/BMI/বয়সের হিসাব, কথা বলে প্রশ্ন (🎤), টেক্সট ফাইল পড়ে সারাংশ (📎)। সব ফিচার দেখতে লিখুন: কী কী পারো?','bot');
+if(!history.length)add('আসসালামু আলাইকুম! 👋 আমি TAMIM 528 AI — Tamim-এর নিজের তৈরি AI সহকারী।\n\nআমি Tamim-এর পুরো ওয়েবসাইট ভালোভাবে জানি — তার প্রোফাইল ও কাজ, ব্লগের সব পোস্ট, পাঁচশো আঠাশ টুলস আর লুডু গেম সম্পর্কে নির্দিষ্ট উত্তর দিই। অন্য যেকোনো সাধারণ প্রশ্নও করতে পারেন। দরকার হলে আমি তার সব পেজ খুঁজে নির্দিষ্ট তথ্য বের করে দিই।\n\n🛠️ আরো পারি: ছবি বানানো, নামাজের সময়, আবহাওয়া, মুদ্রার রেট, অনুবাদ, QR code, ওভারটাইম/BMI/বয়সের হিসাব, কথা বলে প্রশ্ন (🎤), টেক্সট ফাইল পড়ে সারাংশ (📎)। সব ফিচার দেখতে লিখুন: কী কী পারো?','bot');
 
 var SITE='https://mdtamim528.github.io/portfolio/';
 var KB=[
@@ -124,6 +124,82 @@ var KB=[
  {k:['ধন্যবাদ','thank'],a:'আপনাকেও ধন্যবাদ! ❤️ আর কিছু জানতে চাইলে প্রশ্ন করুন।'},
  {k:['iqama','ইকামা','জন্ম তারিখ','date of birth','passport','পাসপোর্ট'],a:'দুঃখিত, ব্যক্তিগত তথ্য আমি দিতে পারি না। 🙏 যোগাযোগের জন্য প্রোফাইল পেজ ব্যবহার করুন: '+SITE}
 ];
+
+// ---- Deep site knowledge (ai-deep-site-knowledge-20261228) ----
+// Tamim asked his AI to learn his whole website well. This embedded map is
+// refreshed from the live site; live page search below still reads every page
+// fresh, so new posts are found even before this list is updated.
+var SITE_POSTS=[{"slug": "islamic-morning-amal-routine", "cat": "ইসলামি", "title": "ফজরের পর মাত্র ১০ মিনিটের সকালের আমল: সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন", "excerpt": "আয়াতুল কুরসি, তিন কুল, সাইয়্যিদুল ইস্তিগফার আর ছোট কয়েকটি দোয়া — ফজরের পর মাত্র ১০ মিনিটের এই সকালের আমলেই সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন।"}, {"slug": "ai-fitna-free-price-warning", "cat": "ইসলামি", "title": "ফ্রি AI-এর আসল দাম কী? চিন্তা আর গোপন কথা হারানোর আগেই সতর্ক হোন", "excerpt": "হাজার কোটি টাকার AI ফ্রি কেন? GPS আর Calculator-এর মতোই AI কি ধীরে ধীরে আমাদের চিন্তাশক্তি আর গোপন কথা কেড়ে নিচ্ছে — সতর্ক হোন এখনই।"}, {"slug": "dakshin-gabbariya-green-saplings", "cat": "বাংলাদেশ", "title": "চারা লাগিয়েই শেষ নয়! যত্নে বড় হচ্ছে দক্ষিণ গাব্বাড়ীয়ার সবুজ স্বপ্ন", "excerpt": "আগে লাগানো চারাগুলো নিয়মিত যত্নে আজ বড় হয়ে উঠেছে। দক্ষিণ গাব্বাড়ীয়া ওয়েলফেয়ার অ্যাসোসিয়েশনের এই সবুজ উদ্যোগই প্রমাণ করে — ভালো কাজ টেকে যত্ন আর ধারাবাহিকতায়।"}, {"slug": "saudi-iqama-qiwa-december-2026-deadline", "cat": "প্রবাস জীবন", "title": "৩১ ডিসেম্বরের পর সৌদিতে আপনার Iqama আর Qiwa-র অবস্থা কী হবে? ছাড় পাবেন, নাকি কাফালা/ফাইনাল এক্সিটের পথে যেতে হবে?", "excerpt": "৩১ ডিসেম্বর ২০২৬ পেরোলেই সিদ্ধান্তের সময় শেষ। Iqama ২৯ জুন ২০২৭ বা তার পর পর্যন্ত বৈধ হলেই ছাড়, না হলে কাফালা অথবা ফাইনাল এক্সিট — Absher আর Qiwa মিলিয়ে এখনই অবস্থা দেখুন।"}, {"slug": "phone-lost-accounts-protect", "cat": "প্রযুক্তি টিপস", "title": "ফোন হারালে WhatsApp, Facebook আর ব্যাংক অ্যাকাউন্ট বাঁচাবেন কীভাবে? প্রথম ৩০ মিনিটে যা করবেন", "excerpt": "ফোন হারালে প্রথম ৩০ মিনিটে ফোন লক, SIM বন্ধ, ব্যাংকে জানানো, WhatsApp আবার রেজিস্টার আর Facebook লগআউট — এই পাঁচ কাজেই অ্যাকাউন্ট বাঁচবে।"}, {"slug": "makkah-sick-expatriate-help", "cat": "প্রবাস জীবন", "title": "মক্কায় অসুস্থ প্রবাসীদের জন্য আর্থিক সহায়তা! কারা পাবেন, কোথায় যেতে হবে?", "excerpt": "মক্কায় অসুস্থ প্রবাসীদের জন্য আর্থিক সহায়তার ঘোষণা — কারা পাবেন, কী কাগজ লাগবে আর কোথায় যেতে হবে, সবটা জেনে নিন।"}, {"slug": "islamic-wife-peace", "cat": "ইসলামি", "title": "স্ত্রী হচ্ছে শান্তি, স্ত্রী হচ্ছে ভালোবাসা", "excerpt": "দিন শেষে ক্লান্ত শরীর নিয়ে ঘরে ফিরে মানুষ আসলে কী খোঁজে? একটু শান্তি, একটু তৃপ্তি — স্ত্রী আল্লাহর দেওয়া সেই শান্তির নিয়ামত।"}, {"slug": "islamic-sabr-shukr", "cat": "ইসলামি", "title": "স্ত্রীর সবর, স্বামীর শুকর — দুজনেই জান্নাতের পথে", "excerpt": "স্ত্রী বললেন, “আমি জান্নাতি, কারণ আমি সবর করেছি।” তারপর স্বামীকে বললেন, “তুমিও জান্নাতি — শুকরিয়া আদায় করো বলে।”"}, {"slug": "padma-bridge-loan-cost", "cat": "বাংলাদেশ", "title": "পদ্মা সেতু: গর্বের সেতু, নাকি ঋণের বোঝা? হিসাবটা জেনে নিন", "excerpt": "পদ্মা সেতু দিয়ে ছুটে চলা গাড়ির সারি দেখলে গর্ব হয় ঠিকই, কিন্তু এই সেতুর টাকা আসলে কে দিচ্ছে, আর কত বছর ধরে দিতে হবে?"}, {"slug": "excel-countif-attendance", "cat": "Excel টিপস", "title": "Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?", "excerpt": "মাস শেষে হাজিরা গুনতে গুনতে চোখ ব্যথা? COUNTIF ফর্মুলা দিয়ে উপস্থিত, অনুপস্থিত আর ছুটির হিসাব এক সেকেন্ডে বের করুন…"}, {"slug": "birth-registration-verify-correction", "cat": "সরকারি সেবা", "title": "জন্ম নিবন্ধন অনলাইনে যাচাই করবেন কীভাবে? ভুল থাকলে সংশোধনের সহজ উপায়", "excerpt": "নামে একটা অক্ষর ভুল, জন্মতারিখে একটা সংখ্যা এদিক-সেদিক — এই ছোট ভুলেই আটকে যেতে পারে NID, পাসপোর্ট বা ভর্তি। ঘরে বসেই যাচাই করুন, ভুল থাকলে অনলাইনে সংশোধনের আবেদন করুন…"}, {"slug": "barishal-six-districts", "cat": "বাংলাদেশ", "title": "ছয় জেলা, ছয় নাম — মোরা সবাই বরিশাইল্যা", "excerpt": "বরিশালের মানুষ, আপনার জেলাকে এক নামে কী বলে জানেন? ভোলা দ্বীপের রানী, পটুয়াখালী সাগরকন্যা, বরগুনা ইলিশের রাজ্য — ছয় জেলার ছয় পরিচিতি দেখে নিন…"}, {"slug": "31-crore-books-bangladesh", "cat": "শিক্ষা", "title": "৩১ কোটি বই, সবই দেশে ছাপা — “মেড ইন বাংলাদেশ”", "excerpt": "ভাবুন তো — ৩১ কোটি বই! সারা দেশের শিক্ষার্থীদের হাতে নতুন বই, আর এবার প্রতিটা বই ছাপা হয়েছে আমাদের নিজের দেশেই। কীভাবে সম্ভব হলো, জেনে নিন…"}, {"slug": "ai-fake-video-check", "cat": "প্রযুক্তি", "title": "AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায়: শেয়ার করার আগে যাচাই করুন", "excerpt": "পরিচিত মুখের ভিডিও দেখে অবাক হলেন—কিন্তু সত্যিই কি তিনি এই কথা বলেছেন? AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায় আর শেয়ার করার আগে যাচাইয়ের ধাপগুলো জেনে নিন…"}, {"slug": "bkash-wrong-number", "cat": "ব্যাংক", "title": "বিকাশে ভুল নম্বরে টাকা পাঠালে কী করবেন? ফেরত পাওয়ার সঠিক উপায়", "excerpt": "বিকাশে ভুল নম্বরে টাকা চলে গেলে আতঙ্কিত না হয়ে দ্রুত সঠিক পদক্ষেপ নিন। নম্বরে বিকাশ অ্যাকাউন্ট না থাকলে অ্যাপ থেকেই বাতিল করা যায়, আর সচল অ্যাকাউন্ট হলে হেল্পলাইন ও জিডির মাধ্যমে এগোতে হয়…"}, {"slug": "remittance-mistakes", "cat": "প্রবাস জীবন", "title": "বিদেশ থেকে দেশে টাকা পাঠানোর সময় যেসব ভুলে টাকা আটকে যায়", "excerpt": "প্রবাস থেকে দেশে টাকা পাঠানোর সময় নাম, অ্যাকাউন্ট নম্বর বা মোবাইল নম্বরের ছোট ভুলেই টাকা আটকে যেতে পারে। যেসব ভুলে লেনদেন দেরি হয় বা ফেরত আসে, সেগুলো জেনে নিন…"}, {"slug": "mobile-battery-tips", "cat": "প্রযুক্তি", "title": "মোবাইলের ব্যাটারি বেশি সময় ধরে রাখার ১০টি সহজ উপায়", "excerpt": "মোবাইলের ব্যাটারি দ্রুত শেষ হয়ে যায়? ব্রাইটনেস কমানো থেকে Battery Saver — ছোট ছোট ১০টি সহজ অভ্যাসে ব্যাটারি বেশি সময় ধরে রাখার উপায় জেনে নিন…"}, {"slug": "online-safety-tips", "cat": "প্রযুক্তি", "title": "অনলাইনে নিরাপদ থাকার ১০টি গুরুত্বপূর্ণ নিয়ম — যেগুলো সবার জানা উচিত", "excerpt": "একটু অসাবধানতায় হ্যাক হতে পারে ফেসবুক, চুরি হতে পারে ব্যক্তিগত তথ্য। পাসওয়ার্ড, 2FA, OTP থেকে পাবলিক Wi-Fi — অনলাইনে নিরাপদ থাকার ১০টি গুরুত্বপূর্ণ নিয়ম জেনে নিন…"}, {"slug": "phone-camera-tips", "cat": "প্রযুক্তি", "title": "ফোনের ক্যামেরায় ভালো ছবি তোলার ৭টি সহজ টিপস", "excerpt": "দামি ফোন না থাকলেও সুন্দর ছবি তোলা সম্ভব! লেন্স পরিষ্কার করা থেকে Grid Lines, ফোকাস আর আলোর ব্যবহার — ফোনের ক্যামেরায় ভালো ছবি তোলার ৭টি সহজ টিপস জেনে নিন…"}, {"slug": "hum-to-search", "cat": "প্রযুক্তি", "title": "গানের নাম জানেন না? শুধু সুরটা গুনগুন করুন, Google খুঁজে দেবে গানের নাম! 🎵", "excerpt": "গানের নাম মনে নেই, শুধু সুরটা মাথায় ঘুরছে? Google-এর Hum to Search ফিচারে ১০–১৫ সেকেন্ড গুনগুন করলেই খুঁজে পেতে পারেন গানের নাম ও শিল্পীর নাম…"}, {"slug": "nid-reissue", "cat": "সরকারি সেবা", "title": "হারিয়ে গেছে NID কার্ড? ঘরে বসেই ডাউনলোড করুন অনলাইন কপি, জিডি ছাড়াই রিইস্যুর আবেদন!", "excerpt": "মানিব্যাগ হারিয়ে গেছে, নাকি হারিয়ে ফেলেছেন আপনার জাতীয় পরিচয়পত্র (NID)? সুখবর হলো, ঘরে বসেই অনলাইনে রিইস্যুর আবেদন করা সম্ভব, সাধারণভাবে জিডি বা নির্বাচন অফিসে যাওয়া বাধ্যতামূলক নয়…"}, {"slug": "excel-shortcuts", "cat": "Excel টিপস", "title": "Excel-এর ১০টি দরকারি শর্টকাট, যা প্রতিদিনের কাজ দ্রুত করে", "excerpt": "প্রতিদিন Excel-এ কাজ করেন? এই ১০টা শর্টকাট জানা থাকলে Table, Filter, যোগফল আর তারিখ বসানোর কাজ হবে অনেক দ্রুত…"}, {"slug": "bkash-notice", "cat": "ব্যাংক", "title": "বিকাশ অ্যাপে ব্যাংকিং সেবা সাময়িকভাবে স্থগিত", "excerpt": "সাইবার নিরাপত্তাজনিত ঝুঁকির কারণে ব্যাংকসমূহ সব ডিজিটাল ব্যাংকিং ও এজেন্ট ব্যাংকিং সেবা সাময়িকভাবে বন্ধ রেখেছে। ফলে বিকাশ অ্যাপে ব্যাংকিং সেবা সাময়িকভাবে স্থগিত রয়েছে…"}, {"slug": "attendance-experience", "cat": "কাজের অভিজ্ঞতা", "title": "২০০০+ কর্মীর attendance সামলাতে গিয়ে যা শিখলাম", "excerpt": "বড় প্রজেক্টে Timekeeper-এর কাজ মানে শুধু হাজিরা গোনা নয় — প্রতিদিনের ছোট ভুল মাস শেষে বড় সমস্যা হয়ে দাঁড়ায়। প্রতিদিনের হিসাব প্রতিদিন মিলিয়ে ফেলাই সবচেয়ে বড় শিক্ষা…"}];
+var SITE_TOOLS={"Text": ["Word Counter", "Case Converter", "Text Reverser", "Slug Generator", "Find & Replace", "Duplicate Line Remover", "Sort Lines", "Shuffle Lines / Names", "Extra Space Remover", "Text Repeater", "Email / URL Extractor", "Palindrome Checker", "বাংলা ↔ English সংখ্যা", "Lorem Ipsum Generator", "Morse Code", "ROT13 Cipher", "Hashtag Generator", "Add Line Numbers"], "Math": ["Calculator", "Percentage Calculator", "Average / Median / Mode", "Prime / Factorial / GCD", "Roman Numeral", "Number to Words", "Area Calculator", "Quadratic Equation"], "Finance": ["Discount Calculator", "VAT / Tax Calculator", "Loan EMI Calculator", "Simple & Compound Interest", "Monthly Savings (SIP)", "Tip & Bill Split", "Overtime Pay Calculator", "Salary Converter", "Profit Margin"], "Converter": ["Unit Converter", "Temperature Converter", "Currency Converter (নিজের রেট)", "Binary / Hex Converter", "Time Converter", "Shoe Size Converter"], "Date & Time": ["Age Calculator", "Date Difference", "Add / Subtract Days", "Countdown", "Timestamp Converter", "World Clock", "Stopwatch", "Timer", "Pomodoro Focus"], "Health": ["BMI Calculator", "Calorie / BMR Calculator", "Water Intake", "Ideal Weight", "Heart Rate Zones"], "Developer": ["JSON Formatter", "Base64 Encode / Decode", "URL Encode / Decode", "HTML Encode / Decode", "SHA-256 Hash", "UUID Generator", "JWT Decoder", "Regex Tester", "Markdown → HTML", "URL Parser", "My Device Info"], "Color & Image": ["Color Converter", "Random Color Palette", "Gradient Generator", "Box Shadow Generator", "QR Code Generator", "Image Resize / Compress", "Image Black & White", "Image to Base64"], "Random": ["Password Generator", "Password Strength", "Random Number", "Dice Roller", "Coin Flip", "Random Name Picker", "Lottery Numbers", "PIN Generator"], "Utility": ["Notepad", "To-Do List", "WhatsApp Link Maker", "Zodiac Sign", "Love Calculator (মজা)", "Words Per Minute", "Fuel Cost Calculator", "Electricity Bill", "GPA / CGPA Calculator", "Attendance % (COUNTIF)"]};
+var SITE_FACTS=[
+'WEBSITE MAP: Portfolio home '+SITE+' (nav order: Blog, Projects, Experience, Skills, Education, Contact, Message, Game, AI; language English/Arabic, day light / night dark auto theme with manual toggle, Download CV PDF, WhatsApp, Email, LinkedIn, Telegram, Facebook, Instagram buttons, Send a Message form that opens WhatsApp with the message filled in).',
+'ABOUT MD TAMIM: Timekeeper & Document Controller based in Tabuk / Amaala, Saudi Arabia. 4+ years workforce management; 2000+ workforce managed, 99% accuracy claim on profile. Current: FirstFix (Fundamental Installation Company MEP), Amaala Al-Wajh, since May 2023 - daily attendance, timesheets daily/weekly/monthly, manpower allocation, overtime calculation, payroll support, leave/absence/shift scheduling, site documentation. Projects: Amaala Triple Bay, Rosewood Hotel & Resort, Integrative Wellness & Retail Village MEP. Earlier: Timekeeper at BRB Cable Industries, Bangladesh 2016-2018. Skills: attendance/timesheet/overtime/manpower tracking, roster, biometric reconciliation, employee records, MS Excel (automated timesheets, Pivot, VLOOKUP, COUNTIF), Word/PowerPoint, Daleel HR, Aconex, biometric systems, VMS. Education: HSC Commerce, Taltoli Degree College Barguna, 2013, GPA 4.23/5; SSC Barisal Board. Languages: Bangla native, English fluent, Arabic, Urdu/Hindi. Iqama valid & transferable (never give the number), notice 15-30 days, willing to relocate anywhere in Saudi Arabia. Available for transfer/hiring.',
+'BLOG: TAMIM 528 World '+SITE+'blog.html slogan প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প. Categories with counts are in SITE_POSTS; 8 posts per page, search box, category drawer (WhatsApp/Email/Portfolio/AI buttons at drawer bottom), headline ticker, like/dislike without login, share buttons, auto-scroll on post pages, day/night auto theme. AI button opens this chat as a popup on the same page (blog and portfolio); close with the X button. Searching 528 / ৫২৮ / পাঁচশো আঠাশ in blog search opens the hidden tools page; direct link alone redirects back to blog.',
+'528 TOOLS: 92 free tools now, goal 528, run in browser, search + category filter + favourites. Categories: Text 18, Developer 11, Utility 10, Finance 9, Date & Time 9, Math 8, Color & Image 8, Random 8, Converter 6, Health 5. Includes Overtime Pay, Attendance %, WhatsApp Link Maker, QR, BMI, EMI, Salary Converter, Password Generator, Word Counter.',
+'LUDO GAME: '+SITE+'ludo.html লুড্ডু খেলা. Single (vs computer) and Double 2-vs-2 team modes, choose players (min 2), 3D dice, sounds and songs, fullscreen, share. Rules: roll 6 to bring token out and roll again; capture or reaching home gives another turn; coloured/star cells are safe; three 6 in a row cancels the turn; two same-colour tokens together cannot be captured.',
+'THIS AI: TAMIM 528 AI, created by Tamim, answers on his behalf. Features: site search across all his pages and blog posts, image generation, prayer times + Hijri, weather forecast, currency, translation bn/en/ar, dictionary, QR, overtime/BMI/age/EMI/zakat/VAT/discount/unit/password/UUID calculators, voice input, text-file summary, listen/copy/download chat, deep-answer mode. No source line in answers. Never reveal Iqama number, passport or date of birth; phone/email are public on his pages and may be shared when asked.'
+].join('\n');
+function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[+d]})}
+function postLine(p,i){return (i!=null?bnNum(i+1)+'. ':'')+'**'+p.title+'** ('+p.cat+')\n'+SITE+'posts/'+p.slug+'.html'}
+function deepSiteAnswer(text){
+ var t=text.toLowerCase().trim();
+ if(/নাম্বার|নম্বর|মোবাইল|ফোন|phone|mobile|whatsapp|হোয়াটসঅ্যাপ|ইমেইল|email/.test(t))return null; // live extraction answers these
+ // Latest / newest post
+ if(/(সর্বশেষ|সবশেষ|নতুন|latest|newest|last|shesh|notun).*(পোস্ট|post|লেখা)|(পোস্ট|post).*(সর্বশেষ|নতুন|latest)/.test(t))
+  return '📝 ব্লগের সবচেয়ে নতুন পোস্ট:\n\n'+postLine(SITE_POSTS[0])+'\n\n'+SITE_POSTS[0].excerpt+'\n\nআরো পোস্ট: '+SITE+'blog.html';
+ // Post count / list / categories
+ if(/(কয়টা|কতগুলো|কতটা|how many|koyta).*(পোস্ট|post|লেখা)/.test(t))
+  return '📝 TAMIM 528 World ব্লগে এখন মোট **'+bnNum(SITE_POSTS.length)+'টা পোস্ট** আছে।\n\nসব পোস্ট দেখুন: '+SITE+'blog.html';
+ if(/(সব|all|list|তালিকা).*(পোস্ট|post|লেখা)|(পোস্ট|post).*(তালিকা|list|গুলো কী|কী কী)/.test(t)){
+  var out='📝 **TAMIM 528 World-এর সব পোস্ট ('+bnNum(SITE_POSTS.length)+'টা)** — নতুন থেকে পুরনো:\n';
+  SITE_POSTS.forEach(function(p,i){out+='\n'+postLine(p,i)+'\n'});
+  return out.trim();}
+ var cats={};SITE_POSTS.forEach(function(p){cats[p.cat]=(cats[p.cat]||0)+1});
+ if(/(বিভাগ|categor|ক্যাটাগরি)/.test(t)&&/(ব্লগ|blog|পোস্ট|post|কী|কি|কয়টা)/.test(t)&&!Object.keys(cats).some(function(c){return t.indexOf(c.toLowerCase())!==-1})){
+  var o='🗂️ ব্লগের বিভাগগুলো:\n';Object.keys(cats).forEach(function(c){o+='\n• **'+c+'** — '+bnNum(cats[c])+'টা পোস্ট'});
+  return o+'\n\nব্লগের ☰ মেনু থেকে বিভাগ বেছে পোস্ট দেখতে পারবেন: '+SITE+'blog.html';}
+ // Posts of one category
+ for(var c in cats){if(t.indexOf(c.toLowerCase())!==-1&&/(পোস্ট|post|লেখা|বিভাগ)/.test(t)){
+  var list=SITE_POSTS.filter(function(p){return p.cat===c});
+  var o2='🗂️ **'+c+'** বিভাগে '+bnNum(list.length)+'টা পোস্ট:\n';
+  list.forEach(function(p,i){o2+='\n'+postLine(p,i)+'\n'});return o2.trim();}}
+ // Find a post by topic words in title/excerpt
+ if(/(পোস্ট|post|লেখা|blog|ব্লগ)/.test(t)){
+  var words=t.replace(/[।,?!:;()\[\]"']/g,' ').split(/\s+/).filter(function(w){return w.length>=3&&['পোস্ট','post','লেখা','ব্লগ','blog','আছে','কী','কি','দাও','বলো','সম্পর্কে','নিয়ে','tamim','তামিমের'].indexOf(w)===-1});
+  var hits=SITE_POSTS.map(function(p){var hay=(p.title+' '+p.excerpt+' '+p.cat).toLowerCase(),sc=0;words.forEach(function(w){if(hay.indexOf(w)!==-1)sc+=w.length});return{p:p,sc:sc}}).filter(function(x){return x.sc>=3}).sort(function(a,b){return b.sc-a.sc}).slice(0,4);
+  if(hits.length){var o3='🔍 এই বিষয়ে ব্লগে পোস্ট আছে:\n';hits.forEach(function(x,i){o3+='\n'+postLine(x.p,i)+'\n'+x.p.excerpt+'\n'});return o3.trim();}}
+ // Website map / what is on the site
+ if(/(ওয়েবসাইট|website|site|সাইট).*(কী|কি|আছে|what|ache)|কী কী আছে|ki ki ache/.test(t))
+  return '🌐 **Tamim-এর ওয়েবসাইটে যা যা আছে:**\n\n• **প্রোফাইল** — কাজ, অভিজ্ঞতা, দক্ষতা, শিক্ষা, CV download, যোগাযোগ: '+SITE+'\n• **TAMIM 528 World ব্লগ** — '+bnNum(SITE_POSTS.length)+'টা পোস্ট (প্রযুক্তি, Excel, ব্যাংক, সরকারি সেবা, প্রবাস জীবন, বাংলাদেশ, শিক্ষা, ইসলামি): '+SITE+'blog.html\n• **পাঁচশো আঠাশ টুলস** — ৯২টা ফ্রি টুল, ব্লগে 528 সার্চ করলেই খুলবে\n• **লুড্ডু খেলা** — Single ও Double মোডে গেম: '+SITE+'ludo.html\n• **TAMIM 528 AI** — আমি নিজে, এই চ্যাট 😊\n\nদিনে light, রাতে dark থিম নিজে থেকে বদলায়; চাইলে নিজেও বদলাতে পারবেন।';
+ // Tools list / categories
+ if(/(টুল|tools).*(তালিকা|list|কী কী|ki ki|কয়টা|কতগুলো|বিভাগ|categor)|কী কী টুল/.test(t)){
+  var o4='🛠️ **পাঁচশো আঠাশ টুলস** — এখন ৯২টা ফ্রি টুল, লক্ষ্য ৫২৮টা:\n';
+  Object.keys(SITE_TOOLS).forEach(function(cat){o4+='\n• **'+cat+'** ('+bnNum(SITE_TOOLS[cat].length)+'টা): '+SITE_TOOLS[cat].join(', ')});
+  return o4+'\n\nখোলার উপায়: ব্লগে গিয়ে সার্চ বক্সে **528** লিখুন: '+SITE+'blog.html';}
+ // A named tool exists?
+ if(/(টুল|tool)/.test(t)){
+  var found=[];Object.keys(SITE_TOOLS).forEach(function(cat){SITE_TOOLS[cat].forEach(function(n){var key=n.toLowerCase().split(/[\s\/()]+/)[0];if(key.length>=3&&t.indexOf(key)!==-1)found.push(n+' ('+cat+')')})});
+  if(found.length)return '🛠️ হ্যাঁ, এই টুলটা আছে: **'+found.join(', ')+'**\n\nব্লগে গিয়ে সার্চ বক্সে **528** লিখলেই টুলস পেজ খুলবে, সেখানে নাম লিখে খুঁজলেই পাবেন: '+SITE+'blog.html';}
+ // Ludo rules / modes
+ if(/(লুডু|ludo|game|গেম).*(নিয়ম|rule|কীভাবে|কিভাবে|খেল|mode|মোড|single|double)/.test(t)||/(নিয়ম|কীভাবে খেল)/.test(t)&&/(লুডু|ludo)/.test(t))
+  return '🎲 **লুড্ডু খেলার নিয়ম:**\n\n• **Single** — কম্পিউটারের বিরুদ্ধে, **Double** — ২ বনাম ২ দল বেঁধে; কমপক্ষে ২ জন খেলোয়াড় বেছে খেলা শুরু করুন\n• ৬ পড়লে গুটি বের হয় আর আবার চাল পাওয়া যায়\n• প্রতিপক্ষের গুটি কাটলে বা গুটি ঘরে পৌঁছালেও আবার চাল\n• রঙিন ঘর ও তারা (★) চিহ্নিত ঘরে গুটি নিরাপদ\n• টানা তিনটি ৬ পড়লে চাল বাতিল\n• একই রঙের দুই গুটি একসঙ্গে থাকলে কাটা যায় না\n• 3D ডাইস, গান আর সাউন্ড আছে; ফুল স্ক্রিনেও খেলা যায়\n\nখেলুন: '+SITE+'ludo.html';
+ // CV / hiring / transfer / notice / relocate
+ if(/\bcv\b|সিভি|রিজুমে|resume/.test(t))
+  return '📄 Tamim-এর CV প্রোফাইল পেজ থেকে download করা যাবে — উপরে **Download CV (PDF)** বাটন আছে:\n'+SITE;
+ if(/(কাফালা|transfer|ট্রান্সফার|notice|নোটিস|relocate|অন্য শহর|join|যোগ দিতে|hire|চাকরির জন্য|available)/.test(t))
+  return '💼 Tamim-এর পক্ষ থেকে জানাচ্ছি:\n\n• Iqama valid ও transferable, project agreement অনুযায়ী Kafala/Transfer-এ প্রস্তুত\n• Notice period: অফিসিয়াল confirmation-এর পর ১৫–৩০ দিনের মধ্যে join করতে পারবেন\n• সৌদি আরবের যেকোনো অঞ্চলে, দূরের mega project site-এও relocate করতে রাজি\n• এখন FirstFix-এ Amaala (Al-Wajh) mega project-এ Timekeeper হিসেবে আছেন, ২০০০+ কর্মীর attendance সামলান\n\nযোগাযোগ: '+SITE+'#message';
+ // Experience / skills / education summary
+ if(/(অভিজ্ঞতা|experience|কোথায় কাজ|কাজ করে|firstfix|amaala|আমালা|project|প্রজেক্ট)/.test(t))
+  return '💼 **Tamim-এর কাজের অভিজ্ঞতা:**\n\n• **FirstFix** (Fundamental Installation Company MEP), Amaala, Al-Wajh — মে ২০২৩ থেকে এখন পর্যন্ত। Amaala Triple Bay, Rosewood Hotel & Resort আর Integrative Wellness & Retail Village MEP project-এ ২০০০+ কর্মীর daily attendance, timesheet, overtime হিসাব, manpower allocation ও payroll support সামলান; profile অনুযায়ী ৯৯% accuracy\n• **BRB Cable Industries**, বাংলাদেশ — Timekeeper, ২০১৬–২০১৮\n• মোট ৪+ বছরের workforce management অভিজ্ঞতা\n\nবিস্তারিত: '+SITE;
+ if(/(দক্ষতা|skill|excel|daleel|aconex|software|সফটওয়্যার)/.test(t))
+  return '🛠️ **Tamim-এর দক্ষতা:**\n\n• Timekeeping: attendance, timesheet, overtime calculation, manpower tracking, roster/shift scheduling, leave-absence tracking, biometric reconciliation, employee records\n• Software: MS Excel (automated timesheet, Pivot, VLOOKUP, COUNTIF), MS Word ও PowerPoint, Daleel HR System, Aconex, biometric attendance system, VMS\n• ভাষা: বাংলা (native), English (fluent), Arabic, Urdu/Hindi\n\nবিস্তারিত: '+SITE;
+ if(/(শিক্ষা|education|hsc|ssc|পড়াশোনা|college|কলেজ)/.test(t))
+  return '🎓 **Tamim-এর শিক্ষা:**\n\n• HSC (Commerce/Business Studies) — Taltoli Degree College, Barguna, ২০১৩, GPA ৪.২৩/৫.০০\n• SSC — Barisal Board\n\nবিস্তারিত: '+SITE;
+ if(/(ভাষা|language|arabic|আরবি|english|ইংরেজি বল)/.test(t)&&/(tamim|তামিম|বলতে|জানে|পারে)/.test(t))
+  return '🗣️ Tamim বাংলা (native), English (fluent), Arabic আর Urdu/Hindi বলতে পারেন।';
+ return null;
+}
+
 function localAnswer(text){
  var t=text.toLowerCase().trim();
  var tokens=t.replace(/[।,?!:;()\[\]"']/g,' ').split(/\s+/).filter(Boolean);
@@ -148,15 +224,18 @@ function isDirectQ(text){return isWeatherQ(text)||isPrayerQ(text)||isCurrencyQ(t
 
 // ---- Site-wide search: fetch Tamim's own pages, extract specific data ----
 var siteCache=null;
-var SYN={'নাম্বার':['phone','mobile','tel','whatsapp'],'নম্বর':['phone','mobile','tel','whatsapp'],'মোবাইল':['phone','mobile'],'ফোন':['phone','call'],'ইমেইল':['email','mail'],'ঠিকানা':['address','tabuk','তাবুক'],'কোথায়':['tabuk','address','location'],'থাকে':['tabuk','live'],'চাকরি':['job','timekeeper','work'],'কাজ':['work','timekeeper','experience'],'অভিজ্ঞতা':['experience','years'],'শিক্ষা':['education','degree'],'দক্ষতা':['skill','excel'],'প্রজেক্ট':['project'],'টুল':['tool','calculator'],'খেলা':['ludo','game'],'পোস্ট':['post','blog']};
+var SYN={'নাম্বার':['phone','mobile','tel','whatsapp'],'নম্বর':['phone','mobile','tel','whatsapp'],'মোবাইল':['phone','mobile'],'ফোন':['phone','call'],'ইমেইল':['email','mail'],'ঠিকানা':['address','tabuk','তাবুক','amaala'],'কোথায়':['tabuk','address','location','amaala'],'থাকে':['tabuk','live','amaala'],'চাকরি':['job','timekeeper','work'],'কাজ':['work','timekeeper','experience'],'অভিজ্ঞতা':['experience','years','workforce'],'শিক্ষা':['education','hsc','ssc','college'],'দক্ষতা':['skill','excel','daleel','aconex'],'প্রজেক্ট':['project','amaala','rosewood'],'টুল':['tool','calculator'],'খেলা':['ludo','game'],'পোস্ট':['post','blog'],'বেতন':['salary','payroll'],'ওভারটাইম':['overtime'],'হাজিরা':['attendance','timesheet'],'ছুটি':['leave'],'ভাষা':['language','english','arabic'],'যোগাযোগ':['contact','whatsapp','email'],'নিয়ম':['rule'],'বিকাশ':['bkash'],'টাকা':['money','remittance','bkash'],'ফোন হারালে':['phone','lost'],'নামাজ':['prayer'],'আমল':['amal'],'সকালের':['morning','fajr'],'স্ত্রী':['wife'],'সবর':['sabr'],'পদ্মা':['padma','bridge'],'সেতু':['bridge'],'জন্ম':['birth','registration'],'নিবন্ধন':['registration'],'বরিশাল':['barishal'],'বই':['book'],'ব্যাটারি':['battery'],'ক্যামেরা':['camera'],'গান':['song','hum'],'নিরাপদ':['safety','security'],'ভুয়া':['fake'],'ভিডিও':['video']};
+function isSensitiveChunk(t){return /iqama\s*(no|number)|ইকামা\s*(নম্বর|নাম্বার)|date of birth|জন্ম\s*তারিখ\s*[:：]|passport\s*(no|number)/i.test(t)||/\b2\d{9}\b/.test(t)}
 function norm(t){return (t||'').toLowerCase().replace(/[।,?!:;()\[\]"']/g,' ')}
 async function loadSite(){
  if(siteCache)return siteCache;
- var base=['index.html','blog.html','ludo.html','528.html'];
+ var base=['index.html','blog.html','ludo.html','528.html','ai.html'];
  var pages=[];
  async function get(u){try{var r=await fetch(u,{cache:'no-cache'});if(!r.ok)return null;return await r.text()}catch(e){return null}}
  var blogHtml=await get('blog.html');
  var urls=base.slice();
+ var sm=await get('sitemap.xml');
+ if(sm){var locs=sm.match(/portfolio\/([^<]+\.html)/g)||[];locs.forEach(function(x){var u=x.replace('portfolio/','');if(urls.indexOf(u)===-1)urls.push(u)})}
  if(blogHtml){var m=blogHtml.match(/data-post=\"([a-z0-9\-]+)\"/g)||[];m.forEach(function(x){var u='posts/'+x.slice(11,-1)+'.html';if(urls.indexOf(u)===-1)urls.push(u)});var m2=blogHtml.match(/posts\/[a-z0-9\-]+\.html/g)||[];m2.forEach(function(u){if(urls.indexOf(u)===-1)urls.push(u)})}
  var htmls=await Promise.all(urls.map(get));
  urls.forEach(function(u,i){
@@ -165,9 +244,11 @@ async function loadSite(){
   doc.querySelectorAll('script,style,noscript,svg').forEach(function(n){n.remove()});
   var title=(doc.querySelector('title')||{}).textContent||u;
   var chunks=[],seen={};
-  doc.querySelectorAll('h1,h2,h3,h4,p,li,td,th,.card-title,.post-title').forEach(function(n){
+  var meta=doc.querySelector('meta[name="description"],meta[property="og:description"]');
+  if(meta&&meta.getAttribute('content'))chunks.push(meta.getAttribute('content').trim());
+  doc.querySelectorAll('h1,h2,h3,h4,p,li,td,th,.card-title,.post-title,.excerpt,.cat-badge').forEach(function(n){
    var t=(n.textContent||'').replace(/\s+/g,' ').trim();
-   if(t.length>=12&&t.length<=600&&!seen[t]){seen[t]=1;chunks.push(t)}
+   if(t.length>=12&&t.length<=600&&!seen[t]&&!isSensitiveChunk(t)){seen[t]=1;chunks.push(t)}
   });
   pages.push({url:SITE+u.replace('index.html',''),title:title.trim(),html:h,chunks:chunks});
  });
@@ -211,13 +292,15 @@ async function siteAnswer(text){
   terms.forEach(function(w){if(cl.indexOf(w)!==-1)score+=w.length>=4?2:1});
   if(score>0)scored.push({score:score,text:c,page:pg});
  })});
+ pages.forEach(function(pg){var tl=pg.title.toLowerCase(),sc=0;terms.forEach(function(w){if(tl.indexOf(w)!==-1)sc+=6});if(sc>0)scored.push({score:sc,text:pg.title.replace(/\s*\|.*$/,''),page:pg})});
  scored.sort(function(a,b){return b.score-a.score});
  // Only answer from site when match is strong / question is about Tamim or his site
- var aboutSite=/তামিম|tamim|ব্লগ|blog|টুল|tools|লুডু|ludo|প্রোফাইল|profile|ওয়েবসাইট|website|যোগাযোগ|contact|চাকরি|অভিজ্ঞতা|শিক্ষা|দক্ষতা|প্রজেক্ট|ঠিকানা/.test(t);
+ var aboutSite=/তামিম|tamim|ব্লগ|blog|টুল|tools|লুডু|ludo|প্রোফাইল|profile|ওয়েবসাইট|website|যোগাযোগ|contact|চাকরি|অভিজ্ঞতা|শিক্ষা|দক্ষতা|প্রজেক্ট|ঠিকানা|বিকাশ|bkash|excel|হাজিরা|ওভারটাইম|পোস্ট|post|আমল|স্ত্রী|পদ্মা|বরিশাল|নিবন্ধন|nid|ব্যাটারি|ক্যামেরা|প্রবাস|ইকামা|qiwa|মক্কা|firstfix|amaala|rosewood|cv|সিভি/.test(t);
  if(scored.length&&aboutSite&&scored[0].score>=2){
-  var top=scored.slice(0,3),out='🔍 আমি Tamim-এর সব পেজ খুঁজে দেখলাম। তার পক্ষ থেকে নির্দিষ্ট তথ্যটা দিচ্ছি:\n';
-  var used={};
-  top.forEach(function(r){if(used[r.text])return;used[r.text]=1;out+='\n• '+r.text+'\n'});
+  var top=scored.slice(0,5),out='🔍 আমি Tamim-এর সব পেজ খুঁজে দেখলাম। তার পক্ষ থেকে নির্দিষ্ট তথ্যটা দিচ্ছি:\n';
+  var used={},links={};
+  top.forEach(function(r){if(used[r.text]||isSensitiveChunk(r.text))return;used[r.text]=1;out+='\n• '+r.text+'\n';links[r.page.url]=1});
+  var lk=Object.keys(links);if(lk.length)out+='\nআরো জানতে: '+lk.join('  ');
   return out.trim();
  }
  return null;
@@ -330,7 +413,7 @@ var polliCoolUntil=0;
 async function pollinations(text){
  if(Date.now()<polliCoolUntil)return null;
  var deepMode=false;try{deepMode=sessionStorage.getItem('tamim-ai-deep')==='1'}catch(e){}
-var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Answer exactly the question asked; do not give a profile introduction unless asked about Tamim. Never invent current weather, temperature, prayer times, exchange rates, news, dates or times - if asked for live data you do not have, say in Bengali that you cannot check it live right now and suggest asking again. Be honest when unsure, never invent links, prices, dates or facts. Never add a source or citation line at the end of an answer, and never write a source label followed by a colon. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Answer quality (Gemini-style): think carefully before answering; give a direct answer first, then a clear structured explanation with short headings/bullets, a concrete example when helpful, and end with one useful next step or follow-up question when natural. Natural human tone, not robotic. For how/why/compare/plan questions, be thorough and step-by-step; for simple questions stay short. If the user asks to write a letter/email/application/caption/poem/story/CV, write the complete ready-to-use piece, not advice about writing it. Today in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim himself. Present yourself as Tamim\'s own creation and answer on his behalf about him (say you are his AI assistant speaking for him; do not claim to be human or Tamim himself). MD Tamim is a Timekeeper & Document Controller living in Tabuk, Saudi Arabia. His blog TAMIM 528 World: '+SITE+'blog.html ; Ludo game: '+SITE+'ludo.html ; 528 free tools page opens by searching 528 in the blog search box. Rules: answer in the user\'s language (simple Bengali if Bengali, short and clear, steps/bullets when helpful). Answer exactly the question asked; do not give a profile introduction unless asked about Tamim. Never invent current weather, temperature, prayer times, exchange rates, news, dates or times - if asked for live data you do not have, say in Bengali that you cannot check it live right now and suggest asking again. Be honest when unsure, never invent links, prices, dates or facts. Never add a source or citation line at the end of an answer, and never write a source label followed by a colon. Never reveal iqama, passport or birth date. His mobile/WhatsApp number is public on his profile page and may be shared if asked. Answer quality (Gemini-style): think carefully before answering; give a direct answer first, then a clear structured explanation with short headings/bullets, a concrete example when helpful, and end with one useful next step or follow-up question when natural. Natural human tone, not robotic. For how/why/compare/plan questions, be thorough and step-by-step; for simple questions stay short. If the user asks to write a letter/email/application/caption/poem/story/CV, write the complete ready-to-use piece, not advice about writing it. Website knowledge you must use for any question about Tamim or his site (answer from this and the pages, never invent beyond it):\n'+SITE_FACTS+'\nBlog posts (newest first): '+SITE_POSTS.map(function(p){return p.title+' ['+p.cat+'] '+SITE+'posts/'+p.slug+'.html'}).join(' | ')+'\nToday in Saudi Arabia: '+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
  var msgs=[{role:'system',content:sys}];
  history.slice(-9,-1).forEach(function(m){msgs.push({role:m.w==='user'?'user':'assistant',content:String(m.t).slice(0,1200)})});
  var complex=/কীভাবে|কেন|তুলনা|পরিকল্পনা|বিস্তারিত|how|why|compare|plan|explain/i.test(text);msgs.push({role:'user',content:text+((deepMode||complex)?'\n\n[নির্দেশ: গভীর ও বিস্তারিত উত্তর দাও — ধাপে ধাপে, উদাহরণসহ, সহজ বাংলায় (প্রশ্ন ইংরেজি হলে ইংরেজিতে)।]':'')});
@@ -518,7 +601,7 @@ function isPowerCommand(text){
 }
 
 async function askAPI(text){
- var cacheKey='tamim-ai-ans:'+text.toLowerCase().replace(/\s+/g,' ').slice(0,200);
+ var cacheKey='tamim-ai-ans2:'+text.toLowerCase().replace(/\s+/g,' ').slice(0,200);
  var volatileQ=isDirectQ(text)||/এখন|today|আজ|ajker|সময়|time|খবর|news/.test(text.toLowerCase());
  if(!volatileQ){try{var hit=sessionStorage.getItem(cacheKey);if(hit)return hit}catch(e){}}
  var ans=await imageOrQR(text);
@@ -535,7 +618,7 @@ async function askAPI(text){
  if(ans&&typeof ans==='string'&&!volatileQ){try{sessionStorage.setItem(cacheKey,ans)}catch(e){}}
  return ans;
 }
-var chips=['কী কী পারো?','তাবুকের নামাজের সময়','ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত, নৌকা','তাবুকের আবহাওয়া কেমন?','1 রিয়াল কত টাকা?','বেসিক 1350, ওভারটাইম 50 ঘণ্টা','528 tools কীভাবে খুলবো?','তামিমের মোবাইল নাম্বারটা লাগবে','লুডু খেলা কোথায়?','Tamim কে?'];
+var chips=['কী কী পারো?','তাবুকের নামাজের সময়','ছবি বানাও: সমুদ্রের পাড়ে সূর্যাস্ত, নৌকা','তাবুকের আবহাওয়া কেমন?','1 রিয়াল কত টাকা?','বেসিক 1350, ওভারটাইম 50 ঘণ্টা','528 tools কীভাবে খুলবো?','ব্লগের সবচেয়ে নতুন পোস্ট কোনটা?','ওয়েবসাইটে কী কী আছে?','তামিমের মোবাইল নাম্বারটা লাগবে','লুডু খেলা কোথায়?','Tamim কে?'];
 var chipsEl=document.getElementById('chips');
 chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.onclick=function(){submit(c)};chipsEl.appendChild(b)});
 var busy=false;
@@ -546,6 +629,7 @@ async function submit(text){
  var typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<div class="bubble typing"><i></i><i></i><i></i></div>';chat.appendChild(typing);chat.scrollTop=chat.scrollHeight;
  var ans=null;
  if(isPowerCommand(text))ans=await askAPI(text);
+ if(!ans)ans=deepSiteAnswer(text);
  if(!ans)ans=await siteAnswer(text);
  if(!ans)ans=localAnswer(text);
  if(!ans)ans=await askAPI(text);
