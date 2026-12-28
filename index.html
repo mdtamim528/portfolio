@@ -2405,5 +2405,72 @@
     upd();
   })();
 </script>
-<style>@media(min-width:900px){.wrap{max-width:min(1700px,97vw)!important;width:97vw!important}}</style></body>
+<style>@media(min-width:900px){.wrap{max-width:min(1700px,97vw)!important;width:97vw!important}}</style><!-- ai-popup-20261228 -->
+<style id="ai-popup-style-20261228">
+#aiPopupOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,18,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#aiPopupOverlay.open{display:flex}
+#aiPopupBox{width:min(980px,100%);height:min(92dvh,920px);display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);animation:aiPopupIn .25s ease}
+@keyframes aiPopupIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+#aiPopupHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;background:linear-gradient(135deg,#0b6e4f,#2563eb);color:#fff}
+#aiPopupHead .ai-popup-title{flex:1;min-width:0;font-weight:800;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aiPopupHead .ai-popup-sub{display:block;font-weight:600;font-size:.72rem;opacity:.85}
+#aiPopupFull,#aiPopupClose{flex:0 0 auto;border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;height:38px;padding:0 14px;font-weight:800;font-size:.85rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#aiPopupClose{width:38px;padding:0;font-size:1.05rem;background:#dc2626}
+#aiPopupFull:hover,#aiPopupClose:hover{filter:brightness(1.12)}
+#aiPopupFrame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+body.ai-popup-open{overflow:hidden!important}
+@media(max-width:640px){#aiPopupOverlay{padding:8px}#aiPopupBox{height:94dvh;border-radius:18px}#aiPopupHead{padding:8px 8px 8px 12px}#aiPopupFull{padding:0 10px;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){#aiPopupBox{animation:none}}
+</style>
+<div id="aiPopupOverlay" hidden>
+  <div id="aiPopupBox" role="dialog" aria-modal="true" aria-label="TAMIM 528 AI">
+    <div id="aiPopupHead">
+      <div class="ai-popup-title">🤖 TAMIM 528 AI<span class="ai-popup-sub">একই পেজেই চ্যাট করুন — বন্ধ করতে ✕ চাপুন</span></div>
+      <a id="aiPopupFull" href="ai.html" target="_blank" rel="noopener">পুরো পেজ ↗</a>
+      <button type="button" id="aiPopupClose" aria-label="AI বন্ধ করুন">✕</button>
+    </div>
+    <iframe id="aiPopupFrame" title="TAMIM 528 AI" allow="microphone; clipboard-write; autoplay" allowfullscreen></iframe>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay=document.getElementById('aiPopupOverlay');
+  var frame=document.getElementById('aiPopupFrame');
+  var closeBtn=document.getElementById('aiPopupClose');
+  var lastFocus=null, loaded=false;
+  function openAi(e){
+    if(e){e.preventDefault();e.stopPropagation();}
+    lastFocus=document.activeElement;
+    var d=document.getElementById('catDrawer'),o=document.getElementById('catOverlay');
+    if(d){d.classList.remove('open');d.setAttribute('aria-hidden','true');}
+    if(o){o.hidden=true;}
+    document.querySelectorAll('.drawer.open,.drawer-overlay.open').forEach(function(el){el.classList.remove('open');});
+    document.body.classList.remove('drawer-open');
+    if(!loaded){frame.src='ai.html';loaded=true;}
+    overlay.hidden=false;
+    requestAnimationFrame(function(){overlay.classList.add('open');});
+    document.body.classList.add('ai-popup-open');
+    setTimeout(function(){try{frame.focus();}catch(err){closeBtn.focus();}},350);
+  }
+  function closeAi(){
+    overlay.classList.remove('open');
+    overlay.hidden=true;
+    document.body.classList.remove('ai-popup-open');
+    if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(err){}}
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a[href="ai.html"],a[href="./ai.html"],a.cdf-ai'):null;
+    if(!a||a.id==='aiPopupFull')return;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button===1)return;
+    openAi(e);
+  },true);
+  closeBtn.addEventListener('click',closeAi);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&overlay.classList.contains('open'))closeAi();
+  });
+  window.openAiPopup=openAi;
+})();
+</script>
+<!-- /ai-popup-20261228 -->
+</body>
 </html>
