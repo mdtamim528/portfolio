@@ -2407,11 +2407,13 @@
 </script>
 <style>@media(min-width:900px){.wrap{max-width:min(1700px,97vw)!important;width:97vw!important}}</style><!-- ai-popup-20261228 -->
 <style id="ai-popup-style-20261228">
-/* ai-popup-pro-20261228 */
-#aiPopupOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,10,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
-#aiPopupOverlay.open{display:flex}
-#aiPopupBox{width:min(960px,100%);height:min(92dvh,920px);display:flex;flex-direction:column;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.42),0 4px 18px rgba(11,110,79,.22);animation:aiPopupIn .32s cubic-bezier(.22,1,.36,1)}
-@keyframes aiPopupIn{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:none}}
+/* ai-popup-pro-20261228 ai-popup-anim-20261228 */
+#aiPopupOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,10,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);opacity:0;transition:opacity .28s ease}
+#aiPopupOverlay.open{display:flex;opacity:1}
+#aiPopupOverlay.closing{opacity:0;pointer-events:none;transition-duration:.24s}
+#aiPopupBox{width:min(960px,100%);height:min(92dvh,920px);display:flex;flex-direction:column;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.42),0 4px 18px rgba(11,110,79,.22);opacity:0;transform:translateY(28px) scale(.965);transition:opacity .3s ease,transform .38s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+#aiPopupOverlay.open #aiPopupBox{opacity:1;transform:none}
+#aiPopupOverlay.closing #aiPopupBox{opacity:0;transform:translateY(20px) scale(.97);transition:opacity .22s ease,transform .26s cubic-bezier(.55,0,.85,.36)}
 #aiPopupHead{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:linear-gradient(120deg,#073f2e 0%,#0b6e4f 55%,#0e7c86 100%);color:#fff;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14)}
 .ai-popup-mark{flex:0 0 auto;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.18)}
 .ai-popup-mark svg{width:20px;height:20px;fill:#fff}
@@ -2424,7 +2426,7 @@
 #aiPopupFrame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
 body.ai-popup-open{overflow:hidden!important}
 @media(max-width:640px){#aiPopupOverlay{padding:0}#aiPopupBox{width:100%;height:100dvh;border:0;border-radius:0}#aiPopupHead{padding:calc(10px + env(safe-area-inset-top)) 12px 10px 14px}.ai-popup-mark{width:34px;height:34px;border-radius:11px}}
-@media(prefers-reduced-motion:reduce){#aiPopupBox{animation:none}#aiPopupClose{transition:none}#aiPopupClose:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){#aiPopupOverlay,#aiPopupBox,#aiPopupClose{transition:none}#aiPopupBox{transform:none}#aiPopupClose:hover{transform:none}}
 </style>
 <div id="aiPopupOverlay" hidden>
   <div id="aiPopupBox" role="dialog" aria-modal="true" aria-label="TAMIM 528 AI">
@@ -2441,7 +2443,8 @@ body.ai-popup-open{overflow:hidden!important}
   var overlay=document.getElementById('aiPopupOverlay');
   var frame=document.getElementById('aiPopupFrame');
   var closeBtn=document.getElementById('aiPopupClose');
-  var lastFocus=null, loaded=false;
+  var lastFocus=null, loaded=false, closeTimer=null;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function openAi(e){
     if(e){e.preventDefault();e.stopPropagation();}
     lastFocus=document.activeElement;
@@ -2451,16 +2454,25 @@ body.ai-popup-open{overflow:hidden!important}
     document.querySelectorAll('.drawer.open,.drawer-overlay.open').forEach(function(el){el.classList.remove('open');});
     document.body.classList.remove('drawer-open');
     if(!loaded){frame.src='ai.html';loaded=true;}
+    if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+    overlay.classList.remove('closing');
     overlay.hidden=false;
-    requestAnimationFrame(function(){overlay.classList.add('open');});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){overlay.classList.add('open');});});
     document.body.classList.add('ai-popup-open');
     setTimeout(function(){try{frame.focus();}catch(err){closeBtn.focus();}},350);
   }
-  function closeAi(){
-    overlay.classList.remove('open');
+  function finishClose(){
+    closeTimer=null;
+    overlay.classList.remove('open','closing');
     overlay.hidden=true;
     document.body.classList.remove('ai-popup-open');
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(err){}}
+  }
+  function closeAi(){
+    if(!overlay.classList.contains('open')||overlay.classList.contains('closing'))return;
+    if(reduced){finishClose();return;}
+    overlay.classList.add('closing');
+    closeTimer=setTimeout(finishClose,260);
   }
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a[href="ai.html"],a[href="./ai.html"],a.cdf-ai'):null;
