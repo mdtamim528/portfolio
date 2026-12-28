@@ -2851,27 +2851,31 @@ document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window._
 </script>
 <!-- ai-popup-20261228 -->
 <style id="ai-popup-style-20261228">
-#aiPopupOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,18,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* ai-popup-pro-20261228 */
+#aiPopupOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,10,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 #aiPopupOverlay.open{display:flex}
-#aiPopupBox{width:min(980px,100%);height:min(92dvh,920px);display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);animation:aiPopupIn .25s ease}
-@keyframes aiPopupIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-#aiPopupHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;background:linear-gradient(135deg,#0b6e4f,#2563eb);color:#fff}
-#aiPopupHead .ai-popup-title{flex:1;min-width:0;font-weight:800;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#aiPopupHead .ai-popup-sub{display:block;font-weight:600;font-size:.72rem;opacity:.85}
-#aiPopupFull,#aiPopupClose{flex:0 0 auto;border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;height:38px;padding:0 14px;font-weight:800;font-size:.85rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-#aiPopupClose{width:38px;padding:0;font-size:1.05rem;background:#dc2626}
-#aiPopupFull:hover,#aiPopupClose:hover{filter:brightness(1.12)}
+#aiPopupBox{width:min(960px,100%);height:min(92dvh,920px);display:flex;flex-direction:column;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.42),0 4px 18px rgba(11,110,79,.22);animation:aiPopupIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes aiPopupIn{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:none}}
+#aiPopupHead{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:linear-gradient(120deg,#073f2e 0%,#0b6e4f 55%,#0e7c86 100%);color:#fff;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14)}
+.ai-popup-mark{flex:0 0 auto;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.18)}
+.ai-popup-mark svg{width:20px;height:20px;fill:#fff}
+#aiPopupHead .ai-popup-title{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-weight:800;font-size:1rem;letter-spacing:.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-popup-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.22),0 0 12px rgba(74,222,128,.9)}
+#aiPopupClose{flex:0 0 auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.28);cursor:pointer;color:#fff;background:rgba(255,255,255,.14);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:background .18s ease,transform .18s ease}
+#aiPopupClose svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+#aiPopupClose:hover{background:#dc2626;transform:rotate(90deg)}
+#aiPopupClose:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #aiPopupFrame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
 body.ai-popup-open{overflow:hidden!important}
-@media(max-width:640px){#aiPopupOverlay{padding:8px}#aiPopupBox{height:94dvh;border-radius:18px}#aiPopupHead{padding:8px 8px 8px 12px}#aiPopupFull{padding:0 10px;font-size:.78rem}}
-@media(prefers-reduced-motion:reduce){#aiPopupBox{animation:none}}
+@media(max-width:640px){#aiPopupOverlay{padding:0}#aiPopupBox{width:100%;height:100dvh;border:0;border-radius:0}#aiPopupHead{padding:calc(10px + env(safe-area-inset-top)) 12px 10px 14px}.ai-popup-mark{width:34px;height:34px;border-radius:11px}}
+@media(prefers-reduced-motion:reduce){#aiPopupBox{animation:none}#aiPopupClose{transition:none}#aiPopupClose:hover{transform:none}}
 </style>
 <div id="aiPopupOverlay" hidden>
   <div id="aiPopupBox" role="dialog" aria-modal="true" aria-label="TAMIM 528 AI">
     <div id="aiPopupHead">
-      <div class="ai-popup-title">🤖 TAMIM 528 AI<span class="ai-popup-sub">একই পেজেই চ্যাট করুন — বন্ধ করতে ✕ চাপুন</span></div>
-      <a id="aiPopupFull" href="ai.html" target="_blank" rel="noopener">পুরো পেজ ↗</a>
-      <button type="button" id="aiPopupClose" aria-label="AI বন্ধ করুন">✕</button>
+      <span class="ai-popup-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2zm7 11l.9 2.8L22.7 16.7l-2.8.9L19 20.4l-.9-2.8-2.8-.9 2.8-.9L19 13zM5 15l.7 2.1L7.8 17.8l-2.1.7L5 20.6l-.7-2.1L2.2 17.8l2.1-.7L5 15z"/></svg></span>
+      <div class="ai-popup-title">TAMIM 528 AI<span class="ai-popup-dot" aria-hidden="true"></span></div>
+      <button type="button" id="aiPopupClose" aria-label="AI বন্ধ করুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <iframe id="aiPopupFrame" title="TAMIM 528 AI" allow="microphone; clipboard-write; autoplay" allowfullscreen></iframe>
   </div>
@@ -2904,7 +2908,7 @@ body.ai-popup-open{overflow:hidden!important}
   }
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a[href="ai.html"],a[href="./ai.html"],a.cdf-ai'):null;
-    if(!a||a.id==='aiPopupFull')return;
+    if(!a)return;
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button===1)return;
     openAi(e);
   },true);
