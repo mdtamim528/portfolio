@@ -69,8 +69,6 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 .progress li.fail::before{content:"❌"}
 #coverPreview{max-width:100%;border-radius:12px;margin-top:10px;display:none}
 .hidden{display:none!important}
-.userchip{display:flex;align-items:center;gap:8px;font-weight:700}
-.userchip img{width:34px;height:34px;border-radius:50%}
 .hint{color:var(--muted);font-size:.88rem;margin-top:4px}
 @media(max-width:560px){.post-item img{width:64px;height:40px}.btn{padding:12px 14px}header.top h1{font-size:1.02rem}}
 
@@ -83,7 +81,6 @@ header.top{background:var(--grad);color:#fff;border:0;box-shadow:var(--shadow2);
 header.top small{color:rgba(255,255,255,.85)}
 header.top img{width:50px;height:50px;border:2px solid rgba(255,255,255,.55)}
 header.top .btn.ghost{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
-.userchip img{border:2px solid rgba(255,255,255,.6)}
 .card{border-radius:20px;padding:22px;animation:fadeUp .35s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.spinner{animation-duration:2.4s}}
@@ -131,38 +128,32 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);
   #appView>section{margin-top:16px;min-width:0}
 }
 @media(max-width:560px){.stats{gap:8px}.stat{padding:12px 6px}.stat .n{font-size:1.35rem}.card{padding:17px}.tabs button{font-size:.94rem;padding:11px 6px}}
+/* admin-header-login-20261229 */
+header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+header.top>img{justify-self:start}
+header.top .brand{text-align:center;min-width:0}
+header.top .brand h1{font-size:1.28rem;line-height:1.2;white-space:nowrap}
+header.top .brand small{font-size:.86rem;font-weight:600;letter-spacing:.04em}
+header.top #logoutBtn{justify-self:end}
+#loginView{max-width:460px;margin:16px auto 0}
+#loginView label{margin-top:0}
+@media(max-width:560px){header.top{padding:13px 14px;gap:8px}header.top img{width:42px;height:42px}header.top .brand h1{font-size:1.02rem}header.top .brand small{font-size:.78rem}header.top #logoutBtn{padding:9px 11px;font-size:.86rem}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World">
-  <div><h1>Admin Panel</h1><small>TAMIM 528 World — শুধু Tamim-এর জন্য 🔐</small></div>
-  <div class="spacer"></div>
-  <div id="userChip" class="userchip hidden"><img id="userAvatar" alt=""><span id="userName"></span></div>
+  <div class="brand"><h1>TAMIM 528 World</h1><small>Admin Panel</small></div>
   <button id="logoutBtn" class="btn ghost small hidden" type="button">Logout</button>
 </header>
 
 <!-- LOGIN -->
 <section id="loginView" class="card">
-  <h2>🔐 Login করো</h2>
-  <p>এই panel-এ ঢুকতে তোমার নিজের GitHub token লাগবে। Token-টা শুধু তোমার এই browser-এই থাকবে, website-এ কোথাও যাবে না।</p>
-  <label for="tokenInput">GitHub Token বসাও</label>
-  <input type="password" id="tokenInput" autocomplete="off" placeholder="github_pat_...">
-  <label class="check"><input type="checkbox" id="rememberChk"><span>এই device-এ মনে রাখো <span class="hint">(শুধু নিজের ফোন/কম্পিউটার হলেই টিক দিও; অন্যের device-এ কখনো নয়)</span></span></label>
-  <button id="loginBtn" class="btn full" type="button">Login করো</button>
+  <label for="tokenInput">পাসওয়ার্ড</label>
+  <input type="password" id="tokenInput" autocomplete="current-password" placeholder="Password">
+  <button id="loginBtn" class="btn full" type="button">Login</button>
   <div id="loginMsg"></div>
-  <h3>Token কীভাবে বানাবে? (একবারই লাগবে)</h3>
-  <ol class="steps">
-    <li>GitHub-এ login করে <b>Settings</b>-এ যাও</li>
-    <li>সবার নিচে <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b></li>
-    <li><b>Generate new token</b> চাপো, নাম দাও যেমন <code>blog-admin</code></li>
-    <li><b>Repository access</b>-এ <b>Only select repositories</b> → শুধু <code>mdtamim528/portfolio</code> বেছে নাও</li>
-    <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>-এ <b>Read and write</b> দাও (আর কিছু নয়)</li>
-    <li>মেয়াদ (expiration) ছোট রাখো, যেমন 30 বা 90 দিন। মেয়াদ শেষ হলে নতুন token বানিয়ে আবার বসালেই হবে</li>
-    <li>Token-টা copy করে উপরের বাক্সে বসাও</li>
-  </ol>
-  <div class="notice warn">⚠️ <b>Token কাউকে দিও না</b> — chat-এ TSTW-কেও না, কারো সঙ্গেই share করো না। Token যার হাতে যাবে, সে তোমার blog বদলাতে পারবে। সন্দেহ হলে GitHub থেকে token-টা delete করে নতুন বানিয়ে নাও।</div>
 </section>
 
 <!-- APP -->
@@ -257,7 +248,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);
     </div>
   </section>
 </div>
-<p class="hint" style="text-align:center;margin-top:18px">TAMIM 528 World Admin • এই page blog থেকে দেখা যায় না</p>
 </div>
 <div id="toastWrap" aria-live="polite"></div>
 <div id="modalRoot"></div>
@@ -524,9 +514,9 @@ function api(path,opts){
     body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
       if(!r.ok){var m=(j&&j.message)||('HTTP '+r.status);
-        if(r.status===401)m='Token ঠিক নেই বা মেয়াদ শেষ। নতুন token বানিয়ে বসাও।';
-        if(r.status===403)m='এই token দিয়ে এই কাজের অনুমতি নেই। Token-এ portfolio repo আর Contents: Read and write আছে কিনা দেখো।';
-        if(r.status===404)m='পাওয়া যায়নি (404)। Token-এ portfolio repo বেছে দেওয়া আছে কিনা দেখো।';
+        if(r.status===401)m='পাসওয়ার্ড ঠিক নেই বা মেয়াদ শেষ।';
+        if(r.status===403)m='এই পাসওয়ার্ড দিয়ে এই কাজের অনুমতি নেই।';
+        if(r.status===404)m='পাওয়া যায়নি (404)।';
         if(r.status===409||r.status===422)m='File-টা এর মধ্যে বদলে গেছে। Page reload করে আবার চেষ্টা করো। ('+m+')';
         var err=new Error(m);err.status=r.status;throw err;}
       return j;});
@@ -549,40 +539,37 @@ function deleteFile(path,sha,message){
 function showApp(user){
   currentUser=user;
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
-  $('userChip').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
-  $('userAvatar').src=user.avatar_url;$('userName').textContent=user.name||user.login;
+  $('logoutBtn').classList.remove('hidden');
   loadPosts();
 }
-function doLogin(tok,remember){
+function doLogin(tok){
   token=tok;
   return api('/user').then(function(u){
-    if(u.login!==OWNER)throw new Error('এই token-টা '+OWNER+' account-এর নয় ('+u.login+')। শুধু Tamim-এর account দিয়েই ঢোকা যাবে।');
-    try{
-      if(remember){localStorage.setItem('tamim-admin-token',tok);sessionStorage.removeItem('tamim-admin-token');}
-      else{sessionStorage.setItem('tamim-admin-token',tok);localStorage.removeItem('tamim-admin-token');}
-    }catch(e){}
+    if(u.login!==OWNER)throw new Error('এই পাসওয়ার্ডটা '+OWNER+' account-এর নয় ('+u.login+')। শুধু Tamim-এর account দিয়েই ঢোকা যাবে।');
+    try{sessionStorage.setItem('tamim-admin-token',tok);localStorage.removeItem('tamim-admin-token');}catch(e){}
     showApp(u);
   });
 }
 $('loginBtn').addEventListener('click',function(){
   var tok=$('tokenInput').value.trim();
-  if(!tok){msg('loginMsg','আগে token-টা বসাও।','warn');return;}
+  if(!tok){msg('loginMsg','আগে পাসওয়ার্ড বসাও।','warn');return;}
   $('loginBtn').disabled=true;msg('loginMsg','যাচাই করছি...','info');
-  doLogin(tok,$('rememberChk').checked).catch(function(e){msg('loginMsg','❌ '+escMsg(e.message),'err');})
+  doLogin(tok).catch(function(e){msg('loginMsg','❌ '+escMsg(e.message),'err');})
   .then(function(){$('loginBtn').disabled=false;});
 });
+$('tokenInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click();});
 var loggingOut=false;
 $('logoutBtn').addEventListener('click',function(){
   if(loggingOut)return;
   loggingOut=true;
-  confirmModal('Logout করবে?','Logout করলে এই browser থেকে token মুছে যাবে। আবার ঢুকতে হলে token-টা আবার বসাতে হবে।','হ্যাঁ, Logout করো',true,'না, থাক').then(function(ok){
+  confirmModal('Logout করবে?','Logout করলে এই browser থেকে পাসওয়ার্ড মুছে যাবে। আবার ঢুকতে হলে পাসওয়ার্ড আবার বসাতে হবে।','হ্যাঁ, Logout করো',true,'না, থাক').then(function(ok){
     loggingOut=false;
     if(!ok)return;
     token=null;currentUser=null;
     try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
-    $('tokenInput').value='';msg('loginMsg','Logout হয়ে গেছে। Token মুছে দেওয়া হয়েছে।','ok');
+    $('tokenInput').value='';msg('loginMsg','Logout হয়ে গেছে।','ok');
     $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
-    $('userChip').classList.add('hidden');$('logoutBtn').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
   });
 });
 // tabs
@@ -1004,9 +991,9 @@ $('deleteBtn').addEventListener('click',function(){
   try{saved=sessionStorage.getItem('tamim-admin-token')||localStorage.getItem('tamim-admin-token');}catch(e){}
   if(saved){
     msg('loginMsg','আগের login দিয়ে ঢুকছি...','info');
-    doLogin(saved,!!localStorage.getItem('tamim-admin-token')).catch(function(){
+    doLogin(saved).catch(function(){
       try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
-      msg('loginMsg','আগের token-টা আর কাজ করছে না। নতুন token বসাও।','warn');
+      msg('loginMsg','আগের পাসওয়ার্ড আর কাজ করছে না।','warn');
     });
   }
 })();
