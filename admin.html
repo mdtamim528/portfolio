@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<script src="theme.js?v=20261227"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Admin Panel | TAMIM 528 World</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f6;--surface:#fff;--surface-alt:#f0f6f3;--ink:#0f2a24;--ink-soft:#3d5550;--muted:#6b817c;--line:#dde7e3;--brand:#0b6e4f;--brand2:#10a37f;--brand-soft:#e3f4ee;--danger:#c62828;--danger-soft:#fdecec;--warn:#8a6d00;--warn-soft:#fff6d6;--shadow:0 8px 24px -12px rgba(15,42,36,.18);--radius:16px}
+html[data-theme="dark"]{--bg:#0b1412;--surface:#111d1a;--surface-alt:#15241f;--ink:#e8f2ee;--ink-soft:#b5c8c2;--muted:#839891;--line:#22342f;--brand:#34c796;--brand2:#1fa67c;--brand-soft:#173a31;--danger:#ff8a80;--danger-soft:#3a1717;--warn:#ffd54f;--warn-soft:#332b10;--shadow:0 8px 24px -12px rgba(0,0,0,.5)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hind Siliguri','Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+header.top{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow);position:sticky;top:.1rem;z-index:20}
+header.top img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+header.top h1{font-size:1.15rem;line-height:1.25}
+header.top small{color:var(--muted);display:block;font-size:.82rem}
+.spacer{flex:1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px}
+h2{font-size:1.2rem;margin-bottom:10px}
+h3{font-size:1.02rem;margin:14px 0 6px}
+p{margin:8px 0;color:var(--ink-soft)}
+label{display:block;font-weight:600;margin:14px 0 5px}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-alt);color:var(--ink);font:inherit;font-size:1rem}
+textarea{min-height:220px;resize:vertical;line-height:1.7}
+textarea.raw{min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:.82rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;background:var(--brand);color:#fff;min-height:50px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:var(--brand-soft);color:var(--brand)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+.btn.small{padding:9px 14px;min-height:42px;font-size:.92rem}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.full{width:100%;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{flex:1;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);font:inherit;font-weight:700;cursor:pointer;min-height:52px}
+.tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.notice{border-radius:12px;padding:13px 15px;margin:14px 0;font-size:.96rem}
+.notice.warn{background:var(--warn-soft);color:var(--warn)}
+.notice.err{background:var(--danger-soft);color:var(--danger)}
+.notice.ok{background:var(--brand-soft);color:var(--brand)}
+.notice.info{background:var(--surface-alt);color:var(--ink-soft)}
+ol.steps{margin:8px 0 8px 22px;color:var(--ink-soft)}
+ol.steps li{margin:5px 0}
+code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.post-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--surface)}
+.post-item img{width:84px;height:48px;object-fit:cover;border-radius:8px;background:var(--surface-alt);flex:none}
+.post-item .t{font-weight:700;line-height:1.4}
+.post-item .m{color:var(--muted);font-size:.85rem}
+.post-item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.badge{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:500;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--brand)}
+.progress{list-style:none;margin:10px 0}
+.progress li{padding:7px 0 7px 32px;position:relative;color:var(--muted)}
+.progress li::before{content:"○";position:absolute;left:4px}
+.progress li.doing{color:var(--ink);font-weight:700}
+.progress li.doing::before{content:"◌"}
+.progress li.done{color:var(--brand)}
+.progress li.done::before{content:"✅"}
+.progress li.fail{color:var(--danger);font-weight:700}
+.progress li.fail::before{content:"❌"}
+#coverPreview{max-width:100%;border-radius:12px;margin-top:10px;display:none}
+.hidden{display:none!important}
+.userchip{display:flex;align-items:center;gap:8px;font-weight:700}
+.userchip img{width:34px;height:34px;border-radius:50%}
+.hint{color:var(--muted);font-size:.88rem;margin-top:4px}
+@media(max-width:560px){.post-item img{width:64px;height:40px}.btn{padding:12px 14px}header.top h1{font-size:1.02rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World">
+  <div><h1>Admin Panel</h1><small>TAMIM 528 World — শুধু Tamim-এর জন্য 🔐</small></div>
+  <div class="spacer"></div>
+  <div id="userChip" class="userchip hidden"><img id="userAvatar" alt=""><span id="userName"></span></div>
+  <button id="logoutBtn" class="btn ghost small hidden" type="button">Logout</button>
+</header>
+
+<!-- LOGIN -->
+<section id="loginView" class="card">
+  <h2>🔐 Login করো</h2>
+  <p>এই panel-এ ঢুকতে তোমার নিজের GitHub token লাগবে। Token-টা শুধু তোমার এই browser-এই থাকবে, website-এ কোথাও যাবে না।</p>
+  <label for="tokenInput">GitHub Token বসাও</label>
+  <input type="password" id="tokenInput" autocomplete="off" placeholder="github_pat_...">
+  <label class="check"><input type="checkbox" id="rememberChk"><span>এই device-এ মনে রাখো <span class="hint">(শুধু নিজের ফোন/কম্পিউটার হলেই টিক দিও; অন্যের device-এ কখনো নয়)</span></span></label>
+  <button id="loginBtn" class="btn full" type="button">Login করো</button>
+  <div id="loginMsg"></div>
+  <h3>Token কীভাবে বানাবে? (একবারই লাগবে)</h3>
+  <ol class="steps">
+    <li>GitHub-এ login করে <b>Settings</b>-এ যাও</li>
+    <li>সবার নিচে <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b></li>
+    <li><b>Generate new token</b> চাপো, নাম দাও যেমন <code>blog-admin</code></li>
+    <li><b>Repository access</b>-এ <b>Only select repositories</b> → শুধু <code>mdtamim528/portfolio</code> বেছে নাও</li>
+    <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>-এ <b>Read and write</b> দাও (আর কিছু নয়)</li>
+    <li>মেয়াদ (expiration) ছোট রাখো, যেমন 30 বা 90 দিন। মেয়াদ শেষ হলে নতুন token বানিয়ে আবার বসালেই হবে</li>
+    <li>Token-টা copy করে উপরের বাক্সে বসাও</li>
+  </ol>
+  <div class="notice warn">⚠️ <b>Token কাউকে দিও না</b> — chat-এ TSTW-কেও না, কারো সঙ্গেই share করো না। Token যার হাতে যাবে, সে তোমার blog বদলাতে পারবে। সন্দেহ হলে GitHub থেকে token-টা delete করে নতুন বানিয়ে নাও।</div>
+</section>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <div class="tabs">
+    <button id="tabList" class="active" type="button">📚 সব Post</button>
+    <button id="tabNew" type="button">✍️ নতুন Post</button>
+  </div>
+
+  <section id="listView" class="card">
+    <h2>সব Post</h2>
+    <input type="search" id="searchInput" placeholder="🔍 Post খুঁজো...">
+    <div id="listMsg"></div>
+    <div id="postList"></div>
+  </section>
+
+  <section id="editorView" class="card hidden">
+    <h2 id="editorTitle">নতুন Post</h2>
+    <div id="editWarn"></div>
+    <label for="fTitle">Title (শক্ত hook-এর মতো করে লেখো)</label>
+    <input type="text" id="fTitle" placeholder="যেমন: ফোন হারালে প্রথম ৩০ মিনিটে যা করবেন">
+    <label for="fSlug">Slug (English, link-এর নাম)</label>
+    <input type="text" id="fSlug" placeholder="যেমন: phone-lost-tips">
+    <div class="hint" id="slugHint">শুধু ছোট English অক্ষর, সংখ্যা আর - চলবে।</div>
+    <label for="fCat">Category</label>
+    <select id="fCat"></select>
+    <label for="fExcerpt">ছোট বর্ণনা (excerpt — card আর share-এ দেখাবে)</label>
+    <textarea id="fExcerpt" style="min-height:84px" placeholder="১–২ লাইনে post-এর সারাংশ"></textarea>
+    <label for="fBody">Post-এর লেখা</label>
+    <div class="hint">খালি লাইন দিলে নতুন paragraph। <code>## শিরোনাম</code> লিখলে ছোট শিরোনাম হবে। <code>- লেখা</code> লিখলে list হবে। <code>**মোটা লেখা**</code> এভাবে bold হবে।</div>
+    <textarea id="fBody" placeholder="এখানে post-এর পুরো লেখা লেখো..."></textarea>
+    <label class="check"><input type="checkbox" id="fGreeting" checked><span>স্বাগতম লাইন আর শেষে ধন্যবাদ + share-এর কথা নিজে থেকে যোগ করো</span></label>
+    <label for="fCover">Cover ছবি (jpg/png)</label>
+    <input type="file" id="fCover" accept="image/jpeg,image/png,image/webp">
+    <img id="coverPreview" alt="Cover preview">
+    <div class="hint">ছবি নিজে থেকে 1200×630 size-এ সাজিয়ে নেওয়া হবে।</div>
+    <div id="pubProgress"></div>
+    <div id="editorMsg"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="publishBtn" class="btn" type="button">🚀 Publish করো</button>
+      <button id="cancelEditBtn" class="btn ghost" type="button">বাতিল</button>
+    </div>
+  </section>
+
+  <section id="rawView" class="card hidden">
+    <h2>Raw HTML Edit</h2>
+    <div class="notice warn">⚠️ এটা সরাসরি page-এর code। ভুল হলে page ভেঙে যেতে পারে। তবে আগের version GitHub-এর history-তে থাকে, ফেরত আনা যায়। বুঝে-শুনে বদলাও।</div>
+    <div class="hint" id="rawSlugLabel"></div>
+    <textarea id="rawBody" class="raw" spellcheck="false"></textarea>
+    <div id="rawMsg"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="rawSaveBtn" class="btn" type="button">Save করো</button>
+      <button id="rawCancelBtn" class="btn ghost" type="button">বাতিল</button>
+    </div>
+  </section>
+
+  <section id="deleteView" class="card hidden">
+    <h2>🗑️ Post Delete</h2>
+    <div id="deleteInfo"></div>
+    <label for="deleteConfirm">নিশ্চিত করতে post-এর slug-টা হুবহু লেখো</label>
+    <input type="text" id="deleteConfirm" autocomplete="off">
+    <label class="check"><input type="checkbox" id="deleteCoverChk"><span>Cover ছবিটাও delete করো</span></label>
+    <div id="deleteProgress"></div>
+    <div id="deleteMsg"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="deleteBtn" class="btn danger" type="button">হ্যাঁ, Delete করো</button>
+      <button id="deleteCancelBtn" class="btn ghost" type="button">বাতিল</button>
+    </div>
+  </section>
+</div>
+<p class="hint" style="text-align:center;margin-top:18px">TAMIM 528 World Admin • এই page blog থেকে দেখা যায় না</p>
+</div>
+<script>
+'use strict';
+/* admin-panel-20261229 */
+var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
+var SITE='https://mdtamim528.github.io/portfolio/';
+var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি','প্রযুক্তি'];
+//PURE-START
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;');}
+function slugify(s){return String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').replace(/-{2,}/g,'-').slice(0,80).replace(/-+$/,'');}
+function validSlug(s){return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s||'');}
+var BN_DIGITS='০১২৩৪৫৬৭৮৯';
+function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return BN_DIGITS[+d];});}
+var BN_MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+function bnDate(d){return bnNum(d.getDate())+' '+BN_MONTHS[d.getMonth()]+' '+bnNum(d.getFullYear());}
+function readingMins(text){var w=String(text||'').trim().split(/\s+/).filter(Boolean).length;return Math.max(1,Math.round(w/180));}
+function replaceAllStr(s,from,to){if(!from)return s;return String(s).split(from).join(to);}
+function inlineFmt(escaped){return escaped.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');}
+function bodyToHtml(text,addGreeting){
+  var blocks=String(text||'').replace(/\r\n/g,'\n').split(/\n\s*\n/).map(function(b){return b.trim();}).filter(Boolean);
+  var out=[],paraCount=0;
+  blocks.forEach(function(b){
+    var lines=b.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    if(lines.length&&lines.every(function(l){return /^[-•]\s+/.test(l);})){
+      out.push('<ul>'+lines.map(function(l){return '<li>'+inlineFmt(esc(l.replace(/^[-•]\s+/,'')))+'</li>';}).join('')+'</ul>');
+    }else if(lines.length===1&&/^##\s+/.test(lines[0])){
+      out.push('<h4 style="margin:18px 0 8px">'+inlineFmt(esc(lines[0].replace(/^##\s+/,'')))+'</h4>');
+    }else{
+      out.push('<p>'+inlineFmt(esc(lines.join(' ')))+'</p>');paraCount++;
+      if(addGreeting&&paraCount===1)out.push('<p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>');
+    }
+  });
+  if(addGreeting){
+    var plain=String(text||'');
+    if(plain.indexOf('সঙ্গে থাকার জন্য আবারও ধন্যবাদ')<0){
+      out.push('<p>সময় নিয়ে পড়ার জন্য আপনাকে অনেক ধন্যবাদ। লেখাটি উপকারী মনে হলে অন্যদের সঙ্গে শেয়ার করে দিন, যাতে তারাও উপকার পেতে পারেন।</p>');
+      out.push('<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p>');
+    }
+  }
+  return out.join('\n');
+}
+function decodeEntities(s){return String(s||'').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');}
+function stripTags(s){return decodeEntities(String(s||'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();}
+function fullInner(html){
+  var start=html.indexOf('<div class="full">');if(start<0)return null;
+  start+='<div class="full">'.length;
+  var meta=html.indexOf('<div class="meta">',start);if(meta<0)return null;
+  var end=html.lastIndexOf('</div>',meta);if(end<start)return null;
+  return {inner:html.slice(start,end),start:start,end:end};
+}
+function parsePost(html,slug){
+  function m(re){var x=html.match(re);return x?decodeEntities(x[1].trim()):'';}
+  var f=fullInner(html);
+  return {slug:slug,
+    title:m(/<div class="post-body">\s*<h3>([\s\S]*?)<\/h3>/)||m(/<title>([\s\S]*?)\s*\| TAMIM 528 World<\/title>/),
+    excerpt:m(/<p class="excerpt">([\s\S]*?)<\/p>/),
+    category:m(/<article class="post-card open" data-cat="([^"]*)"/),
+    date:m(/fa-calendar"><\/i>\s*([^<]+)</),
+    mins:m(/fa-clock"><\/i>\s*([^<]+)</),
+    fullHtml:f?f.inner:'',
+    hasTable:/<table[\s>]/.test(f?f.inner:'')};
+}
+function htmlBodyToText(inner){
+  var s=String(inner||'');
+  s=s.replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi,function(_,t){return '\n\n## '+stripTags(t)+'\n\n';});
+  s=s.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi,function(_,t){return '\n- '+stripTags(t);});
+  s=s.replace(/<\/ul>/gi,'\n\n').replace(/<ul[^>]*>/gi,'\n');
+  s=s.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi,function(_,t){return '\n\n'+stripTags(t)+'\n\n';});
+  s=s.replace(/<br\s*\/?>/gi,'\n');
+  s=stripTagsKeepLines(s);
+  return s.replace(/\n{3,}/g,'\n\n').trim();
+}
+function stripTagsKeepLines(s){
+  return decodeEntities(String(s).replace(/<[^>]+>/g,'')).split('\n').map(function(l){return l.replace(/\s+/g,' ').trim();}).join('\n');
+}
+function setPrevNext(html,which,slug){
+  var label=which==='prev'?'⬅ আগের পোস্ট':'পরের পোস্ট ➡';
+  var cls=which==='prev'?'prev-post-btn':'next-post-btn';
+  var replacement=slug?('<a class="nav-post-btn '+cls+'" href="'+slug+'.html">'+label+'</a>')
+                      :('<span class="nav-post-btn nav-disabled">'+label+'</span>');
+  var re=new RegExp('<a class="nav-post-btn '+cls+'" href="[^"]*">'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</a>|<span class="nav-post-btn nav-disabled">'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</span>');
+  if(!re.test(html))return html;
+  return html.replace(re,replacement);
+}
+function buildPostHtml(template,oldMeta,data,prevSlug){
+  var html=template;
+  // share-url encoded title first, then plain occurrences
+  html=replaceAllStr(html,encodeURIComponent(oldMeta.title),encodeURIComponent(data.title));
+  html=replaceAllStr(html,escAttr(oldMeta.title),escAttr(data.title));
+  html=replaceAllStr(html,oldMeta.title,esc(data.title));
+  if(oldMeta.excerpt){html=replaceAllStr(html,escAttr(oldMeta.excerpt),escAttr(data.excerpt));html=replaceAllStr(html,oldMeta.excerpt,esc(data.excerpt));}
+  html=replaceAllStr(html,oldMeta.slug,data.slug);
+  if(oldMeta.category&&data.category!==oldMeta.category){
+    html=html.replace('data-cat="'+escAttr(oldMeta.category)+'"','data-cat="'+escAttr(data.category)+'"');
+    html=html.replace(/(<span class="cat-badge"[^>]*>)[^<]*(<\/span>)/,'$1'+esc(data.category)+'$2');
+  }
+  if(oldMeta.date&&data.date)html=replaceAllStr(html,oldMeta.date,data.date);
+  if(oldMeta.mins&&data.mins)html=replaceAllStr(html,oldMeta.mins,bnNum(data.mins)+' মিনিট');
+  var f=fullInner(html);
+  if(f)html=html.slice(0,f.start)+data.bodyHtml+html.slice(f.end);
+  html=setPrevNext(html,'prev',prevSlug||null);
+  html=setPrevNext(html,'next',null);
+  return html;
+}
+function buildCard(data){
+  return '<article class="post-card" data-cat="'+escAttr(data.category)+'" data-post="'+data.slug+'">\n'+
+  '      <div class="cover" style="padding:0;min-height:0;--thumb:url(\'posts/photo/'+data.slug+'.jpg\')"><img src="posts/photo/'+data.slug+'.jpg" alt="'+escAttr(data.title)+'" style="width:100%;height:100%;object-fit:contain;display:block"></div>\n'+
+  '      <div class="post-body"><span class="cat-badge">'+esc(data.category)+'</span><h3>'+esc(data.title)+'</h3><p class="excerpt">'+esc(data.excerpt)+'</p><div class="full">'+data.bodyHtml+'</div><div class="meta"><span><i class="fas fa-circle-user"></i> মোঃ তামিম</span><span><i class="far fa-calendar"></i> '+esc(data.date)+'</span><span><i class="far fa-clock"></i> '+bnNum(data.mins)+' মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="'+data.slug+'" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="'+data.slug+'" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>\n'+
+  '    </article>\n\n        ';
+}
+function cardRange(blog,slug){
+  var marker='data-post="'+slug+'"';var i=blog.indexOf(marker);if(i<0)return null;
+  var start=blog.lastIndexOf('<article class="post-card"',i);if(start<0)return null;
+  var end=blog.indexOf('</article>',i);if(end<0)return null;
+  end+='</article>'.length;
+  return {start:start,end:end,html:blog.slice(start,end)};
+}
+function blogOrder(blog){
+  var out=[],re=/<article class="post-card" data-cat="([^"]*)" data-post="([^"]+)">/g,m;
+  while((m=re.exec(blog))!==null){
+    var seg=blog.slice(m.index,m.index+4000);
+    var t=seg.match(/<h3>([\s\S]*?)<\/h3>/);
+    var d=seg.match(/fa-calendar"><\/i>\s*([^<]+)</);
+    out.push({slug:m[2],category:decodeEntities(m[1]),title:t?stripTags(t[1]):m[2],date:d?d[1].trim():''});
+  }
+  return out;
+}
+function insertCard(blog,card){
+  var i=blog.indexOf('<article class="post-card"');
+  if(i<0)throw new Error('blog.html-এ post card-এর জায়গা পাওয়া যায়নি');
+  return blog.slice(0,i)+card+blog.slice(i);
+}
+function removeCard(blog,slug){
+  var r=cardRange(blog,slug);if(!r)return blog;
+  var end=r.end;while(end<blog.length&&/\s/.test(blog[end]))end++;
+  return blog.slice(0,r.start)+blog.slice(end);
+}
+function updateCard(blog,slug,data){
+  var r=cardRange(blog,slug);if(!r)return blog;
+  var card=r.html;
+  card=card.replace(/data-cat="[^"]*"/,'data-cat="'+escAttr(data.category)+'"');
+  card=card.replace(/(<span class="cat-badge">)[^<]*(<\/span>)/,'$1'+esc(data.category)+'$2');
+  card=card.replace(/<h3>[\s\S]*?<\/h3>/,'<h3>'+esc(data.title)+'</h3>');
+  card=card.replace(/<p class="excerpt">[\s\S]*?<\/p>/,'<p class="excerpt">'+esc(data.excerpt)+'</p>');
+  var f=fullInner(card);
+  if(f&&data.bodyHtml!=null)card=card.slice(0,f.start)+data.bodyHtml+card.slice(f.end);
+  card=card.replace(/alt="[^"]*"/,'alt="'+escAttr(data.title)+'"');
+  return blog.slice(0,r.start)+card+blog.slice(r.end);
+}
+function sitemapAdd(xml,slug){
+  if(xml.indexOf('/posts/'+slug+'.html')>=0)return xml;
+  var entry='  <url><loc>'+SITE+'posts/'+slug+'.html</loc></url>\n';
+  return xml.replace('</urlset>',entry+'</urlset>');
+}
+function sitemapRemove(xml,slug){
+  var re=new RegExp('\\s*<url><loc>[^<]*/posts/'+slug.replace(/-/g,'\\-')+'\\.html</loc></url>');
+  return xml.replace(re,'');
+}
+//PURE-END
+// ---------- App ----------
+var token=null,currentUser=null,postsCache=[],editingSlug=null,editingMeta=null,rawSlug=null,deleteSlug=null,coverBase64=null;
+function $(id){return document.getElementById(id);}
+function msg(id,text,kind){$(id).innerHTML=text?('<div class="notice '+(kind||'info')+'">'+text+'</div>'):'';}
+function escMsg(s){return esc(String(s||''));}
+function utf8ToB64(str){var bytes=new TextEncoder().encode(str);var bin='';for(var i=0;i<bytes.length;i+=8192){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));}return btoa(bin);}
+function b64ToUtf8(b64){var bin=atob(String(b64).replace(/\s/g,''));var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
+function api(path,opts){
+  opts=opts||{};
+  return fetch('https://api.github.com'+path,{method:opts.method||'GET',
+    headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+    body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+      if(!r.ok){var m=(j&&j.message)||('HTTP '+r.status);
+        if(r.status===401)m='Token ঠিক নেই বা মেয়াদ শেষ। নতুন token বানিয়ে বসাও।';
+        if(r.status===403)m='এই token দিয়ে এই কাজের অনুমতি নেই। Token-এ portfolio repo আর Contents: Read and write আছে কিনা দেখো।';
+        if(r.status===404)m='পাওয়া যায়নি (404)। Token-এ portfolio repo বেছে দেওয়া আছে কিনা দেখো।';
+        if(r.status===409||r.status===422)m='File-টা এর মধ্যে বদলে গেছে। Page reload করে আবার চেষ্টা করো। ('+m+')';
+        var err=new Error(m);err.status=r.status;throw err;}
+      return j;});
+  });
+}
+function getFile(path){
+  return api('/repos/'+OWNER+'/'+REPO+'/contents/'+path+'?ref='+BRANCH).then(function(j){
+    return {sha:j.sha,text:b64ToUtf8(j.content||''),name:j.name};
+  });
+}
+function putFile(path,base64,message,sha){
+  var body={message:message,content:base64,branch:BRANCH};
+  if(sha)body.sha=sha;
+  return api('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'PUT',body:body});
+}
+function putText(path,text,message,sha){return putFile(path,utf8ToB64(text),message,sha);}
+function deleteFile(path,sha,message){
+  return api('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'DELETE',body:{message:message,sha:sha,branch:BRANCH}});
+}
+function showApp(user){
+  currentUser=user;
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('userChip').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+  $('userAvatar').src=user.avatar_url;$('userName').textContent=user.name||user.login;
+  loadPosts();
+}
+function doLogin(tok,remember){
+  token=tok;
+  return api('/user').then(function(u){
+    if(u.login!==OWNER)throw new Error('এই token-টা '+OWNER+' account-এর নয় ('+u.login+')। শুধু Tamim-এর account দিয়েই ঢোকা যাবে।');
+    try{
+      if(remember){localStorage.setItem('tamim-admin-token',tok);sessionStorage.removeItem('tamim-admin-token');}
+      else{sessionStorage.setItem('tamim-admin-token',tok);localStorage.removeItem('tamim-admin-token');}
+    }catch(e){}
+    showApp(u);
+  });
+}
+$('loginBtn').addEventListener('click',function(){
+  var tok=$('tokenInput').value.trim();
+  if(!tok){msg('loginMsg','আগে token-টা বসাও।','warn');return;}
+  $('loginBtn').disabled=true;msg('loginMsg','যাচাই করছি...','info');
+  doLogin(tok,$('rememberChk').checked).catch(function(e){msg('loginMsg','❌ '+escMsg(e.message),'err');})
+  .then(function(){$('loginBtn').disabled=false;});
+});
+$('logoutBtn').addEventListener('click',function(){
+  token=null;currentUser=null;
+  try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
+  $('tokenInput').value='';msg('loginMsg','Logout হয়ে গেছে। Token মুছে দেওয়া হয়েছে।','ok');
+  $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
+  $('userChip').classList.add('hidden');$('logoutBtn').classList.add('hidden');
+});
+// tabs
+function showView(name){
+  ['listView','editorView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
+  $('tabList').classList.toggle('active',name==='listView');
+  $('tabNew').classList.toggle('active',name==='editorView'&&!editingSlug);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabList').addEventListener('click',function(){showView('listView');});
+$('tabNew').addEventListener('click',function(){startNew();});
+// post list
+function loadPosts(){
+  msg('listMsg','Post লোড হচ্ছে...','info');
+  return getFile('blog.html').then(function(f){
+    postsCache=blogOrder(f.text);renderPosts($('searchInput').value);
+    msg('listMsg','মোট '+bnNum(postsCache.length)+'টা post আছে।','ok');
+  }).catch(function(e){msg('listMsg','❌ '+escMsg(e.message),'err');});
+}
+function renderPosts(q){
+  q=(q||'').trim().toLowerCase();
+  var list=postsCache.filter(function(p){return !q||p.title.toLowerCase().indexOf(q)>=0||p.slug.indexOf(q)>=0||p.category.indexOf(q)>=0;});
+  $('postList').innerHTML=list.map(function(p){
+    return '<div class="post-item"><img src="posts/photo/'+p.slug+'.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.title)+'</div>'+
+    '<div class="m"><span class="badge">'+esc(p.category)+'</span> '+esc(p.date)+' • '+esc(p.slug)+'</div>'+
+    '<div class="acts"><a class="btn secondary small" target="_blank" rel="noopener" href="posts/'+p.slug+'.html">👀 দেখো</a>'+
+    '<button class="btn secondary small" data-edit="'+p.slug+'" type="button">✏️ Edit</button>'+
+    '<button class="btn ghost small" data-raw="'+p.slug+'" type="button">Raw HTML</button>'+
+    '<button class="btn danger small" data-del="'+p.slug+'" type="button">🗑️ Delete</button></div></div></div>';
+  }).join('')||'<p>কোনো post পাওয়া যায়নি।</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'),function(b){b.addEventListener('click',function(){startEdit(b.getAttribute('data-edit'));});});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-raw]'),function(b){b.addEventListener('click',function(){startRaw(b.getAttribute('data-raw'));});});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){b.addEventListener('click',function(){startDelete(b.getAttribute('data-del'));});});
+}
+$('searchInput').addEventListener('input',function(){renderPosts(this.value);});
+// editor
+var catSel=$('fCat');
+CATEGORIES.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);});
+$('fTitle').addEventListener('input',function(){
+  if(!editingSlug&&!$('fSlug').dataset.touched)$('fSlug').value=slugify(this.value);
+});
+$('fSlug').addEventListener('input',function(){this.dataset.touched='1';this.value=this.value.toLowerCase();});
+$('fCover').addEventListener('change',function(){
+  var file=this.files&&this.files[0];coverBase64=null;$('coverPreview').style.display='none';
+  if(!file)return;
+  var img=new Image();var url=URL.createObjectURL(file);
+  img.onload=function(){
+    var W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext('2d');var scale=Math.max(W/img.width,H/img.height);
+    var w=img.width*scale,h=img.height*scale;
+    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);
+    var dataUrl=canvas.toDataURL('image/jpeg',0.85);
+    coverBase64=dataUrl.split(',')[1];
+    $('coverPreview').src=dataUrl;$('coverPreview').style.display='block';
+  };
+  img.onerror=function(){msg('editorMsg','❌ ছবিটা পড়া যায়নি। অন্য ছবি দাও।','err');};
+  img.src=url;
+});
+function resetEditor(){
+  editingSlug=null;editingMeta=null;coverBase64=null;
+  ['fTitle','fSlug','fExcerpt','fBody'].forEach(function(id){$(id).value='';});
+  delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';
+  $('fSlug').disabled=false;$('fGreeting').checked=true;
+  $('pubProgress').innerHTML='';msg('editorMsg','');$('editWarn').innerHTML='';
+}
+function startNew(){resetEditor();$('editorTitle').textContent='✍️ নতুন Post';$('publishBtn').textContent='🚀 Publish করো';showView('editorView');}
+function startEdit(slug){
+  msg('listMsg','Post লোড হচ্ছে...','info');
+  getFile('posts/'+slug+'.html').then(function(f){
+    var meta=parsePost(f.text,slug);resetEditor();
+    editingSlug=slug;editingMeta=meta;
+    $('editorTitle').textContent='✏️ Post Edit';$('publishBtn').textContent='💾 Save করো';
+    $('fTitle').value=meta.title;$('fSlug').value=slug;$('fSlug').disabled=true;
+    $('fExcerpt').value=meta.excerpt;
+    if(CATEGORIES.indexOf(meta.category)>=0)$('fCat').value=meta.category;
+    $('fBody').value=htmlBodyToText(meta.fullHtml);
+    $('fGreeting').checked=false;
+    if(meta.hasTable)$('editWarn').innerHTML='<div class="notice warn">⚠️ এই post-এ table আছে। এখানে save করলে table-টা সাধারণ লেখা হয়ে যেতে পারে। Table ঠিক রাখতে চাইলে Raw HTML দিয়ে edit করো।</div>';
+    msg('listMsg','');showView('editorView');
+  }).catch(function(e){msg('listMsg','❌ '+escMsg(e.message),'err');});
+}
+$('cancelEditBtn').addEventListener('click',function(){resetEditor();showView('listView');});
+function progress(id,steps){
+  $(id).innerHTML='<ul class="progress">'+steps.map(function(s,i){return '<li id="'+id+'-'+i+'">'+esc(s)+'</li>';}).join('')+'</ul>';
+  return {
+    doing:function(i){var el=$(id+'-'+i);if(el)el.className='doing';},
+    done:function(i){var el=$(id+'-'+i);if(el)el.className='done';},
+    fail:function(i){var el=$(id+'-'+i);if(el)el.className='fail';}
+  };
+}
+function collectData(){
+  var title=$('fTitle').value.trim(),slug=$('fSlug').value.trim(),cat=$('fCat').value,
+      excerpt=$('fExcerpt').value.trim(),body=$('fBody').value.trim();
+  if(!title)throw new Error('Title লেখো।');
+  if(!validSlug(slug))throw new Error('Slug ঠিক নেই। শুধু ছোট English অক্ষর, সংখ্যা আর - দাও (যেমন: my-new-post)।');
+  if(!excerpt)throw new Error('ছোট বর্ণনা (excerpt) লেখো।');
+  if(!body)throw new Error('Post-এর লেখা লেখো।');
+  var bodyHtml=bodyToHtml(body,$('fGreeting').checked);
+  return {title:title,slug:slug,category:cat,excerpt:excerpt,bodyText:body,bodyHtml:bodyHtml,
+          date:editingMeta&&editingMeta.date?editingMeta.date:bnDate(new Date()),
+          mins:readingMins(body)};
+}
+$('publishBtn').addEventListener('click',function(){
+  var data;
+  try{data=collectData();}catch(e){msg('editorMsg','❌ '+escMsg(e.message),'err');return;}
+  if(editingSlug)saveEdit(data);else publishNew(data);
+});
+function publishNew(data){
+  if(postsCache.some(function(p){return p.slug===data.slug;})){
+    msg('editorMsg','❌ এই slug-এ আগেই post আছে। অন্য slug দাও।','err');return;
+  }
+  if(!coverBase64&&!confirm('Cover ছবি দাওনি। Cover ছাড়া publish করলে card-এ ছবি দেখাবে না। তবু publish করবে?'))return;
+  var steps=['Cover ছবি upload','Post page তৈরি','Blog homepage-এ card যোগ','Sitemap-এ যোগ','আগের post-এর সঙ্গে link'];
+  var pr=progress('pubProgress',steps);var doneSteps=[];
+  $('publishBtn').disabled=true;msg('editorMsg','');
+  var prevSlug=postsCache.length?postsCache[0].slug:null;
+  var chain=Promise.resolve();
+  // 1 cover
+  chain=chain.then(function(){pr.doing(0);
+    if(!coverBase64){pr.done(0);doneSteps.push(steps[0]+' (ছবি ছিল না)');return;}
+    return putFile('posts/photo/'+data.slug+'.jpg',coverBase64,'Admin: cover for '+data.slug)
+      .then(function(){pr.done(0);doneSteps.push(steps[0]);});
+  });
+  // 2 post page from newest template
+  chain=chain.then(function(){pr.doing(1);
+    if(!prevSlug)throw new Error('Template হিসেবে নেওয়ার মতো আগের post পাওয়া যায়নি।');
+    return getFile('posts/'+prevSlug+'.html').then(function(tpl){
+      var oldMeta=parsePost(tpl.text,prevSlug);
+      var html=buildPostHtml(tpl.text,oldMeta,data,prevSlug);
+      return putText('posts/'+data.slug+'.html',html,'Admin: new post '+data.slug);
+    }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
+  });
+  // 3 blog card
+  chain=chain.then(function(){pr.doing(2);
+    return getFile('blog.html').then(function(f){
+      return putText('blog.html',insertCard(f.text,buildCard(data)),'Admin: blog card '+data.slug,f.sha);
+    }).then(function(){pr.done(2);doneSteps.push(steps[2]);});
+  });
+  // 4 sitemap
+  chain=chain.then(function(){pr.doing(3);
+    return getFile('sitemap.xml').then(function(f){
+      return putText('sitemap.xml',sitemapAdd(f.text,data.slug),'Admin: sitemap '+data.slug,f.sha);
+    }).then(function(){pr.done(3);doneSteps.push(steps[3]);});
+  });
+  // 5 prev/next on previous newest
+  chain=chain.then(function(){pr.doing(4);
+    return getFile('posts/'+prevSlug+'.html').then(function(f){
+      var updated=setPrevNext(f.text,'next',data.slug);
+      if(updated===f.text)return;
+      return putText('posts/'+prevSlug+'.html',updated,'Admin: next link to '+data.slug,f.sha);
+    }).then(function(){pr.done(4);doneSteps.push(steps[4]);});
+  });
+  chain.then(function(){
+    $('publishBtn').disabled=false;
+    msg('editorMsg','✅ Publish হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+data.slug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    loadPosts();
+  }).catch(function(e){
+    $('publishBtn').disabled=false;
+    var idx=doneSteps.length;pr.fail(idx);
+    msg('editorMsg','❌ মাঝপথে থেমে গেছে: '+escMsg(e.message)+'<br>যা যা হয়ে গেছে: '+(doneSteps.length?escMsg(doneSteps.join(', ')):'কিছুই হয়নি')+'। বাকিটা হয়নি — ঠিক করে আবার চেষ্টা করো, দরকার হলে TSTW-কে বলো।','err');
+    loadPosts();
+  });
+}
+function saveEdit(data){
+  var steps=['Post page update','Blog card update','Cover ছবি update'];
+  var pr=progress('pubProgress',steps);var doneSteps=[];
+  $('publishBtn').disabled=true;msg('editorMsg','');
+  var chain=Promise.resolve();
+  chain=chain.then(function(){pr.doing(0);
+    return getFile('posts/'+editingSlug+'.html').then(function(f){
+      var oldMeta=parsePost(f.text,editingSlug);
+      var html=f.text;
+      html=replaceAllStr(html,encodeURIComponent(oldMeta.title),encodeURIComponent(data.title));
+      html=replaceAllStr(html,escAttr(oldMeta.title),escAttr(data.title));
+      html=replaceAllStr(html,oldMeta.title,esc(data.title));
+      if(oldMeta.excerpt){html=replaceAllStr(html,escAttr(oldMeta.excerpt),escAttr(data.excerpt));html=replaceAllStr(html,oldMeta.excerpt,esc(data.excerpt));}
+      if(oldMeta.category&&data.category!==oldMeta.category){
+        html=html.replace('data-cat="'+escAttr(oldMeta.category)+'"','data-cat="'+escAttr(data.category)+'"');
+        html=html.replace(/(<span class="cat-badge"[^>]*>)[^<]*(<\/span>)/,'$1'+esc(data.category)+'$2');
+      }
+      var fi=fullInner(html);
+      if(fi)html=html.slice(0,fi.start)+data.bodyHtml+html.slice(fi.end);
+      return putText('posts/'+editingSlug+'.html',html,'Admin: edit post '+editingSlug,f.sha);
+    }).then(function(){pr.done(0);doneSteps.push(steps[0]);});
+  });
+  chain=chain.then(function(){pr.doing(1);
+    return getFile('blog.html').then(function(f){
+      return putText('blog.html',updateCard(f.text,editingSlug,data),'Admin: blog card edit '+editingSlug,f.sha);
+    }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
+  });
+  chain=chain.then(function(){pr.doing(2);
+    if(!coverBase64){pr.done(2);doneSteps.push(steps[2]+' (নতুন ছবি ছিল না)');return;}
+    return getFile('posts/photo/'+editingSlug+'.jpg').then(function(f){return f.sha;},function(){return null;})
+      .then(function(sha){return putFile('posts/photo/'+editingSlug+'.jpg',coverBase64,'Admin: cover update '+editingSlug,sha||undefined);})
+      .then(function(){pr.done(2);doneSteps.push(steps[2]);});
+  });
+  chain.then(function(){
+    $('publishBtn').disabled=false;
+    msg('editorMsg','✅ Save হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+editingSlug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    loadPosts();
+  }).catch(function(e){
+    $('publishBtn').disabled=false;pr.fail(doneSteps.length);
+    msg('editorMsg','❌ মাঝপথে থেমে গেছে: '+escMsg(e.message)+'<br>যা যা হয়ে গেছে: '+(doneSteps.length?escMsg(doneSteps.join(', ')):'কিছুই হয়নি'),'err');
+  });
+}
+// raw edit
+function startRaw(slug){
+  msg('listMsg','Post লোড হচ্ছে...','info');
+  getFile('posts/'+slug+'.html').then(function(f){
+    rawSlug=slug;$('rawBody').value=f.text;
+    $('rawSlugLabel').textContent='File: posts/'+slug+'.html';
+    msg('rawMsg','');msg('listMsg','');showView('rawView');
+  }).catch(function(e){msg('listMsg','❌ '+escMsg(e.message),'err');});
+}
+$('rawCancelBtn').addEventListener('click',function(){showView('listView');});
+$('rawSaveBtn').addEventListener('click',function(){
+  if(!rawSlug)return;
+  if(!confirm('Raw HTML save করলে সঙ্গে সঙ্গে live হয়ে যাবে। নিশ্চিত তো?'))return;
+  $('rawSaveBtn').disabled=true;
+  getFile('posts/'+rawSlug+'.html').then(function(f){
+    return putText('posts/'+rawSlug+'.html',$('rawBody').value,'Admin: raw edit '+rawSlug,f.sha);
+  }).then(function(){msg('rawMsg','✅ Save হয়ে গেছে।','ok');loadPosts();})
+  .catch(function(e){msg('rawMsg','❌ '+escMsg(e.message),'err');})
+  .then(function(){$('rawSaveBtn').disabled=false;});
+});
+// delete
+function startDelete(slug){
+  deleteSlug=slug;
+  var p=postsCache.filter(function(x){return x.slug===slug;})[0];
+  $('deleteInfo').innerHTML='<div class="notice err">⚠️ <b>'+esc(p?p.title:slug)+'</b> — এই post delete করলে সঙ্গে সঙ্গে live blog থেকে চলে যাবে। Blog card আর sitemap থেকেও সরিয়ে দেওয়া হবে। আগের version GitHub history-তে থাকবে, দরকার হলে ফেরত আনা যাবে।</div>'+
+  '<p>Slug: <code>'+esc(slug)+'</code></p>';
+  $('deleteConfirm').value='';$('deleteCoverChk').checked=false;
+  $('deleteProgress').innerHTML='';msg('deleteMsg','');
+  showView('deleteView');
+}
+$('deleteCancelBtn').addEventListener('click',function(){showView('listView');});
+$('deleteBtn').addEventListener('click',function(){
+  if($('deleteConfirm').value.trim()!==deleteSlug){
+    msg('deleteMsg','Slug-টা হুবহু লিখতে হবে। উপরে দেখে ঠিকমতো লেখো।','warn');return;
+  }
+  var slug=deleteSlug;
+  var idx=-1;postsCache.forEach(function(p,i){if(p.slug===slug)idx=i;});
+  var newer=idx>0?postsCache[idx-1].slug:null;
+  var older=(idx>=0&&idx<postsCache.length-1)?postsCache[idx+1].slug:null;
+  var steps=['Blog homepage থেকে card সরানো','Sitemap থেকে সরানো','পাশের post-এর link ঠিক করা','Post page delete','Cover ছবি delete'];
+  var pr=progress('deleteProgress',steps);var doneSteps=[];
+  $('deleteBtn').disabled=true;msg('deleteMsg','');
+  var chain=Promise.resolve();
+  chain=chain.then(function(){pr.doing(0);
+    return getFile('blog.html').then(function(f){
+      return putText('blog.html',removeCard(f.text,slug),'Admin: remove card '+slug,f.sha);
+    }).then(function(){pr.done(0);doneSteps.push(steps[0]);});
+  });
+  chain=chain.then(function(){pr.doing(1);
+    return getFile('sitemap.xml').then(function(f){
+      return putText('sitemap.xml',sitemapRemove(f.text,slug),'Admin: sitemap remove '+slug,f.sha);
+    }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
+  });
+  chain=chain.then(function(){pr.doing(2);
+    var jobs=[];
+    if(newer)jobs.push(getFile('posts/'+newer+'.html').then(function(f){
+      var u=setPrevNext(f.text,'prev',older);
+      if(u!==f.text)return putText('posts/'+newer+'.html',u,'Admin: prev link repair',f.sha);
+    }));
+    if(older)jobs.push(getFile('posts/'+older+'.html').then(function(f){
+      var u=setPrevNext(f.text,'next',newer);
+      if(u!==f.text)return putText('posts/'+older+'.html',u,'Admin: next link repair',f.sha);
+    }));
+    return Promise.all(jobs).then(function(){pr.done(2);doneSteps.push(steps[2]);});
+  });
+  chain=chain.then(function(){pr.doing(3);
+    return getFile('posts/'+slug+'.html').then(function(f){
+      return deleteFile('posts/'+slug+'.html',f.sha,'Admin: delete post '+slug);
+    }).then(function(){pr.done(3);doneSteps.push(steps[3]);});
+  });
+  chain=chain.then(function(){pr.doing(4);
+    if(!$('deleteCoverChk').checked){pr.done(4);doneSteps.push(steps[4]+' (রাখা হয়েছে)');return;}
+    return getFile('posts/photo/'+slug+'.jpg').then(function(f){
+      return deleteFile('posts/photo/'+slug+'.jpg',f.sha,'Admin: delete cover '+slug);
+    },function(){/* cover already gone */})
+    .then(function(){pr.done(4);doneSteps.push(steps[4]);});
+  });
+  chain.then(function(){
+    $('deleteBtn').disabled=false;
+    msg('deleteMsg','✅ Delete হয়ে গেছে।','ok');
+    loadPosts().then(function(){showView('listView');});
+  }).catch(function(e){
+    $('deleteBtn').disabled=false;pr.fail(doneSteps.length);
+    msg('deleteMsg','❌ মাঝপথে থেমে গেছে: '+escMsg(e.message)+'<br>যা যা হয়ে গেছে: '+(doneSteps.length?escMsg(doneSteps.join(', ')):'কিছুই হয়নি'),'err');
+    loadPosts();
+  });
+});
+// auto-login from stored token
+(function(){
+  var saved=null;
+  try{saved=sessionStorage.getItem('tamim-admin-token')||localStorage.getItem('tamim-admin-token');}catch(e){}
+  if(saved){
+    msg('loginMsg','আগের login দিয়ে ঢুকছি...','info');
+    doLogin(saved,!!localStorage.getItem('tamim-admin-token')).catch(function(){
+      try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
+      msg('loginMsg','আগের token-টা আর কাজ করছে না। নতুন token বসাও।','warn');
+    });
+  }
+})();
+</script>
+</body>
+</html>
