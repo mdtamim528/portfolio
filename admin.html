@@ -73,6 +73,64 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 .userchip img{width:34px;height:34px;border-radius:50%}
 .hint{color:var(--muted);font-size:.88rem;margin-top:4px}
 @media(max-width:560px){.post-item img{width:64px;height:40px}.btn{padding:12px 14px}header.top h1{font-size:1.02rem}}
+
+/* admin-pro-20261229 */
+:root{--grad:linear-gradient(135deg,#0b6e4f,#10a37f 60%,#0e8a6d);--shadow2:0 14px 34px -16px rgba(11,110,79,.35)}
+html[data-theme="dark"]{--grad:linear-gradient(135deg,#0d4d38,#12805f 60%,#0b6e4f)}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(16,163,127,.16),transparent 60%),radial-gradient(700px 380px at -120px 0,rgba(11,110,79,.12),transparent 55%),var(--bg);min-height:100dvh}
+.wrap{max-width:1080px;padding:16px 14px 96px}
+header.top{background:var(--grad);color:#fff;border:0;box-shadow:var(--shadow2);border-radius:20px;padding:16px 18px}
+header.top small{color:rgba(255,255,255,.85)}
+header.top img{width:50px;height:50px;border:2px solid rgba(255,255,255,.55)}
+header.top .btn.ghost{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+.userchip img{border:2px solid rgba(255,255,255,.6)}
+.card{border-radius:20px;padding:22px;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.spinner{animation-duration:2.4s}}
+h2{font-size:1.32rem;letter-spacing:-.01em}
+input[type=text],input[type=password],input[type=search],select,textarea{border-radius:14px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px var(--brand-soft)}
+.btn{border-radius:14px;box-shadow:0 8px 18px -10px rgba(11,110,79,.55);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary,.btn.ghost{box-shadow:none}
+.btn.danger{box-shadow:0 8px 18px -10px rgba(198,40,40,.55)}
+.tabs{gap:10px}
+.tabs button{border-radius:16px;font-size:1.02rem;box-shadow:var(--shadow);transition:all .15s}
+.tabs button.active{background:var(--grad);border-color:transparent;box-shadow:var(--shadow2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 4px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--brand);line-height:1.15}
+.stat .l{color:var(--muted);font-size:.86rem;font-weight:600}
+.post-item{border-radius:16px;padding:14px;transition:box-shadow .15s,transform .15s}
+.post-item:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.post-item img{width:104px;height:58px;border-radius:10px}
+.badge{padding:2px 11px}
+.cat-item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--surface)}
+.cat-item .ic{width:44px;height:44px;flex:none;border-radius:13px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.cat-item .t{font-weight:700}
+.cat-item .m{color:var(--muted);font-size:.86rem}
+.count-pill{margin-left:auto;flex:none;background:var(--brand-soft);color:var(--brand);font-weight:800;border-radius:999px;padding:4px 13px;font-size:.85rem}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid var(--brand-soft);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:34px 14px;color:var(--muted)}
+.empty-state .big{font-size:2.4rem;display:block;margin-bottom:6px}
+#toastWrap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:min(92vw,480px)}
+.toast{background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;font-weight:600;box-shadow:0 16px 36px -12px rgba(0,0,0,.45);animation:toastIn .25s ease both;text-align:center}
+.toast.ok{background:var(--brand);color:#fff}
+.toast.err{background:var(--danger);color:#fff}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.modal-back{position:fixed;inset:0;background:rgba(8,20,16,.55);backdrop-filter:blur(3px);z-index:210;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{background:var(--surface);color:var(--ink);border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 24px 60px -18px rgba(0,0,0,.5);animation:fadeUp .25s ease both}
+.modal h3{margin-top:0;font-size:1.15rem}
+.form-grid{display:grid;grid-template-columns:1fr;gap:0 16px}
+@media(min-width:760px){.form-grid{grid-template-columns:1fr 1fr}.post-item img{width:128px;height:70px}}
+@media(min-width:980px){
+  #appView{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:start}
+  .tabs{flex-direction:column;position:sticky;top:104px;margin-top:16px}
+  .tabs button{text-align:left;padding:15px 18px}
+  #appView>section{margin-top:16px;min-width:0}
+}
+@media(max-width:560px){.stats{gap:8px}.stat{padding:12px 6px}.stat .n{font-size:1.35rem}.card{padding:17px}.tabs button{font-size:.94rem;padding:11px 6px}}
 </style>
 </head>
 <body>
@@ -112,10 +170,16 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
   <div class="tabs">
     <button id="tabList" class="active" type="button">📚 সব Post</button>
     <button id="tabNew" type="button">✍️ নতুন Post</button>
+    <button id="tabCats" type="button">🗂️ Category</button>
   </div>
 
   <section id="listView" class="card">
     <h2>সব Post</h2>
+    <div class="stats">
+      <div class="stat"><div class="n" id="statPosts">–</div><div class="l">মোট Post</div></div>
+      <div class="stat"><div class="n" id="statCats">–</div><div class="l">Category</div></div>
+      <div class="stat"><div class="n" id="statLatest" style="font-size:1.02rem;padding-top:8px">–</div><div class="l">সবশেষ Post</div></div>
+    </div>
     <input type="search" id="searchInput" placeholder="🔍 Post খুঁজো...">
     <div id="listMsg"></div>
     <div id="postList"></div>
@@ -131,6 +195,11 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
     <div class="hint" id="slugHint">শুধু ছোট English অক্ষর, সংখ্যা আর - চলবে।</div>
     <label for="fCat">Category</label>
     <select id="fCat"></select>
+    <div id="newCatWrap" class="hidden">
+      <label for="fCatNew">নতুন category-র নাম</label>
+      <input type="text" id="fCatNew" maxlength="40" placeholder="যেমন: ভ্রমণ, রান্না, খেলাধুলা">
+      <div class="hint">Publish হলেই এই category blog-এর ☰ menu-তে যোগ হয়ে যাবে।</div>
+    </div>
     <label for="fExcerpt">ছোট বর্ণনা (excerpt — card আর share-এ দেখাবে)</label>
     <textarea id="fExcerpt" style="min-height:84px" placeholder="১–২ লাইনে post-এর সারাংশ"></textarea>
     <label for="fBody">Post-এর লেখা</label>
@@ -147,6 +216,19 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
       <button id="publishBtn" class="btn" type="button">🚀 Publish করো</button>
       <button id="cancelEditBtn" class="btn ghost" type="button">বাতিল</button>
     </div>
+  </section>
+
+  <section id="catsView" class="card hidden">
+    <h2>🗂️ Category</h2>
+    <p>এখানে নতুন category যোগ করলে সেটা সঙ্গে সঙ্গে blog-এর ☰ menu-তে দেখা যাবে — post না থাকলেও (সংখ্যা ০ দেখাবে)। পরে সেই category-তে post publish করলেই সংখ্যা বেড়ে যাবে।</p>
+    <label for="newCatName">নতুন category-র নাম</label>
+    <input type="text" id="newCatName" maxlength="40" placeholder="যেমন: ভ্রমণ, রান্না, খেলাধুলা">
+    <label for="newCatDesc">ছোট বর্ণনা (menu-তে নামের নিচে দেখাবে, না দিলেও চলবে)</label>
+    <input type="text" id="newCatDesc" maxlength="60" placeholder="যেমন: ঘোরাঘুরির গল্প">
+    <button id="addCatBtn" class="btn full" type="button">➕ Category যোগ করো</button>
+    <div id="catMsg"></div>
+    <h3>সব Category</h3>
+    <div id="catList"></div>
   </section>
 
   <section id="rawView" class="card hidden">
@@ -177,9 +259,11 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 </div>
 <p class="hint" style="text-align:center;margin-top:18px">TAMIM 528 World Admin • এই page blog থেকে দেখা যায় না</p>
 </div>
+<div id="toastWrap" aria-live="polite"></div>
+<div id="modalRoot"></div>
 <script>
 'use strict';
-/* admin-panel-20261229 */
+/* admin-panel-20261229 admin-pro-20261229 */
 var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
 var SITE='https://mdtamim528.github.io/portfolio/';
 var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি','প্রযুক্তি'];
@@ -335,12 +419,100 @@ function sitemapRemove(xml,slug){
   var re=new RegExp('\\s*<url><loc>[^<]*/posts/'+slug.replace(/-/g,'\\-')+'\\.html</loc></url>');
   return xml.replace(re,'');
 }
+
+function normalizeCat(s){return String(s==null?'':s).replace(/\s+/g,' ').trim();}
+function categoryError(name){
+  var n=normalizeCat(name);
+  if(!n)return 'Category-র নাম লেখো।';
+  if(n.length<2)return 'Category-র নাম আরেকটু বড় করে লেখো (কমপক্ষে ২ অক্ষর)।';
+  if(n.length>40)return 'Category-র নাম ৪০ অক্ষরের বেশি হবে না।';
+  if(/[<>"\u0000-\u001f]/.test(n))return 'Category-র নামে < > " এই চিহ্নগুলো চলবে না।';
+  if(n==='all'||n==='সব পোস্ট')return 'এই নামটা ব্যবহার করা যাবে না, অন্য নাম দাও।';
+  return '';
+}
+function findCategory(list,name){
+  var n=normalizeCat(name).toLowerCase();
+  for(var i=0;i<list.length;i++){if(normalizeCat(list[i]).toLowerCase()===n)return list[i];}
+  return null;
+}
+function drawerCategories(blog){
+  var out=[],re=/<button type="button" class="folder[^"]*" data-filter="([^"]*)"/g,m;
+  while((m=re.exec(blog))!==null){var c=decodeEntities(m[1]);if(c&&c!=='all'&&out.indexOf(c)<0)out.push(c);}
+  return out;
+}
+function mergeCategories(drawer,posts){
+  var out=drawer.slice();
+  (posts||[]).forEach(function(p){if(p.category&&out.indexOf(p.category)<0)out.push(p.category);});
+  return out;
+}
+function categoryCounts(posts){
+  var counts={};
+  (posts||[]).forEach(function(p){if(p.category)counts[p.category]=(counts[p.category]||0)+1;});
+  return counts;
+}
+function drawerButton(name,desc){
+  return '      <button type="button" class="folder" data-filter="'+escAttr(name)+'"><i class="fas fa-folder-open"></i><strong>'+esc(name)+'</strong><small>'+esc(desc||'নতুন বিভাগ')+'</small></button>\n';
+}
+function ensureDrawerCategory(blog,name,desc){
+  if(drawerCategories(blog).indexOf(name)>=0)return blog;
+  var anchor='    </div>\n    <div class="cat-drawer-foot"';
+  var i=blog.indexOf(anchor);
+  if(i<0)throw new Error('blog.html-এ category menu-র জায়গা পাওয়া যায়নি');
+  return blog.slice(0,i)+drawerButton(name,desc)+blog.slice(i);
+}
+function drawerButtonRange(blog,name){
+  var marker='data-filter="'+escAttr(name)+'"';var i=blog.indexOf(marker);if(i<0)return null;
+  var start=blog.lastIndexOf('<button type="button" class="folder',i);if(start<0)return null;
+  var end=blog.indexOf('</button>',i);if(end<0)return null;
+  end+='</button>'.length;
+  return {start:start,end:end,html:blog.slice(start,end)};
+}
+function removeDrawerCategory(blog,name){
+  var r=drawerButtonRange(blog,name);if(!r)return blog;
+  var end=r.end;while(end<blog.length&&blog[end]==='\n')end++;
+  var start=r.start;while(start>0&&blog[start-1]===' ')start--;
+  return blog.slice(0,start)+blog.slice(end);
+}
+function renameDrawerCategory(blog,oldName,newName){
+  var r=drawerButtonRange(blog,oldName);if(!r)return blog;
+  var btn=r.html.replace('data-filter="'+escAttr(oldName)+'"','data-filter="'+escAttr(newName)+'"')
+                 .replace(/<strong>[\s\S]*?<\/strong>/,'<strong>'+esc(newName)+'</strong>');
+  return blog.slice(0,r.start)+btn+blog.slice(r.end);
+}
 //PURE-END
 // ---------- App ----------
 var token=null,currentUser=null,postsCache=[],editingSlug=null,editingMeta=null,rawSlug=null,deleteSlug=null,coverBase64=null;
+var knownCategories=CATEGORIES.slice();
 function $(id){return document.getElementById(id);}
 function msg(id,text,kind){$(id).innerHTML=text?('<div class="notice '+(kind||'info')+'">'+text+'</div>'):'';}
 function escMsg(s){return esc(String(s||''));}
+
+function toast(text,kind){
+  var t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=text;
+  $('toastWrap').appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove();},320);},3400);
+}
+function confirmModal(title,text,okLabel,danger){
+  return new Promise(function(resolve){
+    $('modalRoot').innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="row" style="margin-top:18px"><button class="btn '+(danger?'danger':'')+'" id="modalOk" type="button">'+esc(okLabel||'হ্যাঁ')+'</button><button class="btn ghost" id="modalCancel" type="button">বাতিল</button></div></div></div>';
+    function close(v){$('modalRoot').innerHTML='';resolve(v);}
+    $('modalOk').addEventListener('click',function(){close(true);});
+    $('modalCancel').addEventListener('click',function(){close(false);});
+    $('modalRoot').firstChild.addEventListener('click',function(e){if(e.target===this)close(false);});
+    $('modalOk').focus();
+  });
+}
+function promptModal(title,label,initial){
+  return new Promise(function(resolve){
+    $('modalRoot').innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><label for="modalInput">'+esc(label)+'</label><input type="text" id="modalInput" maxlength="40" value="'+escAttr(initial||'')+'"><div class="row" style="margin-top:18px"><button class="btn" id="modalOk" type="button">Save করো</button><button class="btn ghost" id="modalCancel" type="button">বাতিল</button></div></div></div>';
+    function close(v){$('modalRoot').innerHTML='';resolve(v);}
+    $('modalOk').addEventListener('click',function(){close($('modalInput').value);});
+    $('modalCancel').addEventListener('click',function(){close(null);});
+    $('modalRoot').firstChild.addEventListener('click',function(e){if(e.target===this)close(null);});
+    $('modalInput').focus();$('modalInput').select();
+  });
+}
+
 function utf8ToB64(str){var bytes=new TextEncoder().encode(str);var bin='';for(var i=0;i<bytes.length;i+=8192){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));}return btoa(bin);}
 function b64ToUtf8(b64){var bin=atob(String(b64).replace(/\s/g,''));var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
 function api(path,opts){
@@ -406,20 +578,30 @@ $('logoutBtn').addEventListener('click',function(){
 });
 // tabs
 function showView(name){
-  ['listView','editorView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
+  ['listView','editorView','catsView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
   $('tabList').classList.toggle('active',name==='listView');
   $('tabNew').classList.toggle('active',name==='editorView'&&!editingSlug);
+  $('tabCats').classList.toggle('active',name==='catsView');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('tabList').addEventListener('click',function(){showView('listView');});
 $('tabNew').addEventListener('click',function(){startNew();});
+$('tabCats').addEventListener('click',function(){showView('catsView');renderCategories();});
 // post list
 function loadPosts(){
-  msg('listMsg','Post লোড হচ্ছে...','info');
+  msg('listMsg','<span class="spinner"></span>Post লোড হচ্ছে...','info');
   return getFile('blog.html').then(function(f){
-    postsCache=blogOrder(f.text);renderPosts($('searchInput').value);
-    msg('listMsg','মোট '+bnNum(postsCache.length)+'টা post আছে।','ok');
+    postsCache=blogOrder(f.text);
+    knownCategories=mergeCategories(drawerCategories(f.text),postsCache);
+    rebuildCatSelect();renderStats();renderCategories();
+    renderPosts($('searchInput').value);
+    msg('listMsg','');
   }).catch(function(e){msg('listMsg','❌ '+escMsg(e.message),'err');});
+}
+function renderStats(){
+  $('statPosts').textContent=bnNum(postsCache.length);
+  $('statCats').textContent=bnNum(knownCategories.length);
+  $('statLatest').textContent=postsCache.length?postsCache[0].date:'–';
 }
 function renderPosts(q){
   q=(q||'').trim().toLowerCase();
@@ -432,7 +614,7 @@ function renderPosts(q){
     '<button class="btn secondary small" data-edit="'+p.slug+'" type="button">✏️ Edit</button>'+
     '<button class="btn ghost small" data-raw="'+p.slug+'" type="button">Raw HTML</button>'+
     '<button class="btn danger small" data-del="'+p.slug+'" type="button">🗑️ Delete</button></div></div></div>';
-  }).join('')||'<p>কোনো post পাওয়া যায়নি।</p>';
+  }).join('')||'<div class="empty-state"><span class="big">🔍</span>কোনো post পাওয়া যায়নি।</div>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'),function(b){b.addEventListener('click',function(){startEdit(b.getAttribute('data-edit'));});});
   Array.prototype.forEach.call(document.querySelectorAll('[data-raw]'),function(b){b.addEventListener('click',function(){startRaw(b.getAttribute('data-raw'));});});
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){b.addEventListener('click',function(){startDelete(b.getAttribute('data-del'));});});
@@ -440,7 +622,19 @@ function renderPosts(q){
 $('searchInput').addEventListener('input',function(){renderPosts(this.value);});
 // editor
 var catSel=$('fCat');
-CATEGORIES.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);});
+function rebuildCatSelect(keep){
+  var cur=keep||catSel.value;
+  catSel.innerHTML='';
+  knownCategories.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);});
+  var n=document.createElement('option');n.value='__new__';n.textContent='➕ নতুন category যোগ করো';catSel.appendChild(n);
+  if(cur&&(cur==='__new__'||knownCategories.indexOf(cur)>=0))catSel.value=cur;
+  $('newCatWrap').classList.toggle('hidden',catSel.value!=='__new__');
+}
+rebuildCatSelect();
+catSel.addEventListener('change',function(){
+  $('newCatWrap').classList.toggle('hidden',catSel.value!=='__new__');
+  if(catSel.value==='__new__')$('fCatNew').focus();
+});
 $('fTitle').addEventListener('input',function(){
   if(!editingSlug&&!$('fSlug').dataset.touched)$('fSlug').value=slugify(this.value);
 });
@@ -465,6 +659,7 @@ function resetEditor(){
   editingSlug=null;editingMeta=null;coverBase64=null;
   ['fTitle','fSlug','fExcerpt','fBody'].forEach(function(id){$(id).value='';});
   delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';
+  $('fCatNew').value='';rebuildCatSelect(knownCategories[0]);
   $('fSlug').disabled=false;$('fGreeting').checked=true;
   $('pubProgress').innerHTML='';msg('editorMsg','');$('editWarn').innerHTML='';
 }
@@ -477,7 +672,7 @@ function startEdit(slug){
     $('editorTitle').textContent='✏️ Post Edit';$('publishBtn').textContent='💾 Save করো';
     $('fTitle').value=meta.title;$('fSlug').value=slug;$('fSlug').disabled=true;
     $('fExcerpt').value=meta.excerpt;
-    if(CATEGORIES.indexOf(meta.category)>=0)$('fCat').value=meta.category;
+    if(knownCategories.indexOf(meta.category)>=0){$('fCat').value=meta.category;$('newCatWrap').classList.add('hidden');}
     $('fBody').value=htmlBodyToText(meta.fullHtml);
     $('fGreeting').checked=false;
     if(meta.hasTable)$('editWarn').innerHTML='<div class="notice warn">⚠️ এই post-এ table আছে। এখানে save করলে table-টা সাধারণ লেখা হয়ে যেতে পারে। Table ঠিক রাখতে চাইলে Raw HTML দিয়ে edit করো।</div>';
@@ -494,7 +689,15 @@ function progress(id,steps){
   };
 }
 function collectData(){
-  var title=$('fTitle').value.trim(),slug=$('fSlug').value.trim(),cat=$('fCat').value,
+  var cat=$('fCat').value;
+  if(cat==='__new__'){
+    var rawName=$('fCatNew').value,err=categoryError(rawName);
+    if(err)throw new Error(err);
+    var existing=findCategory(knownCategories,rawName);
+    if(existing){cat=existing;rebuildCatSelect(existing);toast('এই category আগেই আছে — সেটাই বেছে দেওয়া হয়েছে: '+existing,'ok');}
+    else cat=normalizeCat(rawName);
+  }
+  var title=$('fTitle').value.trim(),slug=$('fSlug').value.trim(),
       excerpt=$('fExcerpt').value.trim(),body=$('fBody').value.trim();
   if(!title)throw new Error('Title লেখো।');
   if(!validSlug(slug))throw new Error('Slug ঠিক নেই। শুধু ছোট English অক্ষর, সংখ্যা আর - দাও (যেমন: my-new-post)।');
@@ -514,8 +717,14 @@ function publishNew(data){
   if(postsCache.some(function(p){return p.slug===data.slug;})){
     msg('editorMsg','❌ এই slug-এ আগেই post আছে। অন্য slug দাও।','err');return;
   }
-  if(!coverBase64&&!confirm('Cover ছবি দাওনি। Cover ছাড়া publish করলে card-এ ছবি দেখাবে না। তবু publish করবে?'))return;
-  var steps=['Cover ছবি upload','Post page তৈরি','Blog homepage-এ card যোগ','Sitemap-এ যোগ','আগের post-এর সঙ্গে link'];
+  if(!coverBase64){
+    confirmModal('Cover ছবি দাওনি','Cover ছাড়া publish করলে card-এ ছবি দেখাবে না। তবু publish করবে?','হ্যাঁ, publish করো').then(function(ok){if(ok)publishNewGo(data);});
+    return;
+  }
+  publishNewGo(data);
+}
+function publishNewGo(data){
+  var steps=['Cover ছবি upload','Post page তৈরি','Blog homepage-এ card + category যোগ','Sitemap-এ যোগ','আগের post-এর সঙ্গে link'];
   var pr=progress('pubProgress',steps);var doneSteps=[];
   $('publishBtn').disabled=true;msg('editorMsg','');
   var prevSlug=postsCache.length?postsCache[0].slug:null;
@@ -538,7 +747,8 @@ function publishNew(data){
   // 3 blog card
   chain=chain.then(function(){pr.doing(2);
     return getFile('blog.html').then(function(f){
-      return putText('blog.html',insertCard(f.text,buildCard(data)),'Admin: blog card '+data.slug,f.sha);
+      var blog=ensureDrawerCategory(insertCard(f.text,buildCard(data)),data.category);
+      return putText('blog.html',blog,'Admin: blog card '+data.slug,f.sha);
     }).then(function(){pr.done(2);doneSteps.push(steps[2]);});
   });
   // 4 sitemap
@@ -558,6 +768,7 @@ function publishNew(data){
   chain.then(function(){
     $('publishBtn').disabled=false;
     msg('editorMsg','✅ Publish হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+data.slug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    toast('✅ Post publish হয়ে গেছে','ok');
     loadPosts();
   }).catch(function(e){
     $('publishBtn').disabled=false;
@@ -590,7 +801,8 @@ function saveEdit(data){
   });
   chain=chain.then(function(){pr.doing(1);
     return getFile('blog.html').then(function(f){
-      return putText('blog.html',updateCard(f.text,editingSlug,data),'Admin: blog card edit '+editingSlug,f.sha);
+      var blog=ensureDrawerCategory(updateCard(f.text,editingSlug,data),data.category);
+      return putText('blog.html',blog,'Admin: blog card edit '+editingSlug,f.sha);
     }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
   });
   chain=chain.then(function(){pr.doing(2);
@@ -602,10 +814,90 @@ function saveEdit(data){
   chain.then(function(){
     $('publishBtn').disabled=false;
     msg('editorMsg','✅ Save হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+editingSlug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    toast('✅ Save হয়ে গেছে','ok');
     loadPosts();
   }).catch(function(e){
     $('publishBtn').disabled=false;pr.fail(doneSteps.length);
     msg('editorMsg','❌ মাঝপথে থেমে গেছে: '+escMsg(e.message)+'<br>যা যা হয়ে গেছে: '+(doneSteps.length?escMsg(doneSteps.join(', ')):'কিছুই হয়নি'),'err');
+  });
+}
+
+// categories
+function renderCategories(){
+  var counts=categoryCounts(postsCache);
+  $('catList').innerHTML=knownCategories.map(function(c){
+    var n=counts[c]||0;
+    var acts=n===0
+      ? '<div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn secondary small" data-cat-rename="'+escAttr(c)+'" type="button">✏️ নাম বদলাও</button><button class="btn danger small" data-cat-del="'+escAttr(c)+'" type="button">🗑️ Delete</button></div>'
+      : '<div class="m">Post আছে বলে নাম বদলানো/delete করা যাবে না</div>';
+    return '<div class="cat-item"><div class="ic">🗂️</div><div style="flex:1;min-width:0"><div class="t">'+esc(c)+'</div>'+acts+'</div><span class="count-pill">'+bnNum(n)+'টা post</span></div>';
+  }).join('')||'<div class="empty-state"><span class="big">🗂️</span>এখনো কোনো category নেই।</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cat-del]'),function(b){
+    b.addEventListener('click',function(){deleteCategory(b.getAttribute('data-cat-del'));});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cat-rename]'),function(b){
+    b.addEventListener('click',function(){renameCategory(b.getAttribute('data-cat-rename'));});
+  });
+}
+$('addCatBtn').addEventListener('click',function(){
+  var name=$('newCatName').value,desc=$('newCatDesc').value.trim();
+  var err=categoryError(name);
+  if(err){msg('catMsg','❌ '+escMsg(err),'err');return;}
+  var existing=findCategory(knownCategories,name);
+  if(existing){msg('catMsg','⚠️ এই category আগেই আছে: <b>'+esc(existing)+'</b>','warn');return;}
+  name=normalizeCat(name);
+  if(desc.length>60){msg('catMsg','❌ বর্ণনা ৬০ অক্ষরের বেশি হবে না।','err');return;}
+  $('addCatBtn').disabled=true;
+  msg('catMsg','<span class="spinner"></span>Category যোগ হচ্ছে...','info');
+  getFile('blog.html').then(function(f){
+    if(drawerCategories(f.text).indexOf(name)>=0)throw new Error('এই category আগেই blog menu-তে আছে।');
+    return putText('blog.html',ensureDrawerCategory(f.text,name,desc),'Admin: add category '+name,f.sha);
+  }).then(function(){
+    $('newCatName').value='';$('newCatDesc').value='';
+    msg('catMsg','✅ Category যোগ হয়ে গেছে: <b>'+esc(name)+'</b> — blog-এর ☰ menu-তে দেখা যাবে (live হতে ১–২ মিনিট লাগতে পারে)।','ok');
+    toast('✅ Category যোগ হয়ে গেছে','ok');
+    return loadPosts();
+  }).catch(function(e){msg('catMsg','❌ '+escMsg(e.message),'err');})
+  .then(function(){$('addCatBtn').disabled=false;});
+});
+function deleteCategory(name){
+  var counts=categoryCounts(postsCache);
+  if((counts[name]||0)>0){toast('এই category-তে post আছে, delete করা যাবে না','err');return;}
+  confirmModal('Category Delete','"'+name+'" category-টা blog menu থেকে সরিয়ে দেওয়া হবে। নিশ্চিত তো?','হ্যাঁ, delete করো',true).then(function(ok){
+    if(!ok)return;
+    msg('catMsg','<span class="spinner"></span>Delete হচ্ছে...','info');
+    getFile('blog.html').then(function(f){
+      var blog=removeDrawerCategory(f.text,name);
+      if(blog===f.text)throw new Error('Category-টা blog menu-তে পাওয়া যায়নি।');
+      return putText('blog.html',blog,'Admin: delete category '+name,f.sha);
+    }).then(function(){
+      msg('catMsg','✅ Category delete হয়ে গেছে: <b>'+esc(name)+'</b>','ok');
+      toast('✅ Category delete হয়ে গেছে','ok');
+      return loadPosts();
+    }).catch(function(e){msg('catMsg','❌ '+escMsg(e.message),'err');});
+  });
+}
+function renameCategory(name){
+  var counts=categoryCounts(postsCache);
+  if((counts[name]||0)>0){toast('এই category-তে post আছে, নাম বদলানো যাবে না','err');return;}
+  promptModal('Category-র নাম বদলাও','নতুন নাম',name).then(function(val){
+    if(val===null)return;
+    var err=categoryError(val);
+    if(err){msg('catMsg','❌ '+escMsg(err),'err');return;}
+    var existing=findCategory(knownCategories,val);
+    if(existing&&existing!==name){msg('catMsg','⚠️ এই নামে আগেই category আছে: <b>'+esc(existing)+'</b>','warn');return;}
+    var newName=normalizeCat(val);
+    if(newName===name)return;
+    msg('catMsg','<span class="spinner"></span>নাম বদলাচ্ছে...','info');
+    getFile('blog.html').then(function(f){
+      var blog=renameDrawerCategory(f.text,name,newName);
+      if(blog===f.text)throw new Error('Category-টা blog menu-তে পাওয়া যায়নি।');
+      return putText('blog.html',blog,'Admin: rename category '+name+' to '+newName,f.sha);
+    }).then(function(){
+      msg('catMsg','✅ নাম বদলে গেছে: <b>'+esc(newName)+'</b>','ok');
+      toast('✅ নাম বদলে গেছে','ok');
+      return loadPosts();
+    }).catch(function(e){msg('catMsg','❌ '+escMsg(e.message),'err');});
   });
 }
 // raw edit
@@ -620,13 +912,15 @@ function startRaw(slug){
 $('rawCancelBtn').addEventListener('click',function(){showView('listView');});
 $('rawSaveBtn').addEventListener('click',function(){
   if(!rawSlug)return;
-  if(!confirm('Raw HTML save করলে সঙ্গে সঙ্গে live হয়ে যাবে। নিশ্চিত তো?'))return;
-  $('rawSaveBtn').disabled=true;
+  confirmModal('Raw HTML Save','Save করলে সঙ্গে সঙ্গে live হয়ে যাবে। নিশ্চিত তো?','হ্যাঁ, save করো',true).then(function(ok){
+    if(!ok)return;
+    $('rawSaveBtn').disabled=true;
   getFile('posts/'+rawSlug+'.html').then(function(f){
     return putText('posts/'+rawSlug+'.html',$('rawBody').value,'Admin: raw edit '+rawSlug,f.sha);
-  }).then(function(){msg('rawMsg','✅ Save হয়ে গেছে।','ok');loadPosts();})
+  }).then(function(){msg('rawMsg','✅ Save হয়ে গেছে।','ok');toast('✅ Save হয়ে গেছে','ok');loadPosts();})
   .catch(function(e){msg('rawMsg','❌ '+escMsg(e.message),'err');})
   .then(function(){$('rawSaveBtn').disabled=false;});
+  });
 });
 // delete
 function startDelete(slug){
