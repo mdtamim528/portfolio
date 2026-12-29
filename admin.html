@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="bn" data-theme="dark">
 <head>
-<script src="theme.js?v=20261227"></script>
+<meta name="color-scheme" content="dark">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -138,6 +138,29 @@ header.top #logoutBtn{justify-self:end}
 #loginView{max-width:460px;margin:16px auto 0}
 #loginView label{margin-top:0}
 @media(max-width:560px){header.top{padding:13px 14px;gap:8px}header.top img{width:42px;height:42px}header.top .brand h1{font-size:1.02rem}header.top .brand small{font-size:.78rem}header.top #logoutBtn{padding:9px 11px;font-size:.86rem}}
+
+/* admin-dark-20261229 : Dark style (example 4), always dark */
+:root,html[data-theme="dark"],html[data-theme="light"]{--bg:#0b1412;--surface:#12211c;--surface-alt:#16281f;--ink:#eafff5;--ink-soft:#c4ddd2;--muted:#93b3a6;--line:#24443a;--brand:#12b76a;--brand2:#2ee6a8;--brand-soft:#173a31;--danger:#ff8a80;--danger-soft:#3a1717;--warn:#ffd54f;--warn-soft:#332b10;--shadow:0 14px 34px -16px rgba(0,0,0,.65);--grad:linear-gradient(135deg,#0d2b21,#0b6e4f 60%,#12b76a);--shadow2:0 16px 38px -16px rgba(46,230,168,.28);color-scheme:dark}
+html{background:#0b1412}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(46,230,168,.14),transparent 60%),radial-gradient(700px 380px at -120px 0,rgba(18,183,106,.12),transparent 55%),#0b1412;color:var(--ink)}
+header.top{background:linear-gradient(135deg,#0d2b21,#0f3d2c 55%,#0b6e4f);border:1px solid #245c4a;color:#eafff5}
+header.top .brand small{color:#2ee6a8}
+.card,.stat,.post-item,.cat-item,.modal{background:#12211c;border-color:#24443a;color:var(--ink)}
+.tabs button{background:#12211c;border-color:#24443a;color:#c4ddd2}
+.tabs button.active{background:linear-gradient(135deg,#0b6e4f,#12b76a);color:#eafff5;border-color:#2ee6a8}
+input[type=text],input[type=password],input[type=search],select,textarea{background:#0e1d18;border-color:#2a5244;color:#eafff5}
+input::placeholder,textarea::placeholder{color:#7fa295}
+input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3px rgba(46,230,168,.18)}
+.btn{background:linear-gradient(135deg,#12b76a,#0b9e62);color:#eafff5}
+.btn.secondary{background:#173a31;color:#2ee6a8}
+.btn.ghost{background:rgba(46,230,168,.06);color:#c4ddd2;border-color:#2a5244}
+.btn.danger{background:#b3261e;color:#fff}
+.badge,.count-pill,.cat-item .ic{background:#173a31;color:#2ee6a8}
+.stat .n{color:#2ee6a8}
+.toast{background:#16281f;color:#eafff5;border:1px solid #2a5244}
+.toast.ok{background:#0b6e4f;color:#eafff5}
+.modal-back{background:rgba(3,10,8,.72)}
+::selection{background:rgba(46,230,168,.35)}
 </style>
 </head>
 <body>
