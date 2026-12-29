@@ -9,6 +9,25 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style id="reload-spinner-20261229">
+/* Reload loading circle (2026-12-29): on reload/refresh of the blog
+   homepage only, a spinning circle shows for about 1 second, then the
+   page is revealed. Additive only: splash/theme/ticker/drawer/search/
+   categories/like/AI popup/back-restore are untouched. The overlay is
+   display:none unless the script below adds html.reload-spin before
+   first paint, so no-JS never hides the page. */
+#reloadSpin528{position:fixed;inset:0;z-index:99998;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f5f7f6;color:#3d5550;text-align:center;opacity:1;transition:opacity .25s ease,visibility .25s ease;animation:reloadSpinFailsafe .01s linear 1.6s forwards}
+html[data-theme="dark"] #reloadSpin528{background:#0b1412;color:#b5c8c2}
+html.reload-spin #reloadSpin528{display:flex}
+#reloadSpin528.done{opacity:0;visibility:hidden;pointer-events:none}
+.reload-spin-circle{width:54px;height:54px;border-radius:50%;border:5px solid #e3f4ee;border-top-color:#0b6e4f;animation:reloadSpinTurn .8s linear infinite}
+html[data-theme="dark"] .reload-spin-circle{border-color:#173a31;border-top-color:#34c796}
+.reload-spin-text{font-family:'Hind Siliguri','Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:600;letter-spacing:.3px}
+@keyframes reloadSpinTurn{to{transform:rotate(360deg)}}
+@keyframes reloadSpinFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.reload-spin-circle{animation:none}}
+</style>
+<script>(function(){try{var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||null;var type=nav?nav.type:((performance.navigation&&performance.navigation.type===1)?'reload':'navigate');if(type!=='reload')return;var seen=false;try{seen=!!sessionStorage.getItem('tamim528-splash-seen');}catch(e){return;}if(!seen)return;document.documentElement.classList.add('reload-spin');setTimeout(function(){var el=document.getElementById('reloadSpin528');if(el)el.classList.add('done');setTimeout(function(){if(el)el.remove();document.documentElement.classList.remove('reload-spin');},300);},1000);}catch(e){}})();</script>
 <title>TAMIM 528 World | প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</title>
 <!-- Social share card -->
 <meta property="og:type" content="website">
@@ -1353,6 +1372,7 @@ html.splash-show #splash528{display:flex}
 <script>(function(){var seen=false;try{seen=!!sessionStorage.getItem('tamim528-splash-seen');if(!seen)sessionStorage.setItem('tamim528-splash-seen','1');}catch(e){}if(!seen)document.documentElement.classList.add('splash-show');function killSplash(){document.documentElement.classList.remove('splash-show');var el=document.getElementById('splash528');if(el)el.remove();document.documentElement.style.overflow='';}window.addEventListener('pageshow',function(e){if(e.persisted)killSplash();});window.addEventListener('pagehide',killSplash);})();</script>
 </head>
 <body>
+<div id="reloadSpin528" role="status" aria-label="লোড হচ্ছে"><div class="reload-spin-circle" aria-hidden="true"></div><div class="reload-spin-text">লোড হচ্ছে…</div></div>
 <div id="splash528" role="status" aria-label="TAMIM 528 World লোড হচ্ছে"><div class="splash528-card"><img class="splash528-logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMi_Sh6Uu0tRWWzfC6yWjE5QFjYb6dlbwwOhJXxYqoWsKqeS2CQwSCnbhmrNaxCZG-jM9-N-Wjl5qQgWegy9ILMsXHVmmVgdVuiMp8fBR85USqGiLlflGskcK-85134T3RKVs-MU6m9ghTBfOlF-wUEMjT8CCgdh_D0mEpmBDXP_eWYlG9RO2fmmLeYCUG/s320/DP.png" alt="TAMIM 528 World"><div class="splash528-name">TAMIM 528 World</div><div class="splash528-slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div><div class="splash528-bar"><i></i></div><div class="splash528-loading">লোড হচ্ছে…</div></div></div>
 <script>
 (function(){var el=document.getElementById('splash528');if(!el)return;if(!document.documentElement.classList.contains('splash-show')){el.remove();return;}var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.style.overflow='hidden';setTimeout(function(){el.remove();document.documentElement.classList.remove('splash-show');document.documentElement.style.overflow='';},reduced?850:2800);})();
