@@ -492,14 +492,16 @@ function toast(text,kind){
   $('toastWrap').appendChild(t);
   setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove();},320);},3400);
 }
-function confirmModal(title,text,okLabel,danger){
+function confirmModal(title,text,okLabel,danger,cancelLabel){
   return new Promise(function(resolve){
-    $('modalRoot').innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="row" style="margin-top:18px"><button class="btn '+(danger?'danger':'')+'" id="modalOk" type="button">'+esc(okLabel||'হ্যাঁ')+'</button><button class="btn ghost" id="modalCancel" type="button">বাতিল</button></div></div></div>';
-    function close(v){$('modalRoot').innerHTML='';resolve(v);}
+    $('modalRoot').innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="row" style="margin-top:18px"><button class="btn '+(danger?'danger':'')+'" id="modalOk" type="button">'+esc(okLabel||'হ্যাঁ')+'</button><button class="btn ghost" id="modalCancel" type="button">'+esc(cancelLabel||'বাতিল')+'</button></div></div></div>';
+    function onKey(e){if(e.key==='Escape')close(false);}
+    function close(v){document.removeEventListener('keydown',onKey);$('modalRoot').innerHTML='';resolve(v);}
     $('modalOk').addEventListener('click',function(){close(true);});
     $('modalCancel').addEventListener('click',function(){close(false);});
     $('modalRoot').firstChild.addEventListener('click',function(e){if(e.target===this)close(false);});
-    $('modalOk').focus();
+    document.addEventListener('keydown',onKey);
+    (danger?$('modalCancel'):$('modalOk')).focus();
   });
 }
 function promptModal(title,label,initial){
@@ -569,12 +571,19 @@ $('loginBtn').addEventListener('click',function(){
   doLogin(tok,$('rememberChk').checked).catch(function(e){msg('loginMsg','❌ '+escMsg(e.message),'err');})
   .then(function(){$('loginBtn').disabled=false;});
 });
+var loggingOut=false;
 $('logoutBtn').addEventListener('click',function(){
-  token=null;currentUser=null;
-  try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
-  $('tokenInput').value='';msg('loginMsg','Logout হয়ে গেছে। Token মুছে দেওয়া হয়েছে।','ok');
-  $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
-  $('userChip').classList.add('hidden');$('logoutBtn').classList.add('hidden');
+  if(loggingOut)return;
+  loggingOut=true;
+  confirmModal('Logout করবে?','Logout করলে এই browser থেকে token মুছে যাবে। আবার ঢুকতে হলে token-টা আবার বসাতে হবে।','হ্যাঁ, Logout করো',true,'না, থাক').then(function(ok){
+    loggingOut=false;
+    if(!ok)return;
+    token=null;currentUser=null;
+    try{sessionStorage.removeItem('tamim-admin-token');localStorage.removeItem('tamim-admin-token');}catch(e){}
+    $('tokenInput').value='';msg('loginMsg','Logout হয়ে গেছে। Token মুছে দেওয়া হয়েছে।','ok');
+    $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
+    $('userChip').classList.add('hidden');$('logoutBtn').classList.add('hidden');
+  });
 });
 // tabs
 function showView(name){
