@@ -1,4 +1,4 @@
-/* Ludo visitor stats — no login/ID needed.
+/* Visitor stats (Ludo + blog) — marker blog-visitor-20261230 — no login/ID needed.
    Counts kept by free Abacus counter service (abacus.jasoncameron.dev),
    namespace mdtamim528-ludo:
    - total-visitors: hit once per unique browser (localStorage flag)
@@ -9,7 +9,10 @@
      boundary and people who leave fall off within ~1-2 minutes. */
 (function () {
   'use strict';
-  var NS = 'mdtamim528-ludo';
+  var firstEl = document.querySelector('[data-visitor-stats]');
+  var NS = (firstEl && firstEl.getAttribute('data-visitor-namespace')) || 'mdtamim528-ludo';
+  var PREFIX = (firstEl && firstEl.getAttribute('data-visitor-prefix')) || 'tamim-ludo';
+  var BLOG = !!(firstEl && firstEl.getAttribute('data-visitor-format') === 'blog');
   var API = 'https://abacus.jasoncameron.dev';
   var els = document.querySelectorAll('[data-visitor-stats]');
   if (!els.length) return;
@@ -24,7 +27,11 @@
     '.visitor-pill{position:fixed;left:0;right:0;' +
     'bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none;' +
     'text-align:center;text-shadow:0 1px 0 rgba(255,244,220,.9)}' +
-    '.visitor-pill .visitor-stats{font-size:clamp(.66rem,2.6vw,.78rem)}';
+    '.visitor-pill .visitor-stats{font-size:clamp(.66rem,2.6vw,.78rem)}' +
+    '.blog-visitor-bar{margin:14px auto 4px;max-width:640px;background:var(--surface,#fff);border:1px solid var(--line,#dde7e3);' +
+    'border-radius:16px;padding:12px 14px;box-shadow:var(--shadow,none)}' +
+    '.blog-visitor-bar .visitor-stats{flex-wrap:wrap;white-space:normal;font-size:clamp(.8rem,3.4vw,.95rem);color:var(--ink,#0f2a24);gap:6px 16px}' +
+    '.blog-visitor-bar .vs-num{color:var(--brand,#0b6e4f);font-size:1.08em}';
   document.head.appendChild(style);
 
   function bn(n) {
@@ -32,10 +39,13 @@
   }
   var stats = { online: 1, daily: 0, total: 0 };
   function render() {
-    var html =
-      '<span><span class="vs-dot"></span>এখন অনলাইনে: ' + bn(stats.online) + ' জন</span>' +
-      '<span>📅 আজকের visitor: ' + bn(stats.daily) + ' জন</span>' +
-      '<span>👥 মোট visitor: ' + bn(stats.total) + ' জন</span>';
+    var html = BLOG
+      ? '<span>👥 আজকের visitor: <span class="vs-num">' + bn(stats.daily) + '</span> জন</span>' +
+        '<span><span class="vs-dot"></span>🟢 Online: <span class="vs-num">' + bn(stats.online) + '</span> জন</span>' +
+        '<span>🌍 মোট visitor: <span class="vs-num">' + bn(stats.total) + '</span> জন</span>'
+      : '<span><span class="vs-dot"></span>এখন অনলাইনে: ' + bn(stats.online) + ' জন</span>' +
+        '<span>📅 আজকের visitor: ' + bn(stats.daily) + ' জন</span>' +
+        '<span>👥 মোট visitor: ' + bn(stats.total) + ' জন</span>';
     els.forEach(function (el) { el.innerHTML = html; });
   }
   render();
@@ -59,16 +69,16 @@
 
   /* Total + daily unique visitors */
   var day = today();
-  var totalOp = lsGet('tamim-ludo-total-counted')
+  var totalOp = lsGet(PREFIX + '-total-counted')
     ? call('/get/' + NS + '/total-visitors')
     : call('/hit/' + NS + '/total-visitors').then(function (v) {
-        if (v !== null) lsSet('tamim-ludo-total-counted', '1');
+        if (v !== null) lsSet(PREFIX + '-total-counted', '1');
         return v;
       });
-  var dailyOp = lsGet('tamim-ludo-daily') === day
+  var dailyOp = lsGet(PREFIX + '-daily') === day
     ? call('/get/' + NS + '/daily-' + day)
     : call('/hit/' + NS + '/daily-' + day).then(function (v) {
-        if (v !== null) lsSet('tamim-ludo-daily', day);
+        if (v !== null) lsSet(PREFIX + '-daily', day);
         return v;
       });
   totalOp.then(function (v) { if (v !== null) { stats.total = v; render(); } });
@@ -80,8 +90,8 @@
     if (document.hidden) return;
     var b = bucket();
     var jobs = [];
-    if (lsGet('tamim-ludo-bucket') !== String(b)) {
-      lsSet('tamim-ludo-bucket', String(b));
+    if (lsGet(PREFIX + '-bucket') !== String(b)) {
+      lsSet(PREFIX + '-bucket', String(b));
       jobs.push(call('/hit/' + NS + '/online-' + b));
     } else {
       jobs.push(call('/get/' + NS + '/online-' + b));
