@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230)
    Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -51,8 +51,46 @@
     toast('❌ হয়নি' + code + ' — ইন্টারনেট দেখে আবার চেষ্টা করো।');
   }
   function isAdminEmail(email) { return !!email && String(email).toLowerCase() === ADMIN_EMAIL; }
-  function badgeNode(email, extraCls) {
-    var admin = isAdminEmail(email);
+  /* Admin fix: members could comment/reply/like but the admin account could
+     not, although payloads were identical apart from the email value — so the
+     rules path keyed on the admin email rejects the write. Retry ladder:
+     full payload -> same without email (badge:'admin' keeps the crown) ->
+     minimal fields -> minimal without badge. Only on permission-denied. */
+  function freshUser() { return (auth && auth.currentUser) || user; }
+  function refreshToken() {
+    var u = freshUser();
+    if (u && u.getIdToken) return u.getIdToken(true).catch(function () {});
+    return Promise.resolve();
+  }
+  function payloadVariants(data) {
+    var admin = isAdminEmail(data.email);
+    var noEmail = Object.assign({}, data); delete noEmail.email;
+    if (admin) noEmail.badge = 'admin';
+    var minimal = {};
+    ['uid', 'name', 'text', 'parentId', 'ts'].forEach(function (k) {
+      if (data[k] !== undefined) minimal[k] = data[k];
+    });
+    var minimalBadge = Object.assign({}, minimal);
+    if (admin) minimalBadge.badge = 'admin';
+    var seen = {}, out = [];
+    [data, noEmail, minimalBadge, minimal].forEach(function (v) {
+      var key = Object.keys(v).sort().join(',');
+      if (!seen[key]) { seen[key] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function writeWithRetry(data, attempt) {
+    var variants = payloadVariants(data);
+    function go(i) {
+      return attempt(variants[i]).catch(function (e) {
+        if (e && e.code === 'permission-denied' && i + 1 < variants.length) return go(i + 1);
+        throw e;
+      });
+    }
+    return refreshToken().then(function () { return go(0); });
+  }
+  function badgeNode(email, extraCls, badgeField) {
+    var admin = isAdminEmail(email) || badgeField === 'admin';
     return el('span', 'tm-badge' + (admin ? ' tm-badge-admin' : '') + (extraCls ? ' ' + extraCls : ''),
       admin ? '👑 Admin' : '⭐ Member');
   }
@@ -406,23 +444,14 @@
       submit.disabled = true;
       status.className = 'tm-c-status tm-ok';
       status.textContent = '⏳ comment পাঠানো হচ্ছে…';
-      var coll = db.collection('posts').doc(slug).collection('comments');
-      var data = {
-        uid: user.uid,
-        name: user.displayName || 'Member',
-        email: user.email || '',
-        photo: user.photoURL || '',
+      var u = freshUser() || user;
+      addCommentDoc({
+        uid: u.uid,
+        name: u.displayName || 'Member',
+        email: u.email || '',
+        photo: u.photoURL || '',
         text: text.slice(0, 1000),
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
-      };
-      coll.add(data).catch(function (e) {
-        /* Older Firestore rules may reject the extra email field; retry without it. */
-        if (e && e.code === 'permission-denied') {
-          var retry = Object.assign({}, data);
-          delete retry.email;
-          return coll.add(retry);
-        }
-        throw e;
       }).then(function () {
         ta.value = ''; commentDraft = ''; count.textContent = '০/১০০০';
         status.className = 'tm-c-status tm-ok';
@@ -448,43 +477,21 @@
 
   function addCommentDoc(data) {
     var coll = db.collection('posts').doc(slug).collection('comments');
-    return coll.add(data).catch(function (e) {
-      /* Older Firestore rules may reject extra fields; retry without email,
-         then without replyToName. parentId is kept so replies stay nested. */
-      if (e && e.code === 'permission-denied' && data.email) {
-        var retry = Object.assign({}, data);
-        delete retry.email;
-        return coll.add(retry).catch(function (e2) {
-          if (e2 && e2.code === 'permission-denied' && retry.replyToName) {
-            var retry2 = Object.assign({}, retry);
-            delete retry2.replyToName;
-            return coll.add(retry2);
-          }
-          throw e2;
-        });
-      }
-      throw e;
-    });
+    return writeWithRetry(data, function (v) { return coll.add(v); });
   }
+
 
   function toggleCommentLike(doc, btn) {
     if (!requireLogin()) return;
-    var ref = doc.ref.collection('likes').doc(user.uid);
+    var u = freshUser() || user;
+    var ref = doc.ref.collection('likes').doc(u.uid);
     if (btn.classList.contains('tm-on')) {
       ref.delete().catch(fail);
     } else {
-      var data = {
-        uid: user.uid, name: user.displayName || 'Member', email: user.email || '',
+      writeWithRetry({
+        uid: u.uid, name: u.displayName || 'Member', email: u.email || '',
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
-      };
-      ref.set(data).catch(function (e) {
-        if (e && e.code === 'permission-denied') {
-          var retry = Object.assign({}, data);
-          delete retry.email;
-          return ref.set(retry);
-        }
-        throw e;
-      }).catch(fail);
+      }, function (v) { return ref.set(v); }).catch(fail);
     }
   }
 
@@ -529,11 +536,12 @@
       submit.disabled = true;
       status.className = 'tm-c-status tm-ok';
       status.textContent = '⏳ reply পাঠানো হচ্ছে…';
+      var u = freshUser() || user;
       addCommentDoc({
-        uid: user.uid,
-        name: user.displayName || 'Member',
-        email: user.email || '',
-        photo: user.photoURL || '',
+        uid: u.uid,
+        name: u.displayName || 'Member',
+        email: u.email || '',
+        photo: u.photoURL || '',
         text: text.slice(0, 1000),
         parentId: rootId,
         replyToName: d.name || 'Member',
@@ -562,7 +570,7 @@
     var body = el('div', 'tm-c-body');
     var head = el('div', 'tm-c-head');
     head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
-    head.appendChild(badgeNode(d.email));
+    head.appendChild(badgeNode(d.email, null, d.badge));
     head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
     if (user && (d.uid === user.uid || isAdminEmail(user.email))) {
       var del = el('button', 'tm-c-del', 'মুছে ফেলো');
@@ -670,7 +678,7 @@
       liked = false;
       snap.forEach(function (doc) {
         var d = doc.data();
-        if (d.name) names.push((isAdminEmail(d.email) ? '👑 ' : '') + d.name);
+        if (d.name) names.push(((isAdminEmail(d.email) || d.badge === 'admin') ? '👑 ' : '') + d.name);
         if (user && doc.id === user.uid) liked = true;
       });
       likeBtn.textContent = '❤️ Member Like · ' + bnNum(snap.size);
@@ -682,12 +690,13 @@
   }
   function toggleLike() {
     if (!requireLogin()) return;
-    var ref = db.collection('posts').doc(slug).collection('likes').doc(user.uid);
+    var u = freshUser() || user;
+    var ref = db.collection('posts').doc(slug).collection('likes').doc(u.uid);
     if (liked) ref.delete().catch(fail);
-    else ref.set({
-      uid: user.uid, name: user.displayName || 'Member', email: user.email || '', photo: user.photoURL || '',
+    else writeWithRetry({
+      uid: u.uid, name: u.displayName || 'Member', email: u.email || '', photo: u.photoURL || '',
       ts: window.firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(fail);
+    }, function (v) { return ref.set(v); }).catch(fail);
   }
 
   function listenBookmark() {
