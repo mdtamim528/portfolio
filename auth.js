@@ -1,7 +1,8 @@
 /* TAMIM 528 World — Google login, profile display only (google-login-20261230)
    Firebase Auth (free Spark). No gating, no Firestore, no extra data collection.
    Drawer Admin Panel link for Tamim's own Gmail only (drawer-admin-20261230).
-   Login popup only, same page, no redirect (auth-popup-20261230). */
+   Login popup only, same page, no redirect (auth-popup-20261230).
+   Logout asks first with a polite please-stay modal (logout-confirm-20261230). */
 (function () {
   'use strict';
   if (window.__tamimAuthLoaded) return;
@@ -34,6 +35,20 @@
     '.tamim-auth-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:1200;max-width:90vw;padding:11px 18px;border-radius:999px;background:#17251f;color:#fff;font-size:.88rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}',
     '.tamim-auth-toast.tamim-auth-show{opacity:1;transform:translate(-50%,0)}',
     '.tamim-auth-logout{width:100%;height:36px;border:0;border-radius:999px;background:var(--brand,#0b6e4f);color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}',
+    '.tamim-logout-backdrop{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,25,19,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s}',
+    '.tamim-logout-backdrop.tamim-logout-show{opacity:1}',
+    '.tamim-logout-card{width:min(400px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:26px 24px 22px;border-radius:22px;border:1px solid var(--line,#d7e3dc);background:var(--surface,#fff);color:var(--ink,#17251f);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(14px) scale(.97);transition:transform .22s}',
+    '.tamim-logout-show .tamim-logout-card{transform:none}',
+    '.tamim-logout-emoji{font-size:2.6rem;line-height:1;margin-bottom:10px}',
+    '.tamim-logout-title{font-size:1.28rem;font-weight:900;line-height:1.35;margin:0 0 10px}',
+    '.tamim-logout-text{font-size:.94rem;line-height:1.75;opacity:.88;margin:0 0 14px}',
+    '.tamim-logout-benefits{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 20px;padding:0;list-style:none}',
+    '.tamim-logout-benefits li{padding:5px 11px;border-radius:999px;border:1px solid var(--line,#d7e3dc);font-size:.8rem;font-weight:700}',
+    '.tamim-logout-stay{width:100%;min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--brand,#0b6e4f),var(--brand-2,#12b76a));color:#fff;font:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 10px 24px -10px var(--brand,#0b6e4f)}',
+    '.tamim-logout-stay:hover{filter:brightness(1.07)}',
+    '.tamim-logout-yes{width:100%;min-height:42px;margin-top:10px;border:0;border-radius:999px;background:transparent;color:inherit;opacity:.62;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}',
+    '.tamim-logout-yes:hover{opacity:.9;text-decoration:underline}',
+    '.tamim-logout-card button:focus-visible{outline:3px solid var(--brand-2,#12b76a);outline-offset:2px}',
     '.tamim-drawer-admin{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:13px 14px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,var(--brand,#0b6e4f),var(--brand-2,#12b76a));color:#fff;text-decoration:none;font-weight:800;font-size:1rem;line-height:1.25;box-shadow:0 8px 20px -10px var(--brand,#0b6e4f)}',
     '.tamim-drawer-admin:hover{filter:brightness(1.07)}',
     '.tamim-drawer-admin small{display:block;font-size:.76rem;font-weight:600;opacity:.88}',
@@ -53,6 +68,71 @@
   }
 
   var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
+
+  /* Logout confirmation (logout-confirm-20261230): a polite please-stay
+     request first — signOut only after the explicit "হ্যাঁ, Logout করো".
+     Esc / backdrop / "না, থাকছি" all mean stay. */
+  var logoutOpen = false;
+  function confirmLogout() {
+    if (logoutOpen) return;
+    logoutOpen = true;
+    var name = (currentUser && currentUser.displayName) || '';
+    var backdrop = el('div', 'tamim-logout-backdrop');
+    var card = el('div', 'tamim-logout-card');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-label', 'Logout confirmation');
+    card.appendChild(el('div', 'tamim-logout-emoji', '🥺'));
+    card.appendChild(el('h2', 'tamim-logout-title', 'সত্যিই চলে যাবেন?'));
+    card.appendChild(el('p', 'tamim-logout-text',
+      (name ? name + ', ' : '') +
+      'খুব বিনীতভাবে অনুরোধ করছি — দয়া করে Logout করবেন না, আমাদের সঙ্গেই থাকুন। ' +
+      'আপনি Login থাকলেই TAMIM 528 World-এর সব সুবিধা পাবেন:'));
+    var benefits = el('ul', 'tamim-logout-benefits');
+    ['💬 Comment ও Reply', '❤️ Like', '🔖 প্রিয় post', '📖 পড়া post-এর history']
+      .forEach(function (b) { benefits.appendChild(el('li', '', b)); });
+    card.appendChild(benefits);
+    var stay = el('button', 'tamim-logout-stay', 'না, থাকছি ❤️');
+    stay.type = 'button';
+    var yes = el('button', 'tamim-logout-yes', 'হ্যাঁ, Logout করো');
+    yes.type = 'button';
+    card.appendChild(stay);
+    card.appendChild(yes);
+    backdrop.appendChild(card);
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(function () { backdrop.classList.add('tamim-logout-show'); });
+    stay.focus();
+    function close() {
+      logoutOpen = false;
+      backdrop.classList.remove('tamim-logout-show');
+      setTimeout(function () { backdrop.remove(); }, 230);
+      document.removeEventListener('keydown', onKey, true);
+      if (btn) btn.focus();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      if (e.key === 'Tab') {
+        var first = stay, last = yes;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+    stay.addEventListener('click', function () {
+      close();
+      toast('❤️ ধন্যবাদ, আমাদের সঙ্গে থাকার জন্য!');
+    });
+    yes.addEventListener('click', function () {
+      close();
+      if (!auth) return;
+      auth.signOut().then(function () {
+        toast('Logout হয়েছে, আবার আসবেন আশা করি 🌿');
+      }).catch(function () {
+        toast('❌ Logout হয়নি — আবার চেষ্টা করুন।');
+      });
+    });
+  }
 
   /* Admin Panel link at the top of the blog drawer, only for Tamim's own
      Gmail. Hidden for every other user and when logged out. */
@@ -119,7 +199,8 @@
     out.type = 'button';
     out.addEventListener('click', function () {
       menu.hidden = true;
-      if (auth) auth.signOut().catch(function () {});
+      btn.setAttribute('aria-expanded', 'false');
+      confirmLogout();
     });
     menu.appendChild(out);
   }
