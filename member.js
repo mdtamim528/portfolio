@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230)
    Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -126,7 +126,20 @@
     '.tm-list-time{font-size:.75rem;opacity:.65;white-space:nowrap}',
     '.tm-remove{border:0;background:none;color:#c0392b;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}',
     '.tm-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:1100;max-width:90vw;padding:11px 18px;border-radius:999px;background:#17251f;color:#fff;font-size:.88rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center}',
-    '.tm-toast.tm-show{opacity:1;transform:translate(-50%,0)}'
+    '.tm-toast.tm-show{opacity:1;transform:translate(-50%,0)}',
+    /* Post bottom share card: like/bookmark/member-like/share/prev-next in one card (2026-12-30) */
+    '.tm-share-card{box-sizing:border-box;text-align:center}',
+    '.tm-share-card .react-invite{margin:0 auto 12px;padding:0;font-size:.92rem;line-height:1.55;color:var(--ink-soft,#3d5550)}',
+    '.tm-react-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}',
+    '.tm-react-row .like-btn,.tm-react-row .dislike-btn{padding:11px 24px;font-size:1.02rem;min-height:46px}',
+    '.tm-share-card .tm-bar{margin:12px auto 0;padding:0;max-width:none}',
+    '.tm-share-card .tm-like-names{color:var(--ink-soft,#3d5550);opacity:1;margin-top:2px}',
+    '.tm-share-divider{border:0;border-top:1px solid var(--line,#dde7e3);margin:18px 0 16px}',
+    '.tm-share-card h4{margin:0 0 14px}',
+    '.tm-nav-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#dde7e3)}',
+    '.tm-nav-row .nav-post-btn{min-height:44px;box-sizing:border-box;justify-content:center}',
+    '.tm-nav-row .next-post-btn{margin-left:auto}',
+    '@media(max-width:640px){.tm-share-card{padding:16px 12px}.tm-react-row .like-btn,.tm-react-row .dislike-btn{flex:1 1 140px;justify-content:center;padding:11px 10px;font-size:.98rem}.tm-share-card .tm-bar .tm-btn{flex:1 1 140px;justify-content:center}.tm-nav-row .nav-post-btn{flex:1 1 0;padding:11px 8px;font-size:.9rem;text-align:center}.tm-share-card .share-row a,.tm-share-card .share-row button{flex:1 1 30%;justify-content:center;padding:10px 8px}}'
   ].join('\n');
 
   function loadScript(src) {
@@ -310,7 +323,34 @@
     bar.appendChild(bookmarkBtn);
     bar.appendChild(likeBtn);
     bar.appendChild(likeNames);
-    likeBox.parentNode.insertBefore(bar, likeBox.nextSibling);
+
+    var share = document.querySelector('.share-box');
+    if (share) {
+      /* One tidy card: invite, like/dislike, bookmark + member like,
+         divider, share heading + buttons, prev/next at the bottom.
+         Existing nodes are moved, so handlers/counts/links stay intact. */
+      share.classList.add('tm-share-card');
+      var heading = share.querySelector('h4');
+      var invite = document.querySelector('.react-invite');
+      if (invite) share.insertBefore(invite, heading);
+      var reactRow = el('div', 'tm-react-row');
+      var reactBtns = likeBox.querySelectorAll('.like-btn,.dislike-btn');
+      reactBtns.forEach(function (b) { reactRow.appendChild(b); });
+      share.insertBefore(reactRow, heading);
+      share.insertBefore(bar, heading);
+      var divider = el('hr', 'tm-share-divider');
+      share.insertBefore(divider, heading);
+      var navRow = el('div', 'tm-nav-row');
+      var navBtns = likeBox.querySelectorAll('.nav-post-btn');
+      navBtns.forEach(function (b) {
+        if (/পরের/.test(b.textContent)) b.classList.add('next-post-btn');
+        navRow.appendChild(b);
+      });
+      if (navBtns.length) share.appendChild(navRow);
+      likeBox.remove();
+    } else {
+      likeBox.parentNode.insertBefore(bar, likeBox.nextSibling);
+    }
 
     var section = el('section', 'tm-comments');
     section.setAttribute('aria-label', 'মন্তব্য');
@@ -320,7 +360,6 @@
     section.appendChild(commentList);
     commentFormWrap = el('div');
     section.appendChild(commentFormWrap);
-    var share = document.querySelector('.share-box');
     var anchor = share || bar;
     anchor.parentNode.insertBefore(section, anchor.nextSibling);
     renderCommentForm();
