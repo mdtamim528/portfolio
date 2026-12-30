@@ -2,7 +2,8 @@
    Firebase Auth (free Spark). No gating, no Firestore, no extra data collection.
    Drawer Admin Panel link for Tamim's own Gmail only (drawer-admin-20261230).
    Login popup only, same page, no redirect (auth-popup-20261230).
-   Logout asks first with a polite please-stay modal (logout-confirm-20261230). */
+   Logout asks first with a polite please-stay modal (logout-confirm-20261230).
+   Top bar shows avatar + badge icon only, no name/label (topbar-badge-icon-20261230). */
 (function () {
   'use strict';
   if (window.__tamimAuthLoaded) return;
@@ -24,7 +25,7 @@
     '.tamim-auth-btn:hover{border-color:var(--brand,#0b6e4f)}',
     '.tamim-auth-btn:disabled{opacity:.6;cursor:wait}',
     '.tamim-auth-g{flex:0 0 auto;display:block}',
-    '.tamim-auth-profile{padding:0 10px 0 4px;gap:7px}',
+    '.tamim-auth-profile{padding:0 7px 0 4px;gap:5px}',
     '.tamim-auth-photo{width:27px;height:27px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block}',
     '.tamim-auth-initial{width:27px;height:27px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--brand,#0b6e4f);color:#fff;font-size:.85rem;font-weight:800}',
     '.tamim-auth-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
@@ -192,7 +193,7 @@
     } else {
       btn.appendChild(el('span', 'tamim-auth-initial', name.charAt(0).toUpperCase()));
     }
-    btn.appendChild(el('span', 'tamim-auth-name', name));
+    /* top bar: avatar only here; member.js adds badge icon. Name+badge label live in dropdown. */
     menu.appendChild(el('div', 'tamim-auth-menu-name', name));
     if (currentUser.email) menu.appendChild(el('div', 'tamim-auth-menu-email', currentUser.email));
     var out = el('button', 'tamim-auth-logout', 'Logout');

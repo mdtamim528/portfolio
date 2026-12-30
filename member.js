@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230 auth-popup-20261230 special-badge-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230 auth-popup-20261230 special-badge-20261230 topbar-badge-icon-20261230)
    Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -89,21 +89,23 @@
     }
     return refreshToken().then(function () { return go(0); });
   }
-  function badgeNode(email, extraCls, badgeField) {
+  function badgeNode(email, extraCls, badgeField, iconOnly) {
     var admin = isAdminEmail(email) || badgeField === 'admin';
-    return el('span', 'tm-badge' + (admin ? ' tm-badge-admin' : '') + (extraCls ? ' ' + extraCls : ''),
-      admin ? '👑 Admin' : '⭐ Member');
+    var n = el('span', 'tm-badge' + (admin ? ' tm-badge-admin' : '') + (iconOnly ? ' tm-badge-icon' : '') + (extraCls ? ' ' + extraCls : ''),
+      iconOnly ? (admin ? '👑' : '⭐') : (admin ? '👑 Admin' : '⭐ Member'));
+    if (iconOnly) { n.title = admin ? 'Admin' : 'Member'; n.setAttribute('aria-label', n.title); }
+    return n;
   }
-  function syncBadge(parent, email, extraCls) {
+  function syncBadge(parent, email, extraCls, iconOnly) {
     if (!parent) return;
-    var want = badgeNode(email, extraCls);
+    var want = badgeNode(email, extraCls, null, iconOnly);
     var cur = parent.querySelector('.tm-badge:not(.tm-special-badge)');
     if (!cur) { parent.appendChild(want); }
     else if (cur.textContent !== want.textContent || cur.className !== want.className) cur.replaceWith(want);
-    syncSpecialBadge(parent, email);
+    syncSpecialBadge(parent, email, iconOnly);
   }
 
-  /* Special badges assigned by Tamim in admin panel (special-badge-20261230).
+  /* Special badges assigned by Tamim in admin panel (special-badge-20261230 topbar-badge-icon-20261230).
      Stored on users/{uid}.specialBadge + public badges/{uid} mirror so every
      visitor can see them; also snapshotted into new comments/likes. */
   var mySpecial = null;
@@ -111,19 +113,20 @@
   function validSpecial(sb) {
     return !!(sb && typeof sb.label === 'string' && sb.label.trim());
   }
-  function specialBadgeNode(sb, extraCls) {
-    var n = el('span', 'tm-badge tm-special-badge' + (extraCls ? ' ' + extraCls : ''),
-      ((sb.emoji || '🎖️') + ' ' + sb.label).trim());
+  function specialBadgeNode(sb, extraCls, iconOnly) {
+    var n = el('span', 'tm-badge tm-special-badge' + (iconOnly ? ' tm-badge-icon' : '') + (extraCls ? ' ' + extraCls : ''),
+      iconOnly ? (sb.emoji || '🎖️') : ((sb.emoji || '🎖️') + ' ' + sb.label).trim());
+    if (iconOnly) { n.title = sb.label; n.setAttribute('aria-label', sb.label); }
     if (sb.color && /^#[0-9a-fA-F]{3,8}$/.test(sb.color)) n.style.background = sb.color;
     return n;
   }
-  function syncSpecialBadge(parent, email) {
+  function syncSpecialBadge(parent, email, iconOnly) {
     var cur = parent.querySelector('.tm-special-badge');
     var sb = (user && email && String(email).toLowerCase() === String(user.email || '').toLowerCase()) ? mySpecial : null;
     if (!validSpecial(sb)) { if (cur) cur.remove(); return; }
-    var want = specialBadgeNode(sb);
+    var want = specialBadgeNode(sb, iconOnly ? 'tm-badge-inbtn' : null, iconOnly);
     if (!cur) parent.appendChild(want);
-    else if (cur.textContent !== want.textContent) cur.replaceWith(want);
+    else if (cur.textContent !== want.textContent || cur.className !== want.className) cur.replaceWith(want);
   }
   function fetchSpecial(uid) {
     if (!uid || !db) return Promise.resolve(null);
@@ -147,7 +150,7 @@
     '.tm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;white-space:nowrap;line-height:1.5}',
     '.tm-special-badge{background:#7c3aed;color:#fff;box-shadow:0 1px 6px rgba(124,58,237,.4)}',
     '.tm-badge-admin{background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;box-shadow:0 1px 6px rgba(225,29,72,.45)}',
-    '@media(max-width:640px){.tm-badge-inbtn{display:none}}',
+    '.tm-badge-icon{padding:2px 6px;font-size:.8rem;line-height:1.35}',
     '.tm-menu-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line,#d7e3dc);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
     '.tm-menu-item:hover{border-color:var(--brand,#0b6e4f)}',
     '.tm-menu-badge{margin:0 0 10px}',
@@ -283,7 +286,11 @@
     var wrap = document.querySelector('.tamim-auth');
     if (!wrap || !user) return;
     var btn = wrap.querySelector('.tamim-auth-profile');
-    if (btn) syncBadge(btn, user.email, 'tm-badge-inbtn');
+    if (btn) {
+      var nameEl = btn.querySelector('.tamim-auth-name');
+      if (nameEl) nameEl.remove();
+      syncBadge(btn, user.email, 'tm-badge-inbtn', true);
+    }
     var menu = wrap.querySelector('.tamim-auth-menu');
     if (menu && !menu.querySelector('.tm-menu-item')) {
       var badgeRow = el('div', 'tm-menu-badge');
