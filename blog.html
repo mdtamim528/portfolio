@@ -2834,16 +2834,38 @@ html.splash-show #splash528{display:flex}
       var nav=document.querySelector('.pagination');
       if(!nav&&sec){nav=document.createElement('div');nav.className='pagination';sec.after(nav);}
       if(nav){
+        /* pagination-arrows-20261230: first/prev, windowed numbers, next/last */
         nav.innerHTML='';
         nav.style.display=pages>1?'':'none';
-        for(var i=0;i<pages;i++){
-          (function(i){
-            var b=document.createElement('button');b.type='button';b.textContent=i+1;
-            if(i===blogPage)b.className='cur';
-            b.addEventListener('click',function(){blogPage=i;applyBlog(true);if(sec)sec.scrollIntoView({behavior:'smooth'});});
-            nav.appendChild(b);
-          })(i);
+        nav.setAttribute('role','navigation');
+        nav.setAttribute('aria-label','পোস্টের পেজ');
+        var bnD={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+        function bn(n){return String(n).replace(/[0-9]/g,function(d){return bnD[d];});}
+        function go(i){blogPage=Math.max(0,Math.min(pages-1,i));applyBlog(true);if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});}
+        function mkBtn(html,label,target,disabled,cls){
+          var b=document.createElement('button');b.type='button';b.innerHTML=html;
+          b.setAttribute('aria-label',label);b.title=label;
+          if(cls)b.className=cls;
+          if(disabled){b.disabled=true;b.setAttribute('aria-disabled','true');}
+          else b.addEventListener('click',function(){go(target);});
+          nav.appendChild(b);return b;
         }
+        function mkDots(){var sp=document.createElement('span');sp.className='pg-dots';sp.textContent='…';sp.setAttribute('aria-hidden','true');nav.appendChild(sp);}
+        mkBtn('⏮ <span class="pg-label">প্রথম</span>','প্রথম পেজে যান',0,blogPage===0,'pg-nav');
+        mkBtn('⬅ <span class="pg-label">আগের</span>','আগের পেজে যান',blogPage-1,blogPage===0,'pg-nav');
+        var winStart=Math.max(0,blogPage-2),winEnd=Math.min(pages-1,blogPage+2),shown={};
+        function mkNum(i){
+          if(shown[i])return;shown[i]=true;
+          var b=mkBtn(bn(i+1),'পেজ '+bn(i+1),i,false,i===blogPage?'cur':'');
+          if(i===blogPage)b.setAttribute('aria-current','page');
+        }
+        mkNum(0);
+        if(winStart>1)mkDots();
+        for(var i=winStart;i<=winEnd;i++)mkNum(i);
+        if(winEnd<pages-2)mkDots();
+        mkNum(pages-1);
+        mkBtn('<span class="pg-label">পরের</span> ➡','পরের পেজে যান',blogPage+1,blogPage>=pages-1,'pg-nav');
+        mkBtn('<span class="pg-label">শেষ</span> ⏭','শেষ পেজে যান',pages-1,blogPage>=pages-1,'pg-nav');
       }
     }
     window.__applyBlog=applyBlog;
@@ -2891,10 +2913,23 @@ html.splash-show #splash528{display:flex}
 </script>
 
 <style>
-.pagination{display:flex;gap:8px;justify-content:center;margin:26px 0;flex-wrap:wrap}
-.pagination button{min-width:42px;height:42px;border-radius:12px;border:2px solid #1d1b2f;
-  background:#fff;font-weight:900;cursor:pointer;font-size:1rem}
-.pagination button.cur{background:#00a651;color:#fff}
+/* pagination-arrows-20261230 */
+.pagination{display:flex;gap:8px;justify-content:center;align-items:center;margin:26px 0;flex-wrap:wrap;padding:0 8px}
+.pagination button{min-width:42px;height:42px;padding:0 10px;border-radius:12px;border:2px solid #1d1b2f;
+  background:#fff;color:#111827;font-weight:900;cursor:pointer;font-size:1rem;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:transform .15s,background .15s}
+.pagination button:hover:not(:disabled):not(.cur){background:#e6f6ee;transform:translateY(-1px)}
+.pagination button.cur{background:#00a651;color:#fff;border-color:#00a651;cursor:default}
+.pagination button:disabled{opacity:.38;cursor:not-allowed}
+.pagination .pg-dots{font-weight:900;font-size:1.1rem;padding:0 2px;align-self:center}
+:root[data-theme="dark"] .pagination button:not(.cur){background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .pagination button:hover:not(:disabled):not(.cur){background:var(--softbg)}
+:root[data-theme="dark"] .pagination .pg-dots{color:var(--ink)}
+@media(max-width:560px){
+  .pagination{gap:5px}
+  .pagination button{min-width:36px;height:38px;padding:0 7px;font-size:.92rem;border-radius:10px}
+  .pagination .pg-label{display:none}
+}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{if(window.__applyBlog)window.__applyBlog();});
