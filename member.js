@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230 auth-popup-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230 auth-popup-20261230 special-badge-20261230)
    Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -97,13 +97,55 @@
   function syncBadge(parent, email, extraCls) {
     if (!parent) return;
     var want = badgeNode(email, extraCls);
-    var cur = parent.querySelector('.tm-badge');
-    if (!cur) { parent.appendChild(want); return; }
-    if (cur.textContent !== want.textContent || cur.className !== want.className) cur.replaceWith(want);
+    var cur = parent.querySelector('.tm-badge:not(.tm-special-badge)');
+    if (!cur) { parent.appendChild(want); }
+    else if (cur.textContent !== want.textContent || cur.className !== want.className) cur.replaceWith(want);
+    syncSpecialBadge(parent, email);
+  }
+
+  /* Special badges assigned by Tamim in admin panel (special-badge-20261230).
+     Stored on users/{uid}.specialBadge + public badges/{uid} mirror so every
+     visitor can see them; also snapshotted into new comments/likes. */
+  var mySpecial = null;
+  var specialCache = {};
+  function validSpecial(sb) {
+    return !!(sb && typeof sb.label === 'string' && sb.label.trim());
+  }
+  function specialBadgeNode(sb, extraCls) {
+    var n = el('span', 'tm-badge tm-special-badge' + (extraCls ? ' ' + extraCls : ''),
+      ((sb.emoji || '🎖️') + ' ' + sb.label).trim());
+    if (sb.color && /^#[0-9a-fA-F]{3,8}$/.test(sb.color)) n.style.background = sb.color;
+    return n;
+  }
+  function syncSpecialBadge(parent, email) {
+    var cur = parent.querySelector('.tm-special-badge');
+    var sb = (user && email && String(email).toLowerCase() === String(user.email || '').toLowerCase()) ? mySpecial : null;
+    if (!validSpecial(sb)) { if (cur) cur.remove(); return; }
+    var want = specialBadgeNode(sb);
+    if (!cur) parent.appendChild(want);
+    else if (cur.textContent !== want.textContent) cur.replaceWith(want);
+  }
+  function fetchSpecial(uid) {
+    if (!uid || !db) return Promise.resolve(null);
+    if (uid in specialCache) return Promise.resolve(specialCache[uid]);
+    specialCache[uid] = null;
+    return db.collection('badges').doc(uid).get().then(function (doc) {
+      var sb = doc.exists ? doc.data() : null;
+      specialCache[uid] = validSpecial(sb) ? sb : null;
+      return specialCache[uid];
+    }).catch(function () { return null; });
+  }
+  function fillSpecialSlot(slot, uid, snapshot) {
+    if (validSpecial(snapshot)) { slot.replaceWith(specialBadgeNode(snapshot)); return; }
+    fetchSpecial(uid).then(function (sb) {
+      if (validSpecial(sb) && slot.isConnected) slot.replaceWith(specialBadgeNode(sb));
+      else if (slot.isConnected) slot.remove();
+    });
   }
 
   var css = [
     '.tm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;white-space:nowrap;line-height:1.5}',
+    '.tm-special-badge{background:#7c3aed;color:#fff;box-shadow:0 1px 6px rgba(124,58,237,.4)}',
     '.tm-badge-admin{background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;box-shadow:0 1px 6px rgba(225,29,72,.45)}',
     '@media(max-width:640px){.tm-badge-inbtn{display:none}}',
     '.tm-menu-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line,#d7e3dc);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
@@ -245,7 +287,7 @@
     var menu = wrap.querySelector('.tamim-auth-menu');
     if (menu && !menu.querySelector('.tm-menu-item')) {
       var badgeRow = el('div', 'tm-menu-badge');
-      badgeRow.appendChild(badgeNode(user.email));
+      badgeRow.appendChild(badgeNode(user.email)); syncSpecialBadge(badgeRow, user.email);
       var fav = el('button', 'tm-menu-item', '🔖 আমার প্রিয় post');
       fav.type = 'button';
       fav.addEventListener('click', function () { openPanel('fav'); });
@@ -289,6 +331,11 @@
     var b = badgeNode(user.email);
     b.style.marginTop = '5px';
     who.appendChild(b);
+    if (validSpecial(mySpecial)) {
+      var sbn = specialBadgeNode(mySpecial);
+      sbn.style.marginTop = '5px'; sbn.style.marginLeft = '6px';
+      who.appendChild(sbn);
+    }
     head.appendChild(who);
     var close = el('button', 'tm-close', '✕');
     close.type = 'button'; close.setAttribute('aria-label', 'বন্ধ করো');
@@ -458,7 +505,7 @@
       addCommentDoc({
         uid: u.uid,
         name: u.displayName || 'Member',
-        email: u.email || '',
+        email: u.email || '', specialBadge: validSpecial(mySpecial) ? mySpecial : null,
         photo: u.photoURL || '',
         text: text.slice(0, 1000),
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
@@ -499,7 +546,7 @@
       ref.delete().catch(fail);
     } else {
       writeWithRetry({
-        uid: u.uid, name: u.displayName || 'Member', email: u.email || '',
+        uid: u.uid, name: u.displayName || 'Member', email: u.email || '', specialBadge: validSpecial(mySpecial) ? mySpecial : null,
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
       }, function (v) { return ref.set(v); }).catch(fail);
     }
@@ -550,7 +597,7 @@
       addCommentDoc({
         uid: u.uid,
         name: u.displayName || 'Member',
-        email: u.email || '',
+        email: u.email || '', specialBadge: validSpecial(mySpecial) ? mySpecial : null,
         photo: u.photoURL || '',
         text: text.slice(0, 1000),
         parentId: rootId,
@@ -581,6 +628,9 @@
     var head = el('div', 'tm-c-head');
     head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
     head.appendChild(badgeNode(d.email, null, d.badge));
+    var spSlot = el('span', 'tm-special-slot');
+    head.appendChild(spSlot);
+    fillSpecialSlot(spSlot, d.uid, d.specialBadge);
     head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
     if (user && (d.uid === user.uid || isAdminEmail(user.email))) {
       var del = el('button', 'tm-c-del', 'মুছে ফেলো');
@@ -681,14 +731,21 @@
     }));
   }
 
-  function listenLikes() {
-    var q = db.collection('posts').doc(slug).collection('likes');
-    unsubs.push(q.onSnapshot(function (snap) {
+  var lastLikesSnap = null;
+  function listenLikesRefresh() { if (lastLikesSnap) renderLikes(lastLikesSnap); }
+  function renderLikes(snap) {
+    lastLikesSnap = snap;
+    {
       var names = [];
       liked = false;
+      var needFetch = [];
       snap.forEach(function (doc) {
         var d = doc.data();
-        if (d.name) names.push(((isAdminEmail(d.email) || d.badge === 'admin') ? '👑 ' : '') + d.name);
+        if (d.name) {
+          var sp = validSpecial(d.specialBadge) ? d.specialBadge : specialCache[doc.id];
+          names.push(((isAdminEmail(d.email) || d.badge === 'admin') ? '👑 ' : (sp ? (sp.emoji || '🎖️') + ' ' : '')) + d.name);
+          if (!validSpecial(d.specialBadge) && !(doc.id in specialCache)) needFetch.push(doc.id);
+        }
         if (user && doc.id === user.uid) liked = true;
       });
       likeBtn.textContent = '❤️ Member Like · ' + bnNum(snap.size);
@@ -696,7 +753,14 @@
       if (!snap.size) likeNames.textContent = '';
       else if (names.length <= 3) likeNames.textContent = names.join(', ') + ' like করেছেন';
       else likeNames.textContent = names.slice(0, 3).join(', ') + ' সহ ' + bnNum(snap.size) + ' জন like করেছেন';
-    }, function (e) { console.warn('[member]', e); }));
+      if (needFetch.length) Promise.all(needFetch.map(fetchSpecial)).then(function () {
+        if (needFetch.some(function (id) { return validSpecial(specialCache[id]); })) listenLikesRefresh();
+      });
+    }
+  }
+  function listenLikes() {
+    var q = db.collection('posts').doc(slug).collection('likes');
+    unsubs.push(q.onSnapshot(renderLikes, function (e) { console.warn('[member]', e); }));
   }
   function toggleLike() {
     if (!requireLogin()) return;
@@ -704,7 +768,7 @@
     var ref = db.collection('posts').doc(slug).collection('likes').doc(u.uid);
     if (liked) ref.delete().catch(fail);
     else writeWithRetry({
-      uid: u.uid, name: u.displayName || 'Member', email: u.email || '', photo: u.photoURL || '',
+      uid: u.uid, name: u.displayName || 'Member', email: u.email || '', specialBadge: validSpecial(mySpecial) ? mySpecial : null, photo: u.photoURL || '',
       ts: window.firebase.firestore.FieldValue.serverTimestamp()
     }, function (v) { return ref.set(v); }).catch(fail);
   }
@@ -759,11 +823,20 @@
 
   function onUser(u) {
     user = u;
+    if (!u) mySpecial = null;
     saveProfile();
     unsubs.forEach(function (f) { try { f(); } catch (e) {} });
     unsubs = [];
     commentLikeUnsubs.forEach(function (f) { try { f(); } catch (e) {} });
     commentLikeUnsubs = [];
+    if (u && db) {
+      unsubs.push(db.collection('users').doc(u.uid).onSnapshot(function (doc) {
+        var sb = doc.exists ? doc.data().specialBadge : null;
+        mySpecial = validSpecial(sb) ? sb : null;
+        specialCache[u.uid] = mySpecial;
+        decorateAuth();
+      }, function () {}));
+    }
     decorateAuth();
     if (slug) {
       renderCommentForm();

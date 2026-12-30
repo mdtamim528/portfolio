@@ -162,7 +162,12 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 .modal-back{background:rgba(3,10,8,.72)}
 ::selection{background:rgba(46,230,168,.35)}
 
-/* admin-comments-members-20261230 */
+/* admin-comments-members-20261230 special-badge-20261230 */
+.fb-special{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;color:#fff;font-size:.68rem;font-weight:800;vertical-align:2px;margin-left:4px}
+.fb-badge-edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fb-badge-edit select,.fb-badge-edit input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:.86rem}
+.fb-badge-edit input{width:130px}
+.fb-badge-edit input.fb-emoji{width:56px;text-align:center}
 .tabs{flex-wrap:wrap}
 .tabs button{flex:1 1 30%}
 @media(min-width:980px){.tabs button{flex:none}}
@@ -277,7 +282,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 
   <section id="membersView" class="card hidden">
     <h2>👥 Members</h2>
-    <p>Google দিয়ে login করা member-দের তালিকা। কাউকে block/ban করতে হলে Firebase console থেকে করতে হবে।</p>
+    <p>Google দিয়ে login করা member-দের তালিকা। যাকে খুশি category অনুযায়ী special badge দিতে পারো — badge বেছে Save চাপলেই তার নামের পাশে blog-এ দেখাবে। কাউকে block/ban করতে হলে Firebase console থেকে করতে হবে।</p>
     <div id="membersGate"></div>
     <div id="membersBody" class="hidden">
       <input type="search" id="memberSearch" placeholder="🔍 নাম বা email দিয়ে খুঁজো...">
@@ -1066,6 +1071,23 @@ var FB_CONFIG = {
 var FB_SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 var FB_ADMIN_EMAIL='tamimtalukdar663@gmail.com';
 function fbBadge(email){return (email&&String(email).toLowerCase()===FB_ADMIN_EMAIL)?'<span class="fb-badge fb-badge-admin">👑 Admin</span>':'<span class="fb-badge">⭐ Member</span>';} /* admin-badge-20261230 */
+var FB_SPECIAL_BADGES=[
+ {key:'vip',emoji:'🌟',label:'VIP Member',color:'#7c3aed'},
+ {key:'top',emoji:'🏆',label:'Top Contributor',color:'#b45309'},
+ {key:'premium',emoji:'💎',label:'Premium',color:'#0284c7'},
+ {key:'writer',emoji:'✍️',label:'Writer',color:'#0b6e4f'},
+ {key:'special',emoji:'🎖️',label:'Special',color:'#e11d48'}
+]; /* special-badge-20261230 */
+function fbSpecialChip(sb){
+  if(!sb||!sb.label)return '';
+  var color=/^#[0-9a-fA-F]{3,8}$/.test(sb.color||'')?sb.color:'#7c3aed';
+  return '<span class="fb-special" style="background:'+color+'">'+esc(((sb.emoji||'🎖️')+' '+sb.label).trim())+'</span>';
+}
+function fbSpecialKey(sb){
+  if(!sb||!sb.label)return '';
+  for(var i=0;i<FB_SPECIAL_BADGES.length;i++){var b=FB_SPECIAL_BADGES[i];if(b.label===sb.label&&b.emoji===sb.emoji)return b.key;}
+  return 'custom';
+}
 var fbAuth=null,fbDb=null,fbUser=null,fbPromise=null;
 var commentsCache=[],membersCache=[];
 function fbLoadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -1212,12 +1234,65 @@ function renderMembers(q){
     return (r.data.name||'').toLowerCase().indexOf(q)>=0||(r.data.email||'').toLowerCase().indexOf(q)>=0;
   });
   $('memberList').innerHTML=list.map(function(r){
+    var i=membersCache.indexOf(r);
+    var sb=r.data.specialBadge||null;
+    var key=fbSpecialKey(sb);
+    var isAdmin=r.data.email&&String(r.data.email).toLowerCase()===FB_ADMIN_EMAIL;
+    var opts='<option value="">— Special badge নেই —</option>'+FB_SPECIAL_BADGES.map(function(b){
+      return '<option value="'+b.key+'"'+(key===b.key?' selected':'')+'>'+b.emoji+' '+esc(b.label)+'</option>';
+    }).join('')+'<option value="custom"'+(key==='custom'?' selected':'')+'>✏️ নিজের মতো (Custom)</option>';
+    var editor=isAdmin
+      ? '<div class="fb-meta" style="margin-top:8px">👑 তুমি নিজে Admin, তোমার badge সবচেয়ে উপরে।</div>'
+      : '<div class="fb-badge-edit"><select data-badge-sel="'+i+'" aria-label="Special badge বেছে নাও">'+opts+'</select>'+
+        '<input class="fb-emoji" data-badge-emoji="'+i+'" maxlength="4" placeholder="🎖️" value="'+escAttr(key==='custom'?(sb.emoji||''):'')+'"'+(key==='custom'?'':' style="display:none"')+'>'+
+        '<input data-badge-label="'+i+'" maxlength="30" placeholder="Badge-এর নাম" value="'+escAttr(key==='custom'?(sb.label||''):'')+'"'+(key==='custom'?'':' style="display:none"')+'>'+
+        '<button class="btn small" type="button" data-badge-save="'+i+'">💾 Badge Save করো</button></div>';
     return '<div class="fb-item">'+fbAvatar(r.data.photo,r.data.name)+
-    '<div class="fb-main"><span class="fb-name">'+esc(r.data.name||'Member')+'</span> '+fbBadge(r.data.email)+
+    '<div class="fb-main"><span class="fb-name">'+esc(r.data.name||'Member')+'</span> '+fbBadge(r.data.email)+fbSpecialChip(sb)+
     '<div class="fb-meta">'+esc(r.data.email||'')+'</div>'+
-    '<div class="fb-meta">Join: '+esc(fbFmtTs(r.data.joined))+' • শেষ দেখা: '+esc(fbFmtTs(r.data.lastSeen))+'</div>'+
-    '<div class="fb-counts"><span class="badge">🔖 প্রিয় '+bnNum(r.bookmarks||0)+'</span><span class="badge">📖 পড়া '+bnNum(r.reads||0)+'</span></div></div></div>';
+    '<div class="fb-meta">Join: '+esc(fbFmtTs(r.data.joined))+' \u2022 শেষ দেখা: '+esc(fbFmtTs(r.data.lastSeen))+'</div>'+
+    '<div class="fb-counts"><span class="badge">🔖 প্রিয় '+bnNum(r.bookmarks||0)+'</span><span class="badge">📖 পড়া '+bnNum(r.reads||0)+'</span></div>'+editor+'</div></div>';
   }).join('')||'<div class="empty-state"><span class="big">👥</span>'+(membersCache.length?'খুঁজে কোনো member পাওয়া যায়নি।':'এখনো কোনো member নেই। কেউ Google দিয়ে login করলেই এখানে দেখা যাবে।')+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-badge-sel]'),function(sel){
+    sel.addEventListener('change',function(){
+      var i=sel.getAttribute('data-badge-sel');
+      var custom=sel.value==='custom';
+      document.querySelector('[data-badge-emoji="'+i+'"]').style.display=custom?'':'none';
+      document.querySelector('[data-badge-label="'+i+'"]').style.display=custom?'':'none';
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-badge-save]'),function(b){
+    b.addEventListener('click',function(){saveSpecialBadge(+b.getAttribute('data-badge-save'),b);});
+  });
+}
+function saveSpecialBadge(i,btn){
+  var r=membersCache[i];if(!r||!fbIsAdmin()||!fbDb)return;
+  var sel=document.querySelector('[data-badge-sel="'+i+'"]');
+  var val=sel?sel.value:'';
+  var sb=null;
+  if(val==='custom'){
+    var emoji=(document.querySelector('[data-badge-emoji="'+i+'"]').value||'🎖️').trim()||'🎖️';
+    var label=(document.querySelector('[data-badge-label="'+i+'"]').value||'').trim();
+    if(!label){toast('⚠️ Custom badge-এর নাম লেখো আগে','err');return;}
+    sb={emoji:emoji,label:label.slice(0,30),color:'#334155'};
+  }else if(val){
+    for(var k=0;k<FB_SPECIAL_BADGES.length;k++)if(FB_SPECIAL_BADGES[k].key===val){var b=FB_SPECIAL_BADGES[k];sb={emoji:b.emoji,label:b.label,color:b.color};}
+  }
+  btn.disabled=true;
+  var name=r.data.name||'Member';
+  fbDb.collection('users').doc(r.uid).set({specialBadge:sb},{merge:true}).then(function(){
+    /* Public mirror so every visitor sees the badge beside the name. */
+    var mirror=sb?fbDb.collection('badges').doc(r.uid).set(sb):fbDb.collection('badges').doc(r.uid).delete();
+    return mirror.then(function(){return true;}).catch(function(){return false;});
+  }).then(function(mirrored){
+    r.data.specialBadge=sb;
+    renderMembers($('memberSearch').value);
+    toast(sb?('✅ '+name+'-কে '+sb.emoji+' '+sb.label+' badge দেওয়া হয়েছে'+(mirrored?'':' (নতুন comment/like-এ দেখাবে)'))
+            :('✅ '+name+'-এর special badge সরিয়ে দেওয়া হয়েছে'),'ok');
+  }).catch(function(e){
+    btn.disabled=false;
+    toast('❌ Badge save হয়নি: '+e.message,'err');
+  });
 }
 $('memberSearch').addEventListener('input',function(){renderMembers(this.value);});
 
