@@ -161,6 +161,22 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 .toast.ok{background:#0b6e4f;color:#eafff5}
 .modal-back{background:rgba(3,10,8,.72)}
 ::selection{background:rgba(46,230,168,.35)}
+
+/* admin-comments-members-20261230 */
+.tabs{flex-wrap:wrap}
+.tabs button{flex:1 1 30%}
+@media(min-width:980px){.tabs button{flex:none}}
+.fb-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--surface)}
+.fb-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:var(--brand-soft)}
+.fb-avatar-init{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;font-weight:800}
+.fb-main{flex:1;min-width:0}
+.fb-name{font-weight:800;overflow-wrap:anywhere}
+.fb-meta{color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.fb-text{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.fb-badge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;vertical-align:2px}
+.fb-gate{text-align:center;padding:22px 10px}
+.fb-gate p{margin-bottom:14px}
+.fb-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 </style>
 </head>
 <body>
@@ -185,6 +201,8 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <button id="tabList" class="active" type="button">📚 সব Post</button>
     <button id="tabNew" type="button">✍️ নতুন Post</button>
     <button id="tabCats" type="button">🗂️ Category</button>
+    <button id="tabComments" type="button">💬 Comments</button>
+    <button id="tabMembers" type="button">👥 Members</button>
   </div>
 
   <section id="listView" class="card">
@@ -245,6 +263,28 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <div id="catList"></div>
   </section>
 
+  <section id="commentsView" class="card hidden">
+    <h2>💬 Comments</h2>
+    <p>সব post-এর সব comment এখানে দেখবে। খারাপ comment থাকলে Delete করে দিতে পারবে।</p>
+    <div id="commentsGate"></div>
+    <div id="commentsBody" class="hidden">
+      <input type="search" id="commentSearch" placeholder="🔍 নাম, comment বা post দিয়ে খুঁজো...">
+      <div id="commentsMsg"></div>
+      <div id="commentList"></div>
+    </div>
+  </section>
+
+  <section id="membersView" class="card hidden">
+    <h2>👥 Members</h2>
+    <p>Google দিয়ে login করা member-দের তালিকা। কাউকে block/ban করতে হলে Firebase console থেকে করতে হবে।</p>
+    <div id="membersGate"></div>
+    <div id="membersBody" class="hidden">
+      <input type="search" id="memberSearch" placeholder="🔍 নাম বা email দিয়ে খুঁজো...">
+      <div id="membersMsg"></div>
+      <div id="memberList"></div>
+    </div>
+  </section>
+
   <section id="rawView" class="card hidden">
     <h2>Raw HTML Edit</h2>
     <div class="notice warn">⚠️ এটা সরাসরি page-এর code। ভুল হলে page ভেঙে যেতে পারে। তবে আগের version GitHub-এর history-তে থাকে, ফেরত আনা যায়। বুঝে-শুনে বদলাও।</div>
@@ -276,7 +316,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 <div id="modalRoot"></div>
 <script>
 'use strict';
-/* admin-panel-20261229 admin-pro-20261229 */
+/* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 */
 var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
 var SITE='https://mdtamim528.github.io/portfolio/';
 var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি','প্রযুক্তি'];
@@ -597,15 +637,19 @@ $('logoutBtn').addEventListener('click',function(){
 });
 // tabs
 function showView(name){
-  ['listView','editorView','catsView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
+  ['listView','editorView','catsView','commentsView','membersView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
   $('tabList').classList.toggle('active',name==='listView');
   $('tabNew').classList.toggle('active',name==='editorView'&&!editingSlug);
   $('tabCats').classList.toggle('active',name==='catsView');
+  $('tabComments').classList.toggle('active',name==='commentsView');
+  $('tabMembers').classList.toggle('active',name==='membersView');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('tabList').addEventListener('click',function(){showView('listView');});
 $('tabNew').addEventListener('click',function(){startNew();});
 $('tabCats').addEventListener('click',function(){showView('catsView');renderCategories();});
+$('tabComments').addEventListener('click',function(){openComments();});
+$('tabMembers').addEventListener('click',function(){openMembers();});
 // post list
 function loadPosts(){
   msg('listMsg','<span class="spinner"></span>Post লোড হচ্ছে...','info');
@@ -1008,6 +1052,173 @@ $('deleteBtn').addEventListener('click',function(){
     loadPosts();
   });
 });
+
+/* admin-comments-members-20261230 : Firebase comments + members */
+var FB_CONFIG = {
+    apiKey: 'AIzaSyAexn9CdZVH044s2XJXXvHzkeNZe7w7-K0',
+    authDomain: 'tamim-528-world.firebaseapp.com',
+    projectId: 'tamim-528-world',
+    storageBucket: 'tamim-528-world.firebasestorage.app',
+    messagingSenderId: '35053880552',
+    appId: '1:35053880552:web:a9a1be71796b1b8d90755d'
+  };
+var FB_SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+var FB_ADMIN_EMAIL='tamimtalukdar663@gmail.com';
+var fbAuth=null,fbDb=null,fbUser=null,fbPromise=null;
+var commentsCache=[],membersCache=[];
+function fbLoadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function ensureFb(){
+  if(fbPromise)return fbPromise;
+  var chain=Promise.resolve();
+  if(!window.firebase)chain=chain.then(function(){return fbLoadScript(FB_SDK+'firebase-app-compat.js');});
+  chain=chain.then(function(){if(!window.firebase.auth)return fbLoadScript(FB_SDK+'firebase-auth-compat.js');})
+  .then(function(){if(!window.firebase.firestore)return fbLoadScript(FB_SDK+'firebase-firestore-compat.js');})
+  .then(function(){
+    if(!window.firebase.apps.length)window.firebase.initializeApp(FB_CONFIG);
+    fbAuth=window.firebase.auth();fbDb=window.firebase.firestore();
+    fbAuth.getRedirectResult().catch(function(){});
+    fbAuth.onAuthStateChanged(function(u){fbUser=u;renderFbGates();});
+  });
+  fbPromise=chain;
+  return fbPromise;
+}
+function fbIsAdmin(){return !!(fbUser&&fbUser.email===FB_ADMIN_EMAIL);}
+function fbLogin(){
+  ensureFb().then(function(){
+    var provider=new window.firebase.auth.GoogleAuthProvider();
+    return fbAuth.signInWithPopup(provider).catch(function(err){
+      if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/cancelled-popup-request'))return fbAuth.signInWithRedirect(provider);
+      if(err&&err.code==='auth/popup-closed-by-user')return;
+      throw err;
+    });
+  }).catch(function(e){toast('❌ Google login হয়নি: '+e.message,'err');});
+}
+function fbLogout(){if(fbAuth)fbAuth.signOut().then(function(){toast('Google থেকে Logout হয়ে গেছে','ok');});}
+function renderFbGate(gateId,bodyId){
+  var gate=$(gateId);
+  if(!fbUser){
+    $(bodyId).classList.add('hidden');
+    gate.innerHTML='<div class="fb-gate"><p>Comment আর member দেখতে তোমার Google account দিয়ে login করো।</p><button class="btn" type="button" data-fb-login>Google দিয়ে Login করো</button></div>';
+  }else if(!fbIsAdmin()){
+    $(bodyId).classList.add('hidden');
+    gate.innerHTML='<div class="fb-gate"><p>⛔ শুধু Tamim-এর জন্য। এই Google account ('+esc(fbUser.email||'')+') দিয়ে এখানে ঢোকা যাবে না।</p><button class="btn ghost" type="button" data-fb-logout>Google থেকে Logout করো</button></div>';
+  }else{
+    gate.innerHTML='<div class="row" style="justify-content:space-between;margin:6px 0 12px"><span class="badge">✅ '+esc(fbUser.email)+'</span><button class="btn ghost small" type="button" data-fb-logout>Google Logout</button></div>';
+    $(bodyId).classList.remove('hidden');
+  }
+  Array.prototype.forEach.call(gate.querySelectorAll('[data-fb-login]'),function(b){b.addEventListener('click',fbLogin);});
+  Array.prototype.forEach.call(gate.querySelectorAll('[data-fb-logout]'),function(b){b.addEventListener('click',fbLogout);});
+}
+function renderFbGates(){
+  renderFbGate('commentsGate','commentsBody');
+  renderFbGate('membersGate','membersBody');
+  if(fbIsAdmin()){
+    if(!$('commentsView').classList.contains('hidden'))loadComments();
+    if(!$('membersView').classList.contains('hidden'))loadMembers();
+  }
+}
+function fbFmtTs(ts){
+  if(!ts||!ts.toDate)return '—';
+  try{return ts.toDate().toLocaleString('bn-BD',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}
+  catch(e){return ts.toDate().toLocaleString();}
+}
+function fbAvatar(photo,name){
+  if(photo&&/^https:\/\//.test(photo))return '<img class="fb-avatar" src="'+escAttr(photo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
+  return '<span class="fb-avatar-init">'+esc((name||'?').charAt(0).toUpperCase())+'</span>';
+}
+function openComments(){showView('commentsView');ensureFb().then(renderFbGates).catch(function(e){msg('commentsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+function openMembers(){showView('membersView');ensureFb().then(renderFbGates).catch(function(e){msg('membersMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+function loadComments(){
+  if(!fbIsAdmin()||!fbDb)return;
+  msg('commentsMsg','<span class="spinner"></span>Comment লোড হচ্ছে...','info');
+  var q=fbDb.collectionGroup('comments').orderBy('ts','desc').limit(100);
+  q.get().catch(function(){return fbDb.collectionGroup('comments').limit(200).get();})
+  .then(function(snap){
+    commentsCache=[];
+    snap.forEach(function(doc){
+      var slug='';
+      try{slug=doc.ref.parent.parent.id;}catch(e){}
+      commentsCache.push({ref:doc.ref,slug:slug,data:doc.data()||{}});
+    });
+    commentsCache.sort(function(a,b){
+      var ta=a.data.ts&&a.data.ts.toMillis?a.data.ts.toMillis():0;
+      var tb=b.data.ts&&b.data.ts.toMillis?b.data.ts.toMillis():0;
+      return tb-ta;
+    });
+    commentsCache=commentsCache.slice(0,100);
+    msg('commentsMsg','');
+    renderComments($('commentSearch').value);
+  }).catch(function(e){msg('commentsMsg','❌ Comment লোড হয়নি: '+escMsg(e.message),'err');});
+}
+function renderComments(q){
+  q=(q||'').trim().toLowerCase();
+  var list=commentsCache.filter(function(c){
+    if(!q)return true;
+    return (c.data.name||'').toLowerCase().indexOf(q)>=0||(c.data.text||'').toLowerCase().indexOf(q)>=0||c.slug.toLowerCase().indexOf(q)>=0;
+  });
+  $('commentList').innerHTML=list.map(function(c){
+    var i=commentsCache.indexOf(c);
+    return '<div class="fb-item">'+fbAvatar(c.data.photo,c.data.name)+
+    '<div class="fb-main"><span class="fb-name">'+esc(c.data.name||'Member')+'</span> <span class="fb-badge">⭐ Member</span>'+
+    '<div class="fb-meta">'+esc(fbFmtTs(c.data.ts))+' • <a href="posts/'+escAttr(c.slug)+'.html" target="_blank" rel="noopener">'+esc(c.slug)+'</a></div>'+
+    '<div class="fb-text">'+esc(c.data.text||'')+'</div></div>'+
+    '<button class="btn danger small" type="button" data-comment-del="'+i+'">🗑️ Delete</button></div>';
+  }).join('')||'<div class="empty-state"><span class="big">💬</span>'+(commentsCache.length?'খুঁজে কোনো comment পাওয়া যায়নি।':'এখনো কোনো comment নেই।')+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-comment-del]'),function(b){
+    b.addEventListener('click',function(){deleteComment(+b.getAttribute('data-comment-del'));});
+  });
+}
+function deleteComment(i){
+  var c=commentsCache[i];if(!c)return;
+  confirmModal('Comment Delete','"'+(c.data.name||'Member')+'"-এর এই comment-টা মুছে ফেলা হবে। নিশ্চিত তো?','হ্যাঁ, delete করো',true).then(function(ok){
+    if(!ok)return;
+    c.ref.delete().then(function(){
+      commentsCache.splice(i,1);
+      renderComments($('commentSearch').value);
+      toast('✅ Comment delete হয়ে গেছে','ok');
+    }).catch(function(e){toast('❌ Delete হয়নি: '+e.message,'err');});
+  });
+}
+$('commentSearch').addEventListener('input',function(){renderComments(this.value);});
+function loadMembers(){
+  if(!fbIsAdmin()||!fbDb)return;
+  msg('membersMsg','<span class="spinner"></span>Member লোড হচ্ছে...','info');
+  fbDb.collection('users').limit(200).get().then(function(snap){
+    var rows=[];
+    snap.forEach(function(doc){rows.push({uid:doc.id,data:doc.data()||{}});});
+    return Promise.all(rows.map(function(r){
+      var base=fbDb.collection('users').doc(r.uid);
+      return Promise.all([
+        base.collection('bookmarks').get().then(function(s){return s.size;}).catch(function(){return 0;}),
+        base.collection('reads').get().then(function(s){return s.size;}).catch(function(){return 0;})
+      ]).then(function(counts){r.bookmarks=counts[0];r.reads=counts[1];return r;});
+    }));
+  }).then(function(rows){
+    membersCache=rows.sort(function(a,b){
+      var ta=a.data.lastSeen&&a.data.lastSeen.toMillis?a.data.lastSeen.toMillis():0;
+      var tb=b.data.lastSeen&&b.data.lastSeen.toMillis?b.data.lastSeen.toMillis():0;
+      return tb-ta;
+    });
+    msg('membersMsg','');
+    renderMembers($('memberSearch').value);
+  }).catch(function(e){msg('membersMsg','❌ Member লোড হয়নি: '+escMsg(e.message),'err');});
+}
+function renderMembers(q){
+  q=(q||'').trim().toLowerCase();
+  var list=membersCache.filter(function(r){
+    if(!q)return true;
+    return (r.data.name||'').toLowerCase().indexOf(q)>=0||(r.data.email||'').toLowerCase().indexOf(q)>=0;
+  });
+  $('memberList').innerHTML=list.map(function(r){
+    return '<div class="fb-item">'+fbAvatar(r.data.photo,r.data.name)+
+    '<div class="fb-main"><span class="fb-name">'+esc(r.data.name||'Member')+'</span> <span class="fb-badge">⭐ Member</span>'+
+    '<div class="fb-meta">'+esc(r.data.email||'')+'</div>'+
+    '<div class="fb-meta">Join: '+esc(fbFmtTs(r.data.joined))+' • শেষ দেখা: '+esc(fbFmtTs(r.data.lastSeen))+'</div>'+
+    '<div class="fb-counts"><span class="badge">🔖 প্রিয় '+bnNum(r.bookmarks||0)+'</span><span class="badge">📖 পড়া '+bnNum(r.reads||0)+'</span></div></div></div>';
+  }).join('')||'<div class="empty-state"><span class="big">👥</span>'+(membersCache.length?'খুঁজে কোনো member পাওয়া যায়নি।':'এখনো কোনো member নেই। কেউ Google দিয়ে login করলেই এখানে দেখা যাবে।')+'</div>';
+}
+$('memberSearch').addEventListener('input',function(){renderMembers(this.value);});
+
 // auto-login from stored token
 (function(){
   var saved=null;

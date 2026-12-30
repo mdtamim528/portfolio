@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230)
    Bookmark, comments, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -439,8 +439,26 @@
     }).catch(function (e) { console.warn('[member]', e); });
   }
 
+  function saveProfile() {
+    if (!user || !db) return;
+    var ref = db.collection('users').doc(user.uid);
+    ref.get().then(function (doc) {
+      var data = {
+        name: user.displayName || 'Member',
+        email: user.email || '',
+        photo: user.photoURL || '',
+        lastSeen: window.firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (!doc.exists || !doc.data().joined) {
+        data.joined = window.firebase.firestore.FieldValue.serverTimestamp();
+      }
+      return ref.set(data, { merge: true });
+    }).catch(function (e) { console.warn('[member]', e); });
+  }
+
   function onUser(u) {
     user = u;
+    saveProfile();
     unsubs.forEach(function (f) { try { f(); } catch (e) {} });
     unsubs = [];
     decorateAuth();
