@@ -409,7 +409,7 @@ function stripTagsKeepLines(s){
 function setPrevNext(html,which,slug){
   var label=which==='prev'?'⬅ আগের পোস্ট':'পরের পোস্ট ➡';
   var cls=which==='prev'?'prev-post-btn':'next-post-btn';
-  var replacement=slug?('<a class="nav-post-btn '+cls+'" href="'+slug+'.html">'+label+'</a>')
+  var replacement=slug?('<a class="nav-post-btn '+cls+'" href="'+slug+'">'+label+'</a>')
                       :('<span class="nav-post-btn nav-disabled">'+label+'</span>');
   var re=new RegExp('<a class="nav-post-btn '+cls+'" href="[^"]*">'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</a>|<span class="nav-post-btn nav-disabled">'+label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</span>');
   if(!re.test(html))return html;
@@ -482,8 +482,8 @@ function updateCard(blog,slug,data){
   return blog.slice(0,r.start)+card+blog.slice(r.end);
 }
 function sitemapAdd(xml,slug){
-  if(xml.indexOf('/posts/'+slug+'.html')>=0)return xml;
-  var entry='  <url><loc>'+SITE+'posts/'+slug+'.html</loc></url>\n';
+  if(xml.indexOf('/posts/'+slug+'</loc>')>=0||xml.indexOf('/posts/'+slug+'.html')>=0)return xml;
+  var entry='  <url><loc>'+SITE+'posts/'+slug+'</loc></url>\n';
   return xml.replace('</urlset>',entry+'</urlset>');
 }
 function sitemapRemove(xml,slug){
@@ -693,7 +693,7 @@ function renderPosts(q){
     return '<div class="post-item"><img src="posts/photo/'+p.slug+'.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.title)+'</div>'+
     '<div class="m"><span class="badge">'+esc(p.category)+'</span> '+esc(p.date)+' • '+esc(p.slug)+'</div>'+
-    '<div class="acts"><a class="btn secondary small" target="_blank" rel="noopener" href="posts/'+p.slug+'.html">👀 দেখো</a>'+
+    '<div class="acts"><a class="btn secondary small" target="_blank" rel="noopener" href="posts/'+p.slug+'">👀 দেখো</a>'+
     '<button class="btn secondary small" data-edit="'+p.slug+'" type="button">✏️ Edit</button>'+
     '<button class="btn ghost small" data-raw="'+p.slug+'" type="button">Raw HTML</button>'+
     '<button class="btn danger small" data-del="'+p.slug+'" type="button">🗑️ Delete</button></div></div></div>';
@@ -852,7 +852,7 @@ function publishNewGo(data){
   });
   chain.then(function(){
     $('publishBtn').disabled=false;
-    msg('editorMsg','✅ Publish হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+data.slug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    msg('editorMsg','✅ Publish হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+data.slug+'">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
     toast('✅ Post publish হয়ে গেছে','ok');
     loadPosts();
   }).catch(function(e){
@@ -898,7 +898,7 @@ function saveEdit(data){
   });
   chain.then(function(){
     $('publishBtn').disabled=false;
-    msg('editorMsg','✅ Save হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+editingSlug+'.html">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
+    msg('editorMsg','✅ Save হয়ে গেছে! <a target="_blank" rel="noopener" href="posts/'+editingSlug+'">Post-টা দেখো</a> (live হতে ১–২ মিনিট লাগতে পারে)','ok');
     toast('✅ Save হয়ে গেছে','ok');
     loadPosts();
   }).catch(function(e){
@@ -1202,7 +1202,7 @@ function renderComments(q){
     var i=commentsCache.indexOf(c);
     return '<div class="fb-item">'+fbAvatar(c.data.photo,c.data.name)+
     '<div class="fb-main"><span class="fb-name">'+esc(c.data.name||'Member')+'</span> '+fbBadge(c.data.email)+
-    '<div class="fb-meta">'+esc(fbFmtTs(c.data.ts))+' • <a href="posts/'+escAttr(c.slug)+'.html" target="_blank" rel="noopener">'+esc(c.slug)+'</a></div>'+
+    '<div class="fb-meta">'+esc(fbFmtTs(c.data.ts))+' • <a href="posts/'+escAttr(c.slug)+'" target="_blank" rel="noopener">'+esc(c.slug)+'</a></div>'+
     '<div class="fb-text">'+esc(c.data.text||'')+'</div></div>'+
     '<button class="btn danger small" type="button" data-comment-del="'+i+'">🗑️ Delete</button></div>';
   }).join('')||'<div class="empty-state"><span class="big">💬</span>'+(commentsCache.length?'খুঁজে কোনো comment পাওয়া যায়নি।':'এখনো কোনো comment নেই।')+'</div>';
@@ -1465,7 +1465,7 @@ function watchApprovalPublish(){
         status:'approved',slug:pend.slug,
         reviewedAt:window.firebase.firestore.FieldValue.serverTimestamp()
       }).then(function(){
-        toast('✅ Post publish হয়েছে, লেখককে জানানো যাবে: posts/'+pend.slug+'.html','ok');
+        toast('✅ Post publish হয়েছে, লেখককে জানানো যাবে: posts/'+pend.slug+'','ok');
       }).catch(function(e){
         toast('⚠️ Post publish হয়েছে, কিন্তু approval record update হয়নি: '+e.message,'err');
       });

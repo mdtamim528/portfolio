@@ -1078,15 +1078,15 @@
   </header>
 
   <nav class="nav" aria-label="Sections"><!-- blog-first-nav-20261227 -->
-    <a href="blog.html">Blog</a>
+    <a href="blog">Blog</a>
     <a href="#projects">Projects</a>
     <a href="#experience">Experience</a>
     <a href="#skills">Skills</a>
     <a href="#education">Education</a>
     <a href="#contact">Contact</a>
     <a href="#message">Message</a>
-    <a href="ludo.html">Game</a>
-    <a href="ai.html">AI</a><!-- game-no-emoji-20261227 -->
+    <a href="ludo">Game</a>
+    <a href="ai">AI</a><!-- game-no-emoji-20261227 -->
   </nav>
 
 <ul class="sr-only" aria-label="Keywords"><li>Timekeeper Saudi Arabia</li><li>Senior Timekeeper</li><li>Document Controller</li><li>Workforce Management</li><li>Payroll Support</li><li>Construction Administration</li><li>HR Coordinator</li><li>Employee Attendance Management</li><li>Manpower Reporting</li></ul>
@@ -2304,7 +2304,7 @@
   (function () {
     var nav = document.querySelector('.nav');
     if (!nav) return;
-    var icons = { projects: 'fa-city', experience: 'fa-briefcase', skills: 'fa-gears', education: 'fa-graduation-cap', contact: 'fa-paper-plane', message: 'fa-envelope-open-text', 'blog.html': 'fa-pen-nib', 'ludo.html': 'fa-dice', 'ai.html': 'fa-robot' };
+    var icons = { projects: 'fa-city', experience: 'fa-briefcase', skills: 'fa-gears', education: 'fa-graduation-cap', contact: 'fa-paper-plane', message: 'fa-envelope-open-text', 'blog': 'fa-pen-nib', 'ludo': 'fa-dice', 'ai': 'fa-robot' };
     var tg = document.createElement('button');
     tg.type = 'button'; tg.className = 'nav-toggle';
     tg.setAttribute('aria-label', 'Menu'); tg.setAttribute('aria-expanded', 'false');
@@ -2461,7 +2461,7 @@ body.ai-popup-open{overflow:hidden!important}
     if(o){o.hidden=true;}
     document.querySelectorAll('.drawer.open,.drawer-overlay.open').forEach(function(el){el.classList.remove('open');});
     document.body.classList.remove('drawer-open');
-    if(!loaded){frame.src='ai.html';loaded=true;}
+    if(!loaded){frame.src='ai';loaded=true;}
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
     overlay.classList.remove('closing');
     overlay.hidden=false;
@@ -2483,7 +2483,7 @@ body.ai-popup-open{overflow:hidden!important}
     closeTimer=setTimeout(finishClose,490);
   }
   document.addEventListener('click',function(e){
-    var a=e.target.closest?e.target.closest('a[href="ai.html"],a[href="./ai.html"],a.cdf-ai'):null;
+    var a=e.target.closest?e.target.closest('a[href="ai"],a[href="./ai"],a.cdf-ai'):null;
     if(!a)return;
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button===1)return;
     openAi(e);

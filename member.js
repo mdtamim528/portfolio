@@ -17,7 +17,7 @@
   var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
 
-  var m = location.pathname.match(/\/posts\/([^\/]+)\.html$/);
+  var m = location.pathname.match(/\/posts\/([^\/]+?)(?:\.html)?$/);
   var slug = m ? decodeURIComponent(m[1]) : null;
   var og = document.querySelector('meta[property="og:title"]');
   var title = og ? og.getAttribute('content') : document.title.split('|')[0].trim();
@@ -382,7 +382,7 @@
             var d = doc.data();
             var row = el('div', 'tm-list-item');
             var a = el('a', null, d.title || doc.id);
-            a.href = d.url || ('posts/' + doc.id + '.html');
+            a.href = d.url || ('posts/' + doc.id);
             row.appendChild(a);
             row.appendChild(el('span', 'tm-list-time', fmtTime(d.ts)));
             if (which === 'fav') {

@@ -4,9 +4,9 @@
   "description": "Personal portfolio of MD Tamim, Timekeeper & Document Controller based in Saudi Arabia, sharing work, skills and projects, with a blog and Ludo game.",
   "lang": "en",
   "dir": "ltr",
-  "id": "./index.html",
-  "start_url": "./index.html",
-  "scope": "./index.html",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7f6",
   "theme_color": "#0b6e4f",
@@ -29,13 +29,13 @@
       "name": "TAMIM 528 World",
       "short_name": "TAMIM 528",
       "description": "প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প",
-      "url": "./blog.html"
+      "url": "./blog"
     },
     {
       "name": "Ludo game",
       "short_name": "Ludo",
       "description": "Play the Ludo game",
-      "url": "./ludo.html"
+      "url": "./ludo"
     }
   ]
 }

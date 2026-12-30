@@ -149,7 +149,7 @@
     }
     if (existing) return;
     var link = el('a', 'tamim-drawer-admin');
-    link.href = /\/posts\//.test(window.location.pathname) ? '../admin.html' : 'admin.html';
+    link.href = /\/posts\//.test(window.location.pathname) ? '../admin' : 'admin';
     link.setAttribute('aria-label', 'Admin Panel');
     link.appendChild(el('span', 'tamim-drawer-admin-icon', '🛠️'));
     var text = el('span');

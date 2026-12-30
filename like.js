@@ -286,7 +286,7 @@
   document.querySelectorAll('.post-card[data-post]').forEach(function (card) {
     card.addEventListener('click', function (ev) {
       if (ev.target.closest('a,button,.react-group')) return;
-      window.location.href = 'posts/' + card.getAttribute('data-post') + '.html';
+      window.location.href = 'posts/' + card.getAttribute('data-post');
     });
   });
 })();

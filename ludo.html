@@ -247,7 +247,7 @@ html[data-theme="dark"] h1{text-shadow:3px 3px 0 rgba(255,214,0,.45)}
       <div><h1>লুড্ডু খেলা</h1><small>বন্ধুদের সাথে মজার লুডু</small></div>
     </header>
     <div class="panel tools">
-      <a class="btn" href="index.html" onclick="return confirm('ডেভেলপারের পেজে চলে যাবেন? চলমান খেলা বাতিল হয়ে যাবে।')">🏠 হোম</a>
+      <a class="btn" href="./" onclick="return confirm('ডেভেলপারের পেজে চলে যাবেন? চলমান খেলা বাতিল হয়ে যাবে।')">🏠 হোম</a>
       <button class="btn" id="fsBtn" type="button">⛶ ফুল স্ক্রিন</button>
       <button class="btn" id="sfx" title="সাউন্ড" aria-label="সাউন্ড" aria-pressed="true">🔊</button>
       <select class="btn" id="soundThemeSel" title="সাউন্ড থিম" aria-label="সাউন্ড থিম">
@@ -301,8 +301,8 @@ html[data-theme="dark"] h1{text-shadow:3px 3px 0 rgba(255,214,0,.45)}
       <p style="margin-bottom:8px">গেমটি শেয়ার করুন</p>
       <div class="row">
         <button class="btn" type="button" data-gshare>↗ শেয়ার</button>
-        <a class="btn" style="background:#1877f2;color:#fff" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmdtamim528.github.io%2Fportfolio%2Fludo.html">Facebook</a>
-        <a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=%F0%9F%8E%B2%20%E0%A6%B2%E0%A7%81%E0%A6%A1%E0%A7%8B%20%E0%A6%97%E0%A7%87%E0%A6%AE%20%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A7%81%E0%A6%A8%20https%3A//mdtamim528.github.io/portfolio/ludo.html">WhatsApp</a>
+        <a class="btn" style="background:#1877f2;color:#fff" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmdtamim528.github.io%2Fportfolio%2Fludo">Facebook</a>
+        <a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=%F0%9F%8E%B2%20%E0%A6%B2%E0%A7%81%E0%A6%A1%E0%A7%8B%20%E0%A6%97%E0%A7%87%E0%A6%AE%20%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A7%81%E0%A6%A8%20https%3A//mdtamim528.github.io/portfolio/ludo">WhatsApp</a>
         <button class="btn" type="button" data-gcopy>লিংক কপি</button>
       </div>
     </div>
@@ -968,7 +968,7 @@ window.__ludo={get tokens(){return tokens},get active(){return active},get turn(
   document.addEventListener('fullscreenchange',sync);
   var y=new Date().getFullYear();
   document.getElementById('devYear').textContent=y>2026?('2026–'+y):'2026';
-  var url='https://mdtamim528.github.io/portfolio/ludo.html';
+  var url='https://mdtamim528.github.io/portfolio/ludo';
   var sb=document.querySelector('[data-gshare]'),cb=document.querySelector('[data-gcopy]');
   if(sb)sb.addEventListener('click',function(){if(navigator.share){navigator.share({title:'🎲 লুড্ডু খেলা',url:url}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(url);sb.textContent='✓ লিংক কপি হয়েছে';}});
   if(cb)cb.addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(url);cb.textContent='✓ কপি হয়েছে';setTimeout(function(){cb.textContent='লিংক কপি';},2000);});
