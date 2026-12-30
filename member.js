@@ -1,5 +1,5 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230)
-   Bookmark, comments, member like, read history, member badge.
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230)
+   Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
   'use strict';
@@ -88,6 +88,17 @@
     '.tm-c-time{opacity:.65}',
     '.tm-c-text{margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}',
     '.tm-c-del{margin-left:auto;border:0;background:none;color:#c0392b;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 4px}',
+    '.tm-c-actions{display:flex;gap:6px;align-items:center;margin-top:6px}',
+    '.tm-c-act{border:1px solid var(--line,#d7e3dc);background:transparent;color:inherit;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;padding:4px 12px;border-radius:999px;min-height:30px}',
+    '.tm-c-act:hover{border-color:var(--brand,#0b6e4f)}',
+    '.tm-c-act.tm-on{background:#fdecec;border-color:#f3b3ad;color:#b42318}',
+    '.tm-replies{margin-left:18px;padding-left:12px;border-left:2px solid var(--line,#e3ece7)}',
+    '.tm-replies .tm-comment{padding:9px 0}',
+    '.tm-replies .tm-avatar,.tm-replies .tm-avatar-init{width:30px;height:30px;font-size:.85rem}',
+    '.tm-reply-form{margin-top:10px}',
+    '.tm-reply-form textarea{min-height:56px}',
+    '.tm-c-cancel{border:0;background:none;color:inherit;opacity:.75;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:4px 6px}',
+    '@media(max-width:640px){.tm-replies{margin-left:8px;padding-left:9px}}',
     '.tm-c-empty{opacity:.7;font-size:.9rem;padding:6px 0}',
     '.tm-c-form{margin-top:14px}',
     '.tm-c-form textarea{width:100%;box-sizing:border-box;min-height:74px;padding:11px 12px;border:1px solid var(--line,#d7e3dc);border-radius:12px;background:transparent;color:inherit;font:inherit;resize:vertical}',
@@ -389,38 +400,222 @@
     commentFormWrap.appendChild(form);
   }
 
+  /* Comment replies: same comments collection, reply docs carry parentId
+     (the top-level comment id; replies to replies attach to that root).
+     Comment likes: posts/{slug}/comments/{id}/likes/{uid} subcollection. */
+  var commentLikeUnsubs = [];
+  var openReplyFor = null;   /* comment id whose reply form is open */
+  var replyDrafts = {};      /* comment id -> draft text, survives re-render */
+
+  function addCommentDoc(data) {
+    var coll = db.collection('posts').doc(slug).collection('comments');
+    return coll.add(data).catch(function (e) {
+      /* Older Firestore rules may reject extra fields; retry without email,
+         then without replyToName. parentId is kept so replies stay nested. */
+      if (e && e.code === 'permission-denied' && data.email) {
+        var retry = Object.assign({}, data);
+        delete retry.email;
+        return coll.add(retry).catch(function (e2) {
+          if (e2 && e2.code === 'permission-denied' && retry.replyToName) {
+            var retry2 = Object.assign({}, retry);
+            delete retry2.replyToName;
+            return coll.add(retry2);
+          }
+          throw e2;
+        });
+      }
+      throw e;
+    });
+  }
+
+  function toggleCommentLike(doc, btn) {
+    if (!requireLogin()) return;
+    var ref = doc.ref.collection('likes').doc(user.uid);
+    if (btn.classList.contains('tm-on')) {
+      ref.delete().catch(fail);
+    } else {
+      var data = {
+        uid: user.uid, name: user.displayName || 'Member', email: user.email || '',
+        ts: window.firebase.firestore.FieldValue.serverTimestamp()
+      };
+      ref.set(data).catch(function (e) {
+        if (e && e.code === 'permission-denied') {
+          var retry = Object.assign({}, data);
+          delete retry.email;
+          return ref.set(retry);
+        }
+        throw e;
+      }).catch(fail);
+    }
+  }
+
+  function buildReplyForm(doc, rootId) {
+    var d = doc.data();
+    var form = el('form', 'tm-c-form tm-reply-form');
+    var ta = el('textarea');
+    ta.maxLength = 1000;
+    ta.placeholder = (d.name || 'Member') + '-কে reply লেখো…';
+    ta.value = replyDrafts[doc.id] || '';
+    ta.setAttribute('aria-label', 'Reply লেখো');
+    var row = el('div', 'tm-c-row');
+    var count = el('span', 'tm-c-count', bnNum(ta.value.length) + '/১০০০');
+    ta.addEventListener('input', function () {
+      replyDrafts[doc.id] = ta.value;
+      count.textContent = bnNum(ta.value.length) + '/১০০০';
+    });
+    var btns = el('span');
+    var cancel = el('button', 'tm-c-cancel', 'বাতিল');
+    cancel.type = 'button';
+    cancel.addEventListener('click', function () {
+      openReplyFor = null;
+      delete replyDrafts[doc.id];
+      form.remove();
+    });
+    var submit = el('button', 'tm-c-submit', 'Reply পাঠাও');
+    submit.type = 'submit';
+    btns.appendChild(cancel);
+    btns.appendChild(submit);
+    row.appendChild(count);
+    row.appendChild(btns);
+    var status = el('div', 'tm-c-status');
+    status.setAttribute('role', 'status');
+    form.appendChild(ta);
+    form.appendChild(row);
+    form.appendChild(status);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!requireLogin()) return;
+      var text = ta.value.trim();
+      if (!text) { toast('আগে কিছু লেখো'); return; }
+      submit.disabled = true;
+      status.className = 'tm-c-status tm-ok';
+      status.textContent = '⏳ reply পাঠানো হচ্ছে…';
+      addCommentDoc({
+        uid: user.uid,
+        name: user.displayName || 'Member',
+        email: user.email || '',
+        photo: user.photoURL || '',
+        text: text.slice(0, 1000),
+        parentId: rootId,
+        replyToName: d.name || 'Member',
+        ts: window.firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () {
+        delete replyDrafts[doc.id];
+        openReplyFor = null;
+        status.className = 'tm-c-status tm-ok';
+        status.textContent = '✅ আপনার reply প্রকাশ হয়েছে';
+        toast('✅ আপনার reply প্রকাশ হয়েছে');
+        /* List is realtime; the reply appears nested under the parent. */
+      }).catch(function (e) {
+        console.warn('[member]', e);
+        status.className = 'tm-c-status tm-err';
+        status.textContent = '❌ reply প্রকাশ হয়নি' + (e && e.code ? ' (' + e.code + ')' : '') + ' — আবার চেষ্টা করো।';
+        fail(e);
+      }).then(function () { submit.disabled = false; });
+    });
+    return form;
+  }
+
+  function renderComment(doc, rootId) {
+    var d = doc.data();
+    var row = el('div', 'tm-comment');
+    row.appendChild(avatarNode(d.photo, d.name));
+    var body = el('div', 'tm-c-body');
+    var head = el('div', 'tm-c-head');
+    head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
+    head.appendChild(badgeNode(d.email));
+    head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
+    if (user && (d.uid === user.uid || isAdminEmail(user.email))) {
+      var del = el('button', 'tm-c-del', 'মুছে ফেলো');
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        if (confirm('এই মন্তব্যটা মুছে ফেলবে?')) {
+          doc.ref.delete().then(function () { toast('মন্তব্য মোছা হয়েছে'); }).catch(fail);
+        }
+      });
+      head.appendChild(del);
+    }
+    body.appendChild(head);
+    var text = d.text || '';
+    if (d.replyToName && rootId !== doc.id) text = '@' + d.replyToName + ' ' + text;
+    body.appendChild(el('div', 'tm-c-text', text));
+
+    var actions = el('div', 'tm-c-actions');
+    var likeBtnC = el('button', 'tm-c-act', '🤍 ০');
+    likeBtnC.type = 'button';
+    likeBtnC.setAttribute('aria-label', 'এই comment-এ like দাও');
+    likeBtnC.addEventListener('click', function () { toggleCommentLike(doc, likeBtnC); });
+    commentLikeUnsubs.push(doc.ref.collection('likes').onSnapshot(function (snap) {
+      var mine = false;
+      snap.forEach(function (ld) { if (user && ld.id === user.uid) mine = true; });
+      likeBtnC.textContent = (mine ? '❤️ ' : '🤍 ') + bnNum(snap.size);
+      likeBtnC.classList.toggle('tm-on', mine);
+    }, function (e) { console.warn('[member]', e); }));
+    actions.appendChild(likeBtnC);
+
+    var replyBtn = el('button', 'tm-c-act', '↩️ Reply');
+    replyBtn.type = 'button';
+    replyBtn.addEventListener('click', function () {
+      if (!requireLogin()) return;
+      var existing = body.querySelector('.tm-reply-form');
+      if (existing) {
+        openReplyFor = null;
+        existing.remove();
+        return;
+      }
+      openReplyFor = doc.id;
+      var form = buildReplyForm(doc, rootId);
+      body.appendChild(form);
+      form.querySelector('textarea').focus();
+    });
+    actions.appendChild(replyBtn);
+    body.appendChild(actions);
+
+    if (openReplyFor === doc.id && user) {
+      body.appendChild(buildReplyForm(doc, rootId));
+    }
+    row.appendChild(body);
+    return row;
+  }
+
   function listenComments() {
     var q = db.collection('posts').doc(slug).collection('comments')
-      .orderBy('ts', 'desc').limit(50);
+      .orderBy('ts', 'desc').limit(100);
     unsubs.push(q.onSnapshot(function (snap) {
+      commentLikeUnsubs.forEach(function (f) { try { f(); } catch (e) {} });
+      commentLikeUnsubs = [];
+      /* Keep an open reply form's draft across re-renders. */
+      var openTa = commentList.querySelector('.tm-reply-form textarea');
+      if (openTa && openReplyFor) replyDrafts[openReplyFor] = openTa.value;
       commentList.innerHTML = '';
       if (snap.empty) {
         commentList.appendChild(el('p', 'tm-c-empty', 'এখনো কোনো মন্তব্য নেই।'));
         return;
       }
-      snap.forEach(function (doc) {
-        var d = doc.data();
-        var row = el('div', 'tm-comment');
-        row.appendChild(avatarNode(d.photo, d.name));
-        var body = el('div', 'tm-c-body');
-        var head = el('div', 'tm-c-head');
-        head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
-        head.appendChild(badgeNode(d.email));
-        head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
-        if (user && (d.uid === user.uid || user.email === ADMIN_EMAIL)) {
-          var del = el('button', 'tm-c-del', 'মুছে ফেলো');
-          del.type = 'button';
-          del.addEventListener('click', function () {
-            if (confirm('এই মন্তব্যটা মুছে ফেলবে?')) {
-              doc.ref.delete().then(function () { toast('মন্তব্য মোছা হয়েছে'); }).catch(fail);
-            }
-          });
-          head.appendChild(del);
+      var docs = [];
+      snap.forEach(function (doc) { docs.push(doc); });
+      var byId = {};
+      docs.forEach(function (doc) { byId[doc.id] = doc; });
+      var repliesOf = {};
+      var roots = [];
+      docs.forEach(function (doc) {
+        var pid = doc.data().parentId;
+        if (pid && byId[pid]) {
+          (repliesOf[pid] = repliesOf[pid] || []).push(doc);
+        } else {
+          roots.push(doc); /* top-level, or orphan reply whose parent is gone */
         }
-        body.appendChild(head);
-        body.appendChild(el('div', 'tm-c-text', d.text || ''));
-        row.appendChild(body);
-        commentList.appendChild(row);
+      });
+      /* Roots stay newest-first; replies read oldest-first like a thread. */
+      Object.keys(repliesOf).forEach(function (pid) { repliesOf[pid].reverse(); });
+      roots.forEach(function (doc) {
+        commentList.appendChild(renderComment(doc, doc.id));
+        var replies = repliesOf[doc.id];
+        if (replies && replies.length) {
+          var wrap = el('div', 'tm-replies');
+          replies.forEach(function (rdoc) { wrap.appendChild(renderComment(rdoc, doc.id)); });
+          commentList.appendChild(wrap);
+        }
       });
     }, function (e) {
       commentList.innerHTML = '';
@@ -509,6 +704,8 @@
     saveProfile();
     unsubs.forEach(function (f) { try { f(); } catch (e) {} });
     unsubs = [];
+    commentLikeUnsubs.forEach(function (f) { try { f(); } catch (e) {} });
+    commentLikeUnsubs = [];
     decorateAuth();
     if (slug) {
       renderCommentForm();
