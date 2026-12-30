@@ -1,5 +1,6 @@
 /* TAMIM 528 World — Google login, profile display only (google-login-20261230)
-   Firebase Auth (free Spark). No gating, no Firestore, no extra data collection. */
+   Firebase Auth (free Spark). No gating, no Firestore, no extra data collection.
+   Drawer Admin Panel link for Tamim's own Gmail only (drawer-admin-20261230). */
 (function () {
   'use strict';
   if (window.__tamimAuthLoaded) return;
@@ -30,6 +31,10 @@
     '.tamim-auth-menu-name{font-weight:800;font-size:.95rem;overflow-wrap:anywhere}',
     '.tamim-auth-menu-email{font-size:.8rem;opacity:.75;margin:3px 0 12px;overflow-wrap:anywhere}',
     '.tamim-auth-logout{width:100%;height:36px;border:0;border-radius:999px;background:var(--brand,#0b6e4f);color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}',
+    '.tamim-drawer-admin{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:13px 14px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,var(--brand,#0b6e4f),var(--brand-2,#12b76a));color:#fff;text-decoration:none;font-weight:800;font-size:1rem;line-height:1.25;box-shadow:0 8px 20px -10px var(--brand,#0b6e4f)}',
+    '.tamim-drawer-admin:hover{filter:brightness(1.07)}',
+    '.tamim-drawer-admin small{display:block;font-size:.76rem;font-weight:600;opacity:.88}',
+    '.tamim-drawer-admin .tamim-drawer-admin-icon{font-size:1.25rem;width:26px;text-align:center;flex:0 0 auto}',
     '@media(max-width:640px){.tamim-auth-btn{height:30px;padding:0 9px;font-size:.76rem}.tamim-auth-long{display:none}.tamim-auth-name{display:none}.tamim-auth-profile{padding:0 5px 0 3px}.tamim-auth-photo,.tamim-auth-initial{width:24px;height:24px}}'
   ].join('\n');
 
@@ -44,7 +49,36 @@
     return n;
   }
 
+  var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
+
+  /* Admin Panel link at the top of the blog drawer, only for Tamim's own
+     Gmail. Hidden for every other user and when logged out. */
+  function renderAdminLink() {
+    var drawer = document.querySelector('.cat-drawer');
+    if (!drawer) return;
+    var existing = drawer.querySelector('.tamim-drawer-admin');
+    var isAdmin = !!(currentUser && currentUser.email &&
+      String(currentUser.email).toLowerCase() === ADMIN_EMAIL);
+    if (!isAdmin) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
+    var link = el('a', 'tamim-drawer-admin');
+    link.href = /\/posts\//.test(window.location.pathname) ? '../admin.html' : 'admin.html';
+    link.setAttribute('aria-label', 'Admin Panel');
+    link.appendChild(el('span', 'tamim-drawer-admin-icon', '🛠️'));
+    var text = el('span');
+    text.appendChild(el('span', '', 'Admin Panel'));
+    text.appendChild(el('small', '', 'শুধু তোমার জন্য, Tamim'));
+    link.appendChild(text);
+    var folders = drawer.querySelector('.folders');
+    if (folders) drawer.insertBefore(link, folders);
+    else drawer.appendChild(link);
+  }
+
   function render() {
+    renderAdminLink();
     if (!btn) return;
     btn.disabled = false;
     btn.innerHTML = '';
