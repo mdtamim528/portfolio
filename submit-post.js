@@ -17,7 +17,7 @@
   var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
   var CATEGORIES = ['প্রযুক্তি টিপস', 'Excel টিপস', 'ব্যাংক', 'সরকারি সেবা', 'কাজের অভিজ্ঞতা',
-    'প্রবাস জীবন', 'বাংলাদেশ', 'শিক্ষা', 'ইসলামি', 'ইসলামি গল্প', 'প্রযুক্তি'];
+    'প্রবাস জীবন', 'বাংলাদেশ', 'শিক্ষা', 'ইসলামি', 'ইসলামি গল্প'];
   var user = null, db = null, auth = null, coverDataUrl = '';
 
   function el(tag, cls, text) {
