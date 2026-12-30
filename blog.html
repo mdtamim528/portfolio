@@ -2827,9 +2827,15 @@ html.splash-show #splash528{display:flex}
       cards.forEach(function(card){card.style.display='none';});
       matched.slice(blogPage*blogPer,(blogPage+1)*blogPer).forEach(function(card){card.style.display='';});
       empty.style.display=matched.length?'none':'block';
-      /* filter-heading-20261226: filtered category name replaces সাম্প্রতিক পোস্ট heading */
+      /* filter-heading-20261226 + page-heading-20261230: page 1 = সাম্প্রতিক পোস্ট / category;
+         page 2+ = পেজ নম্বর N (category থাকলে "ক্যাটাগরি — পেজ নম্বর N") */
       var secTitle=document.querySelector('.sec-title-text');
-      if(secTitle)secTitle.textContent=(filter==='all')?'সাম্প্রতিক পোস্ট':filter;
+      if(secTitle){
+        var bnH={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+        var pageBn=String(blogPage+1).replace(/[0-9]/g,function(d){return bnH[d];});
+        if(filter==='all')secTitle.textContent=(blogPage===0)?'সাম্প্রতিক পোস্ট':('পেজ নম্বর '+pageBn);
+        else secTitle.textContent=(blogPage===0)?filter:(filter+' — পেজ নম্বর '+pageBn);
+      }
       var sec=document.querySelector('section[aria-label="সাম্প্রতিক পোস্ট"]');
       var nav=document.querySelector('.pagination');
       if(!nav&&sec){nav=document.createElement('div');nav.className='pagination';sec.after(nav);}
