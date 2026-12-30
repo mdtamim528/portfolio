@@ -1,6 +1,7 @@
 /* TAMIM 528 World — Google login, profile display only (google-login-20261230)
    Firebase Auth (free Spark). No gating, no Firestore, no extra data collection.
-   Drawer Admin Panel link for Tamim's own Gmail only (drawer-admin-20261230). */
+   Drawer Admin Panel link for Tamim's own Gmail only (drawer-admin-20261230).
+   Login popup only, same page, no redirect (auth-popup-20261230). */
 (function () {
   'use strict';
   if (window.__tamimAuthLoaded) return;
@@ -30,6 +31,8 @@
     '.tamim-auth-menu[hidden]{display:none}',
     '.tamim-auth-menu-name{font-weight:800;font-size:.95rem;overflow-wrap:anywhere}',
     '.tamim-auth-menu-email{font-size:.8rem;opacity:.75;margin:3px 0 12px;overflow-wrap:anywhere}',
+    '.tamim-auth-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:1200;max-width:90vw;padding:11px 18px;border-radius:999px;background:#17251f;color:#fff;font-size:.88rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}',
+    '.tamim-auth-toast.tamim-auth-show{opacity:1;transform:translate(-50%,0)}',
     '.tamim-auth-logout{width:100%;height:36px;border:0;border-radius:999px;background:var(--brand,#0b6e4f);color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}',
     '.tamim-drawer-admin{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:13px 14px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,var(--brand,#0b6e4f),var(--brand-2,#12b76a));color:#fff;text-decoration:none;font-weight:800;font-size:1rem;line-height:1.25;box-shadow:0 8px 20px -10px var(--brand,#0b6e4f)}',
     '.tamim-drawer-admin:hover{filter:brightness(1.07)}',
@@ -146,18 +149,52 @@
     return loading;
   }
 
+  var loggingIn = false;
+  function toast(msg) {
+    var t = el('div', 'tamim-auth-toast', msg);
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('tamim-auth-show'); }, 20);
+    setTimeout(function () { t.remove(); }, 5200);
+  }
+  function loginError(err) {
+    var code = err && err.code;
+    if (code === 'auth/popup-blocked') {
+      toast('⚠️ Login popup খুলতে পারেনি — browser-এ popup allow করে আবার Login চাপো।');
+    } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      toast('Login বাতিল হয়েছে — আবার চেষ্টা করতে Login চাপো।');
+    } else if (code === 'auth/network-request-failed') {
+      toast('❌ ইন্টারনেট সমস্যা — connection দেখে আবার Login চাপো।');
+    } else {
+      toast('❌ Login হয়নি — আবার Login চাপো।');
+    }
+  }
+  /* Popup only: Google login opens in a popup over this same page and the
+     user stays here after login — never a redirect away, no reload, scroll
+     position preserved. If the popup is blocked/closed we say so in
+     Bengali and the user simply taps Login again. */
   function login() {
+    if (loggingIn || currentUser) return;
+    loggingIn = true;
     btn.disabled = true;
-    initAuth().then(function (a) {
+    var scrollX = window.scrollX, scrollY = window.scrollY;
+    function restoreScroll() { window.scrollTo(scrollX, scrollY); }
+    function popup(a) {
       var provider = new window.firebase.auth.GoogleAuthProvider();
-      return a.signInWithPopup(provider).catch(function (err) {
-        var code = err && err.code;
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          return a.signInWithRedirect(provider);
-        }
-        throw err;
-      });
-    }).catch(function () { render(); });
+      return a.signInWithPopup(provider);
+    }
+    var attempt = auth ? popup(auth) : initAuth().then(popup);
+    attempt.then(function (result) {
+      loggingIn = false;
+      currentUser = (result && result.user) || currentUser;
+      render();
+      restoreScroll();
+      toast('✅ Login হয়েছে' + (currentUser && currentUser.displayName ? ', স্বাগতম ' + currentUser.displayName : '') + '!');
+    }).catch(function (err) {
+      loggingIn = false;
+      render();
+      restoreScroll();
+      loginError(err);
+    });
   }
 
   function mount() {
@@ -195,10 +232,10 @@
         btn.focus();
       }
     });
-    /* Load Firebase lazily after the page settles, so it never blocks reading. */
-    var start = function () { initAuth().catch(function () {}); };
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
-    else setTimeout(start, 1200);
+    /* Load Firebase right away (async, never blocks reading) so it is ready
+       before the Login click — the popup must open from the click itself,
+       otherwise mobile browsers may block it. */
+    initAuth().catch(function () {});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

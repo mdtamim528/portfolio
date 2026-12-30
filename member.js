@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230 comment-reply-like-20261230 share-card-20261230 admin-comment-fix-20261230 auth-popup-20261230)
    Bookmark, comments with replies + comment likes, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -201,13 +201,23 @@
     });
     return chain;
   }
+  /* Popup only, same page — never redirect away (auth-popup-20261230). */
   function login() {
-    if (!auth) return;
+    if (!auth) { toast('একটু অপেক্ষা করে আবার Login চাপো।'); return; }
+    var scrollX = window.scrollX, scrollY = window.scrollY;
     var provider = new window.firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(function (err) {
-      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
-        auth.signInWithRedirect(provider).catch(fail);
-      } else if (!err || err.code !== 'auth/popup-closed-by-user') fail(err);
+    auth.signInWithPopup(provider).then(function () {
+      window.scrollTo(scrollX, scrollY);
+    }).catch(function (err) {
+      window.scrollTo(scrollX, scrollY);
+      var code = err && err.code;
+      if (code === 'auth/popup-blocked') {
+        toast('⚠️ Login popup খুলতে পারেনি — browser-এ popup allow করে আবার Login চাপো।');
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        toast('Login বাতিল হয়েছে — আবার চেষ্টা করতে Login চাপো।');
+      } else {
+        fail(err);
+      }
     });
   }
   function requireLogin() {
