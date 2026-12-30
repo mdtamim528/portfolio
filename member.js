@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230)
    Bookmark, comments, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -49,9 +49,23 @@
     console.warn('[member]', e);
     toast('দুঃখিত, এখন হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।');
   }
+  function isAdminEmail(email) { return !!email && String(email).toLowerCase() === ADMIN_EMAIL; }
+  function badgeNode(email, extraCls) {
+    var admin = isAdminEmail(email);
+    return el('span', 'tm-badge' + (admin ? ' tm-badge-admin' : '') + (extraCls ? ' ' + extraCls : ''),
+      admin ? '👑 Admin' : '⭐ Member');
+  }
+  function syncBadge(parent, email, extraCls) {
+    if (!parent) return;
+    var want = badgeNode(email, extraCls);
+    var cur = parent.querySelector('.tm-badge');
+    if (!cur) { parent.appendChild(want); return; }
+    if (cur.textContent !== want.textContent || cur.className !== want.className) cur.replaceWith(want);
+  }
 
   var css = [
     '.tm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;white-space:nowrap;line-height:1.5}',
+    '.tm-badge-admin{background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;box-shadow:0 1px 6px rgba(225,29,72,.45)}',
     '@media(max-width:640px){.tm-badge-inbtn{display:none}}',
     '.tm-menu-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line,#d7e3dc);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
     '.tm-menu-item:hover{border-color:var(--brand,#0b6e4f)}',
@@ -151,13 +165,11 @@
     var wrap = document.querySelector('.tamim-auth');
     if (!wrap || !user) return;
     var btn = wrap.querySelector('.tamim-auth-profile');
-    if (btn && !btn.querySelector('.tm-badge')) {
-      btn.appendChild(el('span', 'tm-badge tm-badge-inbtn', '⭐ Member'));
-    }
+    if (btn) syncBadge(btn, user.email, 'tm-badge-inbtn');
     var menu = wrap.querySelector('.tamim-auth-menu');
     if (menu && !menu.querySelector('.tm-menu-item')) {
       var badgeRow = el('div', 'tm-menu-badge');
-      badgeRow.appendChild(el('span', 'tm-badge', '⭐ Member'));
+      badgeRow.appendChild(badgeNode(user.email));
       var fav = el('button', 'tm-menu-item', '🔖 আমার প্রিয় post');
       fav.type = 'button';
       fav.addEventListener('click', function () { openPanel('fav'); });
@@ -168,6 +180,9 @@
       menu.insertBefore(badgeRow, logout);
       menu.insertBefore(fav, logout);
       menu.insertBefore(read, logout);
+    } else if (menu) {
+      var row = menu.querySelector('.tm-menu-badge');
+      if (row) syncBadge(row, user.email);
     }
   }
   function watchAuthDom() {
@@ -195,7 +210,7 @@
     var nameRow = el('div', 'tm-panel-name', user.displayName || 'Member');
     who.appendChild(nameRow);
     who.appendChild(el('div', 'tm-panel-email', user.email || ''));
-    var b = el('span', 'tm-badge', '⭐ Member');
+    var b = badgeNode(user.email);
     b.style.marginTop = '5px';
     who.appendChild(b);
     head.appendChild(who);
@@ -330,6 +345,7 @@
       db.collection('posts').doc(slug).collection('comments').add({
         uid: user.uid,
         name: user.displayName || 'Member',
+        email: user.email || '',
         photo: user.photoURL || '',
         text: text.slice(0, 1000),
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
@@ -357,7 +373,7 @@
         var body = el('div', 'tm-c-body');
         var head = el('div', 'tm-c-head');
         head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
-        head.appendChild(el('span', 'tm-badge', '⭐ Member'));
+        head.appendChild(badgeNode(d.email));
         head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
         if (user && (d.uid === user.uid || user.email === ADMIN_EMAIL)) {
           var del = el('button', 'tm-c-del', 'মুছে ফেলো');
@@ -388,7 +404,7 @@
       liked = false;
       snap.forEach(function (doc) {
         var d = doc.data();
-        if (d.name) names.push(d.name);
+        if (d.name) names.push((isAdminEmail(d.email) ? '👑 ' : '') + d.name);
         if (user && doc.id === user.uid) liked = true;
       });
       likeBtn.textContent = '❤️ Member Like · ' + bnNum(snap.size);
@@ -403,7 +419,7 @@
     var ref = db.collection('posts').doc(slug).collection('likes').doc(user.uid);
     if (liked) ref.delete().catch(fail);
     else ref.set({
-      uid: user.uid, name: user.displayName || 'Member', photo: user.photoURL || '',
+      uid: user.uid, name: user.displayName || 'Member', email: user.email || '', photo: user.photoURL || '',
       ts: window.firebase.firestore.FieldValue.serverTimestamp()
     }).catch(fail);
   }

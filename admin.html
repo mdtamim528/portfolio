@@ -174,6 +174,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 .fb-meta{color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
 .fb-text{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .fb-badge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;vertical-align:2px}
+.fb-badge-admin{background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;box-shadow:0 1px 6px rgba(225,29,72,.45)}
 .fb-gate{text-align:center;padding:22px 10px}
 .fb-gate p{margin-bottom:14px}
 .fb-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -1064,6 +1065,7 @@ var FB_CONFIG = {
   };
 var FB_SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 var FB_ADMIN_EMAIL='tamimtalukdar663@gmail.com';
+function fbBadge(email){return (email&&String(email).toLowerCase()===FB_ADMIN_EMAIL)?'<span class="fb-badge fb-badge-admin">👑 Admin</span>':'<span class="fb-badge">⭐ Member</span>';} /* admin-badge-20261230 */
 var fbAuth=null,fbDb=null,fbUser=null,fbPromise=null;
 var commentsCache=[],membersCache=[];
 function fbLoadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -1159,7 +1161,7 @@ function renderComments(q){
   $('commentList').innerHTML=list.map(function(c){
     var i=commentsCache.indexOf(c);
     return '<div class="fb-item">'+fbAvatar(c.data.photo,c.data.name)+
-    '<div class="fb-main"><span class="fb-name">'+esc(c.data.name||'Member')+'</span> <span class="fb-badge">⭐ Member</span>'+
+    '<div class="fb-main"><span class="fb-name">'+esc(c.data.name||'Member')+'</span> '+fbBadge(c.data.email)+
     '<div class="fb-meta">'+esc(fbFmtTs(c.data.ts))+' • <a href="posts/'+escAttr(c.slug)+'.html" target="_blank" rel="noopener">'+esc(c.slug)+'</a></div>'+
     '<div class="fb-text">'+esc(c.data.text||'')+'</div></div>'+
     '<button class="btn danger small" type="button" data-comment-del="'+i+'">🗑️ Delete</button></div>';
@@ -1211,7 +1213,7 @@ function renderMembers(q){
   });
   $('memberList').innerHTML=list.map(function(r){
     return '<div class="fb-item">'+fbAvatar(r.data.photo,r.data.name)+
-    '<div class="fb-main"><span class="fb-name">'+esc(r.data.name||'Member')+'</span> <span class="fb-badge">⭐ Member</span>'+
+    '<div class="fb-main"><span class="fb-name">'+esc(r.data.name||'Member')+'</span> '+fbBadge(r.data.email)+
     '<div class="fb-meta">'+esc(r.data.email||'')+'</div>'+
     '<div class="fb-meta">Join: '+esc(fbFmtTs(r.data.joined))+' • শেষ দেখা: '+esc(fbFmtTs(r.data.lastSeen))+'</div>'+
     '<div class="fb-counts"><span class="badge">🔖 প্রিয় '+bnNum(r.bookmarks||0)+'</span><span class="badge">📖 পড়া '+bnNum(r.reads||0)+'</span></div></div></div>';
