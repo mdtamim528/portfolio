@@ -1,0 +1,476 @@
+/* TAMIM 528 World — member features (member-features-20261230)
+   Bookmark, comments, member like, read history, member badge.
+   Firebase Auth + Firestore (free Spark). All user text via textContent. */
+(function () {
+  'use strict';
+  if (window.__tamimMemberLoaded) return;
+  window.__tamimMemberLoaded = true;
+
+  var CONFIG = {
+    apiKey: 'AIzaSyAexn9CdZVH044s2XJXXvHzkeNZe7w7-K0',
+    authDomain: 'tamim-528-world.firebaseapp.com',
+    projectId: 'tamim-528-world',
+    storageBucket: 'tamim-528-world.firebasestorage.app',
+    messagingSenderId: '35053880552',
+    appId: '1:35053880552:web:a9a1be71796b1b8d90755d'
+  };
+  var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
+
+  var m = location.pathname.match(/\/posts\/([^\/]+)\.html$/);
+  var slug = m ? decodeURIComponent(m[1]) : null;
+  var og = document.querySelector('meta[property="og:title"]');
+  var title = og ? og.getAttribute('content') : document.title.split('|')[0].trim();
+  var pageUrl = location.origin + location.pathname;
+
+  var user = null, db = null, auth = null;
+  var unsubs = [];
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function bnNum(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function fmtTime(ts) {
+    if (!ts || !ts.toDate) return 'এইমাত্র';
+    try {
+      return ts.toDate().toLocaleString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return ts.toDate().toLocaleString(); }
+  }
+  function toast(msg) {
+    var t = el('div', 'tm-toast', msg);
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('tm-show'); }, 20);
+    setTimeout(function () { t.remove(); }, 3400);
+  }
+  function fail(e) {
+    console.warn('[member]', e);
+    toast('দুঃখিত, এখন হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।');
+  }
+
+  var css = [
+    '.tm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#f5c542,#e8930c);color:#3a2703;font-size:.68rem;font-weight:800;white-space:nowrap;line-height:1.5}',
+    '@media(max-width:640px){.tm-badge-inbtn{display:none}}',
+    '.tm-menu-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line,#d7e3dc);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
+    '.tm-menu-item:hover{border-color:var(--brand,#0b6e4f)}',
+    '.tm-menu-badge{margin:0 0 10px}',
+    '.tm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px auto;max-width:820px;padding:0 12px}',
+    '.tm-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#d7e3dc);background:var(--surface,#fff);color:var(--ink,#17251f);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}',
+    '.tm-btn:hover{border-color:var(--brand,#0b6e4f)}',
+    '.tm-btn.tm-on{background:var(--brand,#0b6e4f);border-color:var(--brand,#0b6e4f);color:#fff}',
+    '.tm-like-names{width:100%;text-align:center;font-size:.82rem;opacity:.8}',
+    '.tm-comments{max-width:820px;margin:22px auto;padding:18px;border:1px solid var(--line,#d7e3dc);border-radius:16px;background:var(--surface,#fff);color:var(--ink,#17251f)}',
+    '.tm-comments h3{margin:0 0 14px;font-size:1.05rem}',
+    '.tm-comment{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line,#e3ece7)}',
+    '.tm-comment:first-of-type{border-top:0}',
+    '.tm-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:0 0 auto}',
+    '.tm-avatar-init{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--brand,#0b6e4f);color:#fff;font-weight:800}',
+    '.tm-c-body{flex:1;min-width:0}',
+    '.tm-c-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem}',
+    '.tm-c-name{font-weight:800}',
+    '.tm-c-time{opacity:.65}',
+    '.tm-c-text{margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}',
+    '.tm-c-del{margin-left:auto;border:0;background:none;color:#c0392b;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 4px}',
+    '.tm-c-empty{opacity:.7;font-size:.9rem;padding:6px 0}',
+    '.tm-c-form{margin-top:14px}',
+    '.tm-c-form textarea{width:100%;box-sizing:border-box;min-height:74px;padding:11px 12px;border:1px solid var(--line,#d7e3dc);border-radius:12px;background:transparent;color:inherit;font:inherit;resize:vertical}',
+    '.tm-c-row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:9px}',
+    '.tm-c-count{font-size:.78rem;opacity:.65}',
+    '.tm-c-submit{min-height:38px;padding:0 20px;border:0;border-radius:999px;background:var(--brand,#0b6e4f);color:#fff;font:inherit;font-weight:800;cursor:pointer}',
+    '.tm-c-submit:disabled{opacity:.55;cursor:wait}',
+    '.tm-login-cta{margin-top:14px;text-align:center}',
+    '.tm-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}',
+    '.tm-panel{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:18px;background:var(--surface,#fff);color:var(--ink,#17251f);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}',
+    '.tm-panel-head{display:flex;gap:12px;align-items:center}',
+    '.tm-panel-head img{width:48px;height:48px;border-radius:50%;object-fit:cover}',
+    '.tm-panel-name{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere}',
+    '.tm-panel-email{font-size:.82rem;opacity:.7;overflow-wrap:anywhere}',
+    '.tm-close{margin-left:auto;border:0;background:none;font-size:1.25rem;cursor:pointer;color:inherit;padding:4px 8px}',
+    '.tm-tabs{display:flex;gap:8px;margin:16px 0 6px}',
+    '.tm-tab{flex:1;min-height:38px;border-radius:999px;border:1px solid var(--line,#d7e3dc);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}',
+    '.tm-tab.tm-on{background:var(--brand,#0b6e4f);border-color:var(--brand,#0b6e4f);color:#fff}',
+    '.tm-list-item{display:flex;gap:10px;align-items:center;padding:11px 2px;border-top:1px solid var(--line,#e3ece7)}',
+    '.tm-list-item a{flex:1;min-width:0;color:inherit;text-decoration:none;font-weight:700;overflow-wrap:anywhere}',
+    '.tm-list-item a:hover{text-decoration:underline}',
+    '.tm-list-time{font-size:.75rem;opacity:.65;white-space:nowrap}',
+    '.tm-remove{border:0;background:none;color:#c0392b;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}',
+    '.tm-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:1100;max-width:90vw;padding:11px 18px;border-radius:999px;background:#17251f;color:#fff;font-size:.88rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center}',
+    '.tm-toast.tm-show{opacity:1;transform:translate(-50%,0)}'
+  ].join('\n');
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  function ensureFirebase() {
+    var chain = Promise.resolve();
+    if (!window.firebase) chain = chain.then(function () { return loadScript(SDK + 'firebase-app-compat.js'); });
+    chain = chain.then(function () {
+      if (!window.firebase.auth) return loadScript(SDK + 'firebase-auth-compat.js');
+    }).then(function () {
+      if (!window.firebase.firestore) return loadScript(SDK + 'firebase-firestore-compat.js');
+    }).then(function () {
+      if (!window.firebase.apps.length) window.firebase.initializeApp(CONFIG);
+      auth = window.firebase.auth();
+      db = window.firebase.firestore();
+    });
+    return chain;
+  }
+  function login() {
+    if (!auth) return;
+    var provider = new window.firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function (err) {
+      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+        auth.signInWithRedirect(provider).catch(fail);
+      } else if (!err || err.code !== 'auth/popup-closed-by-user') fail(err);
+    });
+  }
+  function requireLogin() {
+    if (user) return true;
+    toast('আগে Google দিয়ে Login করো');
+    login();
+    return false;
+  }
+  function avatarNode(photo, name, cls) {
+    if (photo) {
+      var img = el('img', cls || 'tm-avatar');
+      img.src = photo; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { img.replaceWith(el('span', 'tm-avatar-init', (name || '?').charAt(0).toUpperCase())); };
+      return img;
+    }
+    return el('span', 'tm-avatar-init', (name || '?').charAt(0).toUpperCase());
+  }
+
+  /* ---------- member badge + profile menu ---------- */
+  function decorateAuth() {
+    var wrap = document.querySelector('.tamim-auth');
+    if (!wrap || !user) return;
+    var btn = wrap.querySelector('.tamim-auth-profile');
+    if (btn && !btn.querySelector('.tm-badge')) {
+      btn.appendChild(el('span', 'tm-badge tm-badge-inbtn', '⭐ Member'));
+    }
+    var menu = wrap.querySelector('.tamim-auth-menu');
+    if (menu && !menu.querySelector('.tm-menu-item')) {
+      var badgeRow = el('div', 'tm-menu-badge');
+      badgeRow.appendChild(el('span', 'tm-badge', '⭐ Member'));
+      var fav = el('button', 'tm-menu-item', '🔖 আমার প্রিয় post');
+      fav.type = 'button';
+      fav.addEventListener('click', function () { openPanel('fav'); });
+      var read = el('button', 'tm-menu-item', '📖 পড়া post');
+      read.type = 'button';
+      read.addEventListener('click', function () { openPanel('read'); });
+      var logout = menu.querySelector('.tamim-auth-logout');
+      menu.insertBefore(badgeRow, logout);
+      menu.insertBefore(fav, logout);
+      menu.insertBefore(read, logout);
+    }
+  }
+  function watchAuthDom() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      var wrap = document.querySelector('.tamim-auth');
+      if (wrap) {
+        clearInterval(iv);
+        new MutationObserver(decorateAuth).observe(wrap, { childList: true, subtree: true });
+        decorateAuth();
+      } else if (++tries > 40) clearInterval(iv);
+    }, 300);
+  }
+
+  /* ---------- profile panel ---------- */
+  function openPanel(tab) {
+    if (!requireLogin()) return;
+    var old = document.querySelector('.tm-overlay');
+    if (old) old.remove();
+    var overlay = el('div', 'tm-overlay');
+    var panel = el('div', 'tm-panel');
+    var head = el('div', 'tm-panel-head');
+    head.appendChild(avatarNode(user.photoURL, user.displayName));
+    var who = el('div');
+    var nameRow = el('div', 'tm-panel-name', user.displayName || 'Member');
+    who.appendChild(nameRow);
+    who.appendChild(el('div', 'tm-panel-email', user.email || ''));
+    var b = el('span', 'tm-badge', '⭐ Member');
+    b.style.marginTop = '5px';
+    who.appendChild(b);
+    head.appendChild(who);
+    var close = el('button', 'tm-close', '✕');
+    close.type = 'button'; close.setAttribute('aria-label', 'বন্ধ করো');
+    close.addEventListener('click', function () { overlay.remove(); });
+    head.appendChild(close);
+    panel.appendChild(head);
+
+    var tabs = el('div', 'tm-tabs');
+    var favTab = el('button', 'tm-tab', '🔖 প্রিয় post');
+    var readTab = el('button', 'tm-tab', '📖 পড়া post');
+    favTab.type = readTab.type = 'button';
+    tabs.appendChild(favTab); tabs.appendChild(readTab);
+    panel.appendChild(tabs);
+    var list = el('div');
+    panel.appendChild(list);
+    overlay.appendChild(panel);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+
+    function show(which) {
+      favTab.classList.toggle('tm-on', which === 'fav');
+      readTab.classList.toggle('tm-on', which === 'read');
+      list.innerHTML = '';
+      list.appendChild(el('p', 'tm-c-empty', 'লোড হচ্ছে…'));
+      var coll = which === 'fav' ? 'bookmarks' : 'reads';
+      db.collection('users').doc(user.uid).collection(coll)
+        .orderBy('ts', 'desc').limit(50).get()
+        .then(function (snap) {
+          list.innerHTML = '';
+          if (snap.empty) {
+            list.appendChild(el('p', 'tm-c-empty', which === 'fav'
+              ? 'এখনো কোনো post প্রিয়তে save করা হয়নি।'
+              : 'এখনো কোনো post পড়া হয়নি।'));
+            return;
+          }
+          snap.forEach(function (doc) {
+            var d = doc.data();
+            var row = el('div', 'tm-list-item');
+            var a = el('a', null, d.title || doc.id);
+            a.href = d.url || ('posts/' + doc.id + '.html');
+            row.appendChild(a);
+            row.appendChild(el('span', 'tm-list-time', fmtTime(d.ts)));
+            if (which === 'fav') {
+              var rm = el('button', 'tm-remove', 'সরাও');
+              rm.type = 'button';
+              rm.addEventListener('click', function () {
+                doc.ref.delete().then(function () { row.remove(); toast('প্রিয় থেকে সরানো হয়েছে'); }).catch(fail);
+              });
+              row.appendChild(rm);
+            }
+            list.appendChild(row);
+          });
+        }).catch(function (e) {
+          list.innerHTML = '';
+          list.appendChild(el('p', 'tm-c-empty', 'লোড করা যায়নি, আবার চেষ্টা করো।'));
+          console.warn('[member]', e);
+        });
+    }
+    favTab.addEventListener('click', function () { show('fav'); });
+    readTab.addEventListener('click', function () { show('read'); });
+    show(tab || 'fav');
+  }
+
+  /* ---------- post page features ---------- */
+  var bookmarkBtn, likeBtn, likeNames, commentList, commentFormWrap;
+  var bookmarked = false, liked = false;
+
+  function buildPostUi() {
+    if (!slug) return;
+    var likeBox = document.querySelector('.like-box');
+    if (!likeBox) return;
+    var bar = el('div', 'tm-bar');
+    bookmarkBtn = el('button', 'tm-btn', '🔖 প্রিয়তে save করো');
+    bookmarkBtn.type = 'button';
+    bookmarkBtn.addEventListener('click', toggleBookmark);
+    likeBtn = el('button', 'tm-btn', '❤️ Member Like');
+    likeBtn.type = 'button';
+    likeBtn.addEventListener('click', toggleLike);
+    likeNames = el('div', 'tm-like-names');
+    bar.appendChild(bookmarkBtn);
+    bar.appendChild(likeBtn);
+    bar.appendChild(likeNames);
+    likeBox.parentNode.insertBefore(bar, likeBox.nextSibling);
+
+    var section = el('section', 'tm-comments');
+    section.setAttribute('aria-label', 'মন্তব্য');
+    section.appendChild(el('h3', null, '💬 মন্তব্য'));
+    commentList = el('div');
+    commentList.appendChild(el('p', 'tm-c-empty', 'লোড হচ্ছে…'));
+    section.appendChild(commentList);
+    commentFormWrap = el('div');
+    section.appendChild(commentFormWrap);
+    var share = document.querySelector('.share-box');
+    var anchor = share || bar;
+    anchor.parentNode.insertBefore(section, anchor.nextSibling);
+    renderCommentForm();
+  }
+
+  function renderCommentForm() {
+    if (!commentFormWrap) return;
+    commentFormWrap.innerHTML = '';
+    if (!user) {
+      var cta = el('div', 'tm-login-cta');
+      var b = el('button', 'tm-btn', 'Comment করতে Google দিয়ে Login করো');
+      b.type = 'button';
+      b.addEventListener('click', login);
+      cta.appendChild(b);
+      commentFormWrap.appendChild(cta);
+      return;
+    }
+    var form = el('form', 'tm-c-form');
+    var ta = el('textarea');
+    ta.maxLength = 1000;
+    ta.placeholder = 'তোমার মন্তব্য লেখো…';
+    ta.setAttribute('aria-label', 'তোমার মন্তব্য');
+    var row = el('div', 'tm-c-row');
+    var count = el('span', 'tm-c-count', '০/১০০০');
+    ta.addEventListener('input', function () { count.textContent = bnNum(ta.value.length) + '/১০০০'; });
+    var submit = el('button', 'tm-c-submit', 'মন্তব্য পাঠাও');
+    submit.type = 'submit';
+    row.appendChild(count);
+    row.appendChild(submit);
+    form.appendChild(ta);
+    form.appendChild(row);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (!text) { toast('আগে কিছু লেখো'); return; }
+      submit.disabled = true;
+      db.collection('posts').doc(slug).collection('comments').add({
+        uid: user.uid,
+        name: user.displayName || 'Member',
+        photo: user.photoURL || '',
+        text: text.slice(0, 1000),
+        ts: window.firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () {
+        ta.value = ''; count.textContent = '০/১০০০';
+        toast('মন্তব্য যোগ হয়েছে ✅');
+      }).catch(fail).then(function () { submit.disabled = false; });
+    });
+    commentFormWrap.appendChild(form);
+  }
+
+  function listenComments() {
+    var q = db.collection('posts').doc(slug).collection('comments')
+      .orderBy('ts', 'desc').limit(50);
+    unsubs.push(q.onSnapshot(function (snap) {
+      commentList.innerHTML = '';
+      if (snap.empty) {
+        commentList.appendChild(el('p', 'tm-c-empty', 'এখনো কোনো মন্তব্য নেই।'));
+        return;
+      }
+      snap.forEach(function (doc) {
+        var d = doc.data();
+        var row = el('div', 'tm-comment');
+        row.appendChild(avatarNode(d.photo, d.name));
+        var body = el('div', 'tm-c-body');
+        var head = el('div', 'tm-c-head');
+        head.appendChild(el('span', 'tm-c-name', d.name || 'Member'));
+        head.appendChild(el('span', 'tm-badge', '⭐ Member'));
+        head.appendChild(el('span', 'tm-c-time', fmtTime(d.ts)));
+        if (user && (d.uid === user.uid || user.email === ADMIN_EMAIL)) {
+          var del = el('button', 'tm-c-del', 'মুছে ফেলো');
+          del.type = 'button';
+          del.addEventListener('click', function () {
+            if (confirm('এই মন্তব্যটা মুছে ফেলবে?')) {
+              doc.ref.delete().then(function () { toast('মন্তব্য মোছা হয়েছে'); }).catch(fail);
+            }
+          });
+          head.appendChild(del);
+        }
+        body.appendChild(head);
+        body.appendChild(el('div', 'tm-c-text', d.text || ''));
+        row.appendChild(body);
+        commentList.appendChild(row);
+      });
+    }, function (e) {
+      commentList.innerHTML = '';
+      commentList.appendChild(el('p', 'tm-c-empty', 'মন্তব্য লোড করা যায়নি।'));
+      console.warn('[member]', e);
+    }));
+  }
+
+  function listenLikes() {
+    var q = db.collection('posts').doc(slug).collection('likes');
+    unsubs.push(q.onSnapshot(function (snap) {
+      var names = [];
+      liked = false;
+      snap.forEach(function (doc) {
+        var d = doc.data();
+        if (d.name) names.push(d.name);
+        if (user && doc.id === user.uid) liked = true;
+      });
+      likeBtn.textContent = '❤️ Member Like · ' + bnNum(snap.size);
+      likeBtn.classList.toggle('tm-on', liked);
+      if (!snap.size) likeNames.textContent = '';
+      else if (names.length <= 3) likeNames.textContent = names.join(', ') + ' like করেছেন';
+      else likeNames.textContent = names.slice(0, 3).join(', ') + ' সহ ' + bnNum(snap.size) + ' জন like করেছেন';
+    }, function (e) { console.warn('[member]', e); }));
+  }
+  function toggleLike() {
+    if (!requireLogin()) return;
+    var ref = db.collection('posts').doc(slug).collection('likes').doc(user.uid);
+    if (liked) ref.delete().catch(fail);
+    else ref.set({
+      uid: user.uid, name: user.displayName || 'Member', photo: user.photoURL || '',
+      ts: window.firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(fail);
+  }
+
+  function listenBookmark() {
+    if (!user) { setBookmarkUi(false); return; }
+    var ref = db.collection('users').doc(user.uid).collection('bookmarks').doc(slug);
+    unsubs.push(ref.onSnapshot(function (doc) { setBookmarkUi(doc.exists); },
+      function (e) { console.warn('[member]', e); }));
+  }
+  function setBookmarkUi(on) {
+    bookmarked = on;
+    if (!bookmarkBtn) return;
+    bookmarkBtn.textContent = on ? '🔖 প্রিয়তে save করা আছে' : '🔖 প্রিয়তে save করো';
+    bookmarkBtn.classList.toggle('tm-on', on);
+  }
+  function toggleBookmark() {
+    if (!requireLogin()) return;
+    var ref = db.collection('users').doc(user.uid).collection('bookmarks').doc(slug);
+    if (bookmarked) {
+      ref.delete().then(function () { toast('প্রিয় থেকে সরানো হয়েছে'); }).catch(fail);
+    } else {
+      ref.set({ title: title, url: pageUrl, ts: window.firebase.firestore.FieldValue.serverTimestamp() })
+        .then(function () { toast('প্রিয়তে save হয়েছে 🔖'); }).catch(fail);
+    }
+  }
+
+  function recordRead() {
+    if (!user || !slug) return;
+    db.collection('users').doc(user.uid).collection('reads').doc(slug).set({
+      title: title, url: pageUrl,
+      ts: window.firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function (e) { console.warn('[member]', e); });
+  }
+
+  function onUser(u) {
+    user = u;
+    unsubs.forEach(function (f) { try { f(); } catch (e) {} });
+    unsubs = [];
+    decorateAuth();
+    if (slug) {
+      renderCommentForm();
+      listenComments();
+      listenLikes();
+      listenBookmark();
+      recordRead();
+    }
+  }
+
+  function init() {
+    var style = el('style');
+    style.id = 'tamim-member-style';
+    style.textContent = css;
+    document.head.appendChild(style);
+    buildPostUi();
+    watchAuthDom();
+    ensureFirebase().then(function () {
+      auth.getRedirectResult().catch(function () {});
+      auth.onAuthStateChanged(onUser);
+    }).catch(function (e) {
+      console.warn('[member]', e);
+      if (commentList) {
+        commentList.innerHTML = '';
+        commentList.appendChild(el('p', 'tm-c-empty', 'মন্তব্য লোড করা যায়নি।'));
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
