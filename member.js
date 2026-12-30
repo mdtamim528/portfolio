@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230)
+/* TAMIM 528 World — member features (member-features-20261230 member-profile-20261230 admin-badge-20261230 comment-fix-20261230)
    Bookmark, comments, member like, read history, member badge.
    Firebase Auth + Firestore (free Spark). All user text via textContent. */
 (function () {
@@ -43,11 +43,12 @@
     var t = el('div', 'tm-toast', msg);
     document.body.appendChild(t);
     setTimeout(function () { t.classList.add('tm-show'); }, 20);
-    setTimeout(function () { t.remove(); }, 3400);
+    setTimeout(function () { t.remove(); }, 5200);
   }
   function fail(e) {
     console.warn('[member]', e);
-    toast('দুঃখিত, এখন হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।');
+    var code = e && e.code ? ' (' + e.code + ')' : '';
+    toast('❌ হয়নি' + code + ' — ইন্টারনেট দেখে আবার চেষ্টা করো।');
   }
   function isAdminEmail(email) { return !!email && String(email).toLowerCase() === ADMIN_EMAIL; }
   function badgeNode(email, extraCls) {
@@ -75,7 +76,7 @@
     '.tm-btn:hover{border-color:var(--brand,#0b6e4f)}',
     '.tm-btn.tm-on{background:var(--brand,#0b6e4f);border-color:var(--brand,#0b6e4f);color:#fff}',
     '.tm-like-names{width:100%;text-align:center;font-size:.82rem;opacity:.8}',
-    '.tm-comments{max-width:820px;margin:22px auto;padding:18px;border:1px solid var(--line,#d7e3dc);border-radius:16px;background:var(--surface,#fff);color:var(--ink,#17251f)}',
+    '.tm-comments{max-width:820px;margin:22px auto 96px;padding:18px;border:1px solid var(--line,#d7e3dc);border-radius:16px;background:var(--surface,#fff);color:var(--ink,#17251f)}',
     '.tm-comments h3{margin:0 0 14px;font-size:1.05rem}',
     '.tm-comment{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line,#e3ece7)}',
     '.tm-comment:first-of-type{border-top:0}',
@@ -94,6 +95,9 @@
     '.tm-c-count{font-size:.78rem;opacity:.65}',
     '.tm-c-submit{min-height:38px;padding:0 20px;border:0;border-radius:999px;background:var(--brand,#0b6e4f);color:#fff;font:inherit;font-weight:800;cursor:pointer}',
     '.tm-c-submit:disabled{opacity:.55;cursor:wait}',
+    '.tm-c-status{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:800;font-size:.9rem;display:none}',
+    '.tm-c-status.tm-ok{display:block;background:#e6f7ee;color:#0b6e4f;border:1px solid #9adbb8}',
+    '.tm-c-status.tm-err{display:block;background:#fdecec;color:#b42318;border:1px solid #f3b3ad}',
     '.tm-login-cta{margin-top:14px;text-align:center}',
     '.tm-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}',
     '.tm-panel{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:18px;background:var(--surface,#fff);color:var(--ink,#17251f);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}',
@@ -311,8 +315,11 @@
     renderCommentForm();
   }
 
+  var commentDraft = '';
   function renderCommentForm() {
     if (!commentFormWrap) return;
+    var oldTa = commentFormWrap.querySelector('textarea');
+    if (oldTa) commentDraft = oldTa.value;
     commentFormWrap.innerHTML = '';
     if (!user) {
       var cta = el('div', 'tm-login-cta');
@@ -327,32 +334,57 @@
     var ta = el('textarea');
     ta.maxLength = 1000;
     ta.placeholder = 'তোমার মন্তব্য লেখো…';
+    ta.value = commentDraft;
     ta.setAttribute('aria-label', 'তোমার মন্তব্য');
     var row = el('div', 'tm-c-row');
     var count = el('span', 'tm-c-count', '০/১০০০');
-    ta.addEventListener('input', function () { count.textContent = bnNum(ta.value.length) + '/১০০০'; });
+    count.textContent = bnNum(ta.value.length) + '/১০০০';
+    ta.addEventListener('input', function () { commentDraft = ta.value; count.textContent = bnNum(ta.value.length) + '/১০০০'; });
     var submit = el('button', 'tm-c-submit', 'মন্তব্য পাঠাও');
     submit.type = 'submit';
     row.appendChild(count);
     row.appendChild(submit);
+    var status = el('div', 'tm-c-status');
+    status.setAttribute('role', 'status');
     form.appendChild(ta);
     form.appendChild(row);
+    form.appendChild(status);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var text = ta.value.trim();
       if (!text) { toast('আগে কিছু লেখো'); return; }
       submit.disabled = true;
-      db.collection('posts').doc(slug).collection('comments').add({
+      status.className = 'tm-c-status tm-ok';
+      status.textContent = '⏳ comment পাঠানো হচ্ছে…';
+      var coll = db.collection('posts').doc(slug).collection('comments');
+      var data = {
         uid: user.uid,
         name: user.displayName || 'Member',
         email: user.email || '',
         photo: user.photoURL || '',
         text: text.slice(0, 1000),
         ts: window.firebase.firestore.FieldValue.serverTimestamp()
+      };
+      coll.add(data).catch(function (e) {
+        /* Older Firestore rules may reject the extra email field; retry without it. */
+        if (e && e.code === 'permission-denied') {
+          var retry = Object.assign({}, data);
+          delete retry.email;
+          return coll.add(retry);
+        }
+        throw e;
       }).then(function () {
-        ta.value = ''; count.textContent = '০/১০০০';
-        toast('মন্তব্য যোগ হয়েছে ✅');
-      }).catch(fail).then(function () { submit.disabled = false; });
+        ta.value = ''; commentDraft = ''; count.textContent = '০/১০০০';
+        status.className = 'tm-c-status tm-ok';
+        status.textContent = '✅ আপনার comment প্রকাশ হয়েছে';
+        toast('✅ আপনার comment প্রকাশ হয়েছে');
+        if (commentList) commentList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }).catch(function (e) {
+        console.warn('[member]', e);
+        status.className = 'tm-c-status tm-err';
+        status.textContent = '❌ comment প্রকাশ হয়নি' + (e && e.code ? ' (' + e.code + ')' : '') + ' — আবার চেষ্টা করো।';
+        fail(e);
+      }).then(function () { submit.disabled = false; });
     });
     commentFormWrap.appendChild(form);
   }
