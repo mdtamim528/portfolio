@@ -209,6 +209,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <button id="tabCats" type="button">🗂️ Category</button>
     <button id="tabComments" type="button">💬 Comments</button>
     <button id="tabMembers" type="button">👥 Members</button>
+    <button id="tabApprovals" type="button">📝 Post Approval</button>
   </div>
 
   <section id="listView" class="card">
@@ -291,6 +292,16 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     </div>
   </section>
 
+  <section id="approvalsView" class="card hidden">
+    <h2>📝 Post Approval</h2>
+    <p>Member-রা post পাঠালে এখানে review-এর জন্য আসবে। পুরো লেখা পড়ে <b>Approve</b> চাপলেই লেখকের নাম ও badge সহ blog-এ publish হয়ে যাবে। পছন্দ না হলে <b>Reject</b> করে দাও।</p>
+    <div id="approvalsGate"></div>
+    <div id="approvalsBody" class="hidden">
+      <div id="approvalsMsg"></div>
+      <div id="approvalList"></div>
+    </div>
+  </section>
+
   <section id="rawView" class="card hidden">
     <h2>Raw HTML Edit</h2>
     <div class="notice warn">⚠️ এটা সরাসরি page-এর code। ভুল হলে page ভেঙে যেতে পারে। তবে আগের version GitHub-এর history-তে থাকে, ফেরত আনা যায়। বুঝে-শুনে বদলাও।</div>
@@ -322,7 +333,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 <div id="modalRoot"></div>
 <script>
 'use strict';
-/* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 */
+/* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 post-approval-20261230 */
 var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
 var SITE='https://mdtamim528.github.io/portfolio/';
 var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি','প্রযুক্তি'];
@@ -418,6 +429,7 @@ function buildPostHtml(template,oldMeta,data,prevSlug){
   }
   if(oldMeta.date&&data.date)html=replaceAllStr(html,oldMeta.date,data.date);
   if(oldMeta.mins&&data.mins)html=replaceAllStr(html,oldMeta.mins,bnNum(data.mins)+' মিনিট');
+  if(data.authorName)html=replaceAllStr(html,'মোঃ তামিম',esc(data.authorName));
   var f=fullInner(html);
   if(f)html=html.slice(0,f.start)+data.bodyHtml+html.slice(f.end);
   html=setPrevNext(html,'prev',prevSlug||null);
@@ -427,7 +439,7 @@ function buildPostHtml(template,oldMeta,data,prevSlug){
 function buildCard(data){
   return '<article class="post-card" data-cat="'+escAttr(data.category)+'" data-post="'+data.slug+'">\n'+
   '      <div class="cover" style="padding:0;min-height:0;--thumb:url(\'posts/photo/'+data.slug+'.jpg\')"><img src="posts/photo/'+data.slug+'.jpg" alt="'+escAttr(data.title)+'" style="width:100%;height:100%;object-fit:contain;display:block"></div>\n'+
-  '      <div class="post-body"><span class="cat-badge">'+esc(data.category)+'</span><h3>'+esc(data.title)+'</h3><p class="excerpt">'+esc(data.excerpt)+'</p><div class="full">'+data.bodyHtml+'</div><div class="meta"><span><i class="fas fa-circle-user"></i> মোঃ তামিম</span><span><i class="far fa-calendar"></i> '+esc(data.date)+'</span><span><i class="far fa-clock"></i> '+bnNum(data.mins)+' মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="'+data.slug+'" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="'+data.slug+'" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>\n'+
+  '      <div class="post-body"><span class="cat-badge">'+esc(data.category)+'</span><h3>'+esc(data.title)+'</h3><p class="excerpt">'+esc(data.excerpt)+'</p><div class="full">'+data.bodyHtml+'</div><div class="meta"><span><i class="fas fa-circle-user"></i> '+esc(data.authorName||'মোঃ তামিম')+'</span><span><i class="far fa-calendar"></i> '+esc(data.date)+'</span><span><i class="far fa-clock"></i> '+bnNum(data.mins)+' মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="'+data.slug+'" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="'+data.slug+'" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>\n'+
   '    </article>\n\n        ';
 }
 function cardRange(blog,slug){
@@ -643,12 +655,13 @@ $('logoutBtn').addEventListener('click',function(){
 });
 // tabs
 function showView(name){
-  ['listView','editorView','catsView','commentsView','membersView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
+  ['listView','editorView','catsView','commentsView','membersView','approvalsView','rawView','deleteView'].forEach(function(v){$(v).classList.toggle('hidden',v!==name);});
   $('tabList').classList.toggle('active',name==='listView');
   $('tabNew').classList.toggle('active',name==='editorView'&&!editingSlug);
   $('tabCats').classList.toggle('active',name==='catsView');
   $('tabComments').classList.toggle('active',name==='commentsView');
   $('tabMembers').classList.toggle('active',name==='membersView');
+  $('tabApprovals').classList.toggle('active',name==='approvalsView');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('tabList').addEventListener('click',function(){showView('listView');});
@@ -656,6 +669,7 @@ $('tabNew').addEventListener('click',function(){startNew();});
 $('tabCats').addEventListener('click',function(){showView('catsView');renderCategories();});
 $('tabComments').addEventListener('click',function(){openComments();});
 $('tabMembers').addEventListener('click',function(){openMembers();});
+$('tabApprovals').addEventListener('click',function(){openApprovals();});
 // post list
 function loadPosts(){
   msg('listMsg','<span class="spinner"></span>Post লোড হচ্ছে...','info');
@@ -773,7 +787,9 @@ function collectData(){
   if(!excerpt)throw new Error('ছোট বর্ণনা (excerpt) লেখো।');
   if(!body)throw new Error('Post-এর লেখা লেখো।');
   var bodyHtml=bodyToHtml(body,$('fGreeting').checked);
+  if(window.__pendingAuthorBox)bodyHtml=window.__pendingAuthorBox+bodyHtml; /* post-approval-20261230 */
   return {title:title,slug:slug,category:cat,excerpt:excerpt,bodyText:body,bodyHtml:bodyHtml,
+          authorName:window.__pendingAuthorName||'',
           date:editingMeta&&editingMeta.date?editingMeta.date:bnDate(new Date()),
           mins:readingMins(body)};
 }
@@ -1136,9 +1152,11 @@ function renderFbGate(gateId,bodyId){
 function renderFbGates(){
   renderFbGate('commentsGate','commentsBody');
   renderFbGate('membersGate','membersBody');
+  renderFbGate('approvalsGate','approvalsBody');
   if(fbIsAdmin()){
     if(!$('commentsView').classList.contains('hidden'))loadComments();
     if(!$('membersView').classList.contains('hidden'))loadMembers();
+    if(!$('approvalsView').classList.contains('hidden'))loadApprovals();
   }
 }
 function fbFmtTs(ts){
@@ -1295,6 +1313,199 @@ function saveSpecialBadge(i,btn){
   });
 }
 $('memberSearch').addEventListener('input',function(){renderMembers(this.value);});
+
+
+/* post-approval-20261230 : member submissions review */
+var approvalsCache=[];
+function openApprovals(){showView('approvalsView');ensureFb().then(renderFbGates).catch(function(e){msg('approvalsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+function loadApprovals(){
+  if(!fbIsAdmin()||!fbDb)return;
+  msg('approvalsMsg','<span class="spinner"></span>Review-এর post লোড হচ্ছে...','info');
+  fbDb.collection('submissions').where('status','==','pending').limit(50).get()
+  .then(function(snap){
+    approvalsCache=[];
+    snap.forEach(function(doc){approvalsCache.push({id:doc.id,ref:doc.ref,data:doc.data()||{}});});
+    approvalsCache.sort(function(a,b){
+      var ta=a.data.createdAt&&a.data.createdAt.toMillis?a.data.createdAt.toMillis():0;
+      var tb=b.data.createdAt&&b.data.createdAt.toMillis?b.data.createdAt.toMillis():0;
+      return tb-ta;
+    });
+    msg('approvalsMsg',approvalsCache.length?('📝 <b>'+bnNum(approvalsCache.length)+'টা</b> post review-এর অপেক্ষায় আছে।'):'');
+    renderApprovals();
+  }).catch(function(e){
+    msg('approvalsMsg','❌ Post লোড হয়নি: '+escMsg(e.message)+'<br>Firestore rules-এ <code>submissions</code> collection-এর অনুমতি বসানো আছে কিনা দেখো।','err');
+  });
+}
+function approvalBadgeChip(d){
+  var b=d.badge||{};
+  var color=/^#[0-9a-fA-F]{3,8}$/.test(b.color||'')?b.color:'#e8930c';
+  return '<span class="fb-special" style="background:'+color+'">'+esc(((b.emoji||'⭐')+' '+(b.label||'Member')).trim())+'</span>';
+}
+function renderApprovals(){
+  $('approvalList').innerHTML=approvalsCache.map(function(r,i){
+    var d=r.data;
+    var cover=(d.coverDataUrl&&/^data:image\//.test(d.coverDataUrl))
+      ? '<img src="'+d.coverDataUrl+'" alt="Cover" style="width:100%;border-radius:12px;margin:10px 0">'
+      : '<div class="fb-meta" style="margin:8px 0">🖼️ Cover ছবি দেয়নি — Approve করলে Title দিয়ে cover বানিয়ে দেওয়া হবে।</div>';
+    return '<div class="fb-item" style="align-items:flex-start">'+fbAvatar(d.photo,d.name)+
+    '<div class="fb-main"><span class="fb-name">'+esc(d.name||'Member')+'</span> '+approvalBadgeChip(d)+
+    '<div class="fb-meta">'+esc(d.email||'')+' • '+esc(fbFmtTs(d.createdAt))+'</div>'+
+    '<div style="font-weight:800;font-size:1.02rem;margin-top:8px">'+esc(d.title||'')+'</div>'+
+    '<div class="fb-meta"><span class="badge">'+esc(d.category||'')+'</span></div>'+cover+
+    '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">📖 পুরো লেখাটা পড়ো</summary>'+
+    '<div class="fb-text" style="margin-top:8px">'+esc(d.body||'')+'</div></details>'+
+    '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+    '<button class="btn small" type="button" data-approve="'+i+'">✅ Approve করে Publish করো</button>'+
+    '<button class="btn danger small" type="button" data-reject="'+i+'">❌ Reject করো</button></div>'+
+    '</div></div>';
+  }).join('')||'<div class="empty-state"><span class="big">📝</span>এখন review-এর অপেক্ষায় কোনো post নেই। Member কেউ post পাঠালেই এখানে আসবে।</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-approve]'),function(b){
+    b.addEventListener('click',function(){approveSubmission(+b.getAttribute('data-approve'),b);});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reject]'),function(b){
+    b.addEventListener('click',function(){rejectSubmission(+b.getAttribute('data-reject'),b);});
+  });
+}
+function authorBoxHtml(d){
+  var b=d.badge||{};
+  var color=/^#[0-9a-fA-F]{3,8}$/.test(b.color||'')?b.color:'#e8930c';
+  var photo=(d.photo&&/^https:\/\//.test(d.photo))
+    ? '<img src="'+escAttr(d.photo)+'" alt="" referrerpolicy="no-referrer" style="width:54px;height:54px;border-radius:50%;object-fit:cover;flex:0 0 auto">'
+    : '<span style="width:54px;height:54px;border-radius:50%;background:#0b6e4f;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;flex:0 0 auto">'+esc((d.name||'M').charAt(0).toUpperCase())+'</span>';
+  return '<div style="display:flex;gap:12px;align-items:center;border:2px solid #f5c542;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(11,110,79,.10));border-radius:16px;padding:14px 16px;margin:0 0 18px">'+
+    photo+
+    '<div><div style="font-size:.78rem;font-weight:800;letter-spacing:.4px;opacity:.75">✍️ লেখক</div>'+
+    '<div style="font-weight:800;font-size:1.05rem">'+esc(d.name||'Member')+
+    ' <span style="display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;background:'+color+';color:#fff;font-size:.68rem;font-weight:800;vertical-align:2px">'+esc(((b.emoji||'⭐')+' '+(b.label||'Member')).trim())+'</span></div>'+
+    '<div style="font-size:.82rem;opacity:.78">TAMIM 528 World-এর member-এর লেখা, Tamim review করে publish করেছেন।</div></div></div>\n';
+}
+function makeDefaultCover(title,authorName){
+  var W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  var g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#064e3b');g.addColorStop(.55,'#0b6e4f');g.addColorStop(1,'#14532d');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(245,197,66,.9)';
+  ctx.beginPath();ctx.arc(W-140,110,190,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.10)';
+  ctx.beginPath();ctx.arc(90,H-40,220,0,Math.PI*2);ctx.fill();
+  ctx.textAlign='center';
+  ctx.fillStyle='#f5c542';ctx.font='800 40px sans-serif';
+  ctx.fillText('✍️ Member-এর লেখা',W/2,120);
+  ctx.fillStyle='#ffffff';ctx.font='800 64px sans-serif';
+  var words=String(title||'').split(/\s+/),lines=[],line='';
+  words.forEach(function(w){
+    var test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>980&&line){lines.push(line);line=w;}else line=test;
+  });
+  if(line)lines.push(line);
+  lines=lines.slice(0,4);
+  lines.forEach(function(l,i){ctx.fillText(l,W/2,240+i*82);});
+  ctx.fillStyle='#fde68a';ctx.font='700 38px sans-serif';
+  ctx.fillText(authorName||'',W/2,H-70);
+  return canvas.toDataURL('image/jpeg',0.88).split(',')[1];
+}
+function approveSubmission(i,btn){
+  var r=approvalsCache[i];if(!r||!fbIsAdmin())return;
+  var d=r.data;
+  if(!token){
+    toast('⚠️ আগে Admin Panel-এ পাসওয়ার্ড দিয়ে Login করো, তারপর Approve করো।','err');
+    return;
+  }
+  confirmModal('Post Approve করবে?',
+    '"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা লেখকের নাম ও badge সহ blog-এ publish হয়ে যাবে।',
+    '✅ হ্যাঁ, Publish করো').then(function(ok){
+    if(!ok)return;
+    btn.disabled=true;
+    /* Refresh badge from public mirror so latest special badge shows. */
+    fbDb.collection('badges').doc(d.uid).get().then(function(doc){
+      if(doc.exists&&doc.data()&&doc.data().label)d.badge=doc.data();
+    }).catch(function(){}).then(function(){
+      var slug=slugify(d.title);
+      if(!slug||slug.length<3)slug='member-post';
+      slug=slug.slice(0,60).replace(/-+$/,'');
+      if(postsCache.some(function(p){return p.slug===slug;})){
+        slug=slug+'-'+Date.now().toString(36).slice(-5);
+      }
+      var excerpt=String(d.body||'').replace(/[#*\-\n\r]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
+      resetEditor();
+      $('fTitle').value=d.title||'';
+      $('fSlug').value=slug;$('fSlug').dataset.touched='1';
+      if(knownCategories.indexOf(d.category)>=0){$('fCat').value=d.category;$('newCatWrap').classList.add('hidden');}
+      else{$('fCat').value='__new__';$('fCatNew').value=d.category||'প্রবাস জীবন';$('newCatWrap').classList.remove('hidden');}
+      $('fExcerpt').value=excerpt;
+      $('fBody').value=d.body||'';
+      $('fGreeting').checked=true;
+      coverBase64=(d.coverDataUrl&&/^data:image\//.test(d.coverDataUrl))
+        ? d.coverDataUrl.split(',')[1]
+        : makeDefaultCover(d.title,d.name);
+      try{
+        $('coverPreview').src='data:image/jpeg;base64,'+coverBase64;
+        $('coverPreview').style.display='block';
+      }catch(e){}
+      window.__pendingAuthorBox=authorBoxHtml(d);
+      window.__pendingAuthorName=d.name||'Member';
+      window.__pendingSubmission={ref:r.ref,slug:slug,index:i};
+      showView('editorView');
+      msg('editorMsg','📝 <b>'+esc(d.name||'Member')+'</b>-এর post publish হচ্ছে — লেখকের নাম ও badge post-এর উপরে highlight হয়ে থাকবে।','info');
+      $('publishBtn').click();
+      watchApprovalPublish();
+    });
+  });
+}
+function watchApprovalPublish(){
+  var tries=0;
+  var iv=setInterval(function(){
+    var pend=window.__pendingSubmission;
+    if(!pend){clearInterval(iv);return;}
+    var html=$('editorMsg').innerHTML||'';
+    if(html.indexOf('Publish হয়ে গেছে')>=0){
+      clearInterval(iv);
+      pend.ref.update({
+        status:'approved',slug:pend.slug,
+        reviewedAt:window.firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function(){
+        toast('✅ Post publish হয়েছে, লেখককে জানানো যাবে: posts/'+pend.slug+'.html','ok');
+      }).catch(function(e){
+        toast('⚠️ Post publish হয়েছে, কিন্তু approval record update হয়নি: '+e.message,'err');
+      });
+      window.__pendingSubmission=null;
+      window.__pendingAuthorBox=null;
+      window.__pendingAuthorName=null;
+      approvalsCache.splice(pend.index,1);
+    }else if(html.indexOf('মাঝপথে থেমে গেছে')>=0||html.indexOf('❌')===0){
+      clearInterval(iv);
+      window.__pendingSubmission=null;
+      window.__pendingAuthorBox=null;
+      window.__pendingAuthorName=null;
+      toast('❌ Publish হয়নি, post-টা এখনো Post Approval-এ pending আছে।','err');
+    }else if(++tries>180){
+      clearInterval(iv);
+    }
+  },1000);
+}
+function rejectSubmission(i,btn){
+  var r=approvalsCache[i];if(!r||!fbIsAdmin())return;
+  var d=r.data;
+  confirmModal('Post Reject করবে?',
+    '"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা publish হবে না।',
+    '❌ হ্যাঁ, Reject করো',true,'না, থাক').then(function(ok){
+    if(!ok)return;
+    btn.disabled=true;
+    r.ref.update({
+      status:'rejected',
+      reviewedAt:window.firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      approvalsCache.splice(i,1);
+      renderApprovals();
+      toast('✅ Post reject করা হয়েছে','ok');
+    }).catch(function(e){
+      btn.disabled=false;
+      toast('❌ Reject হয়নি: '+e.message,'err');
+    });
+  });
+}
+
 
 // auto-login from stored token
 (function(){
