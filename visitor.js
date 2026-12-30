@@ -1,4 +1,4 @@
-/* Visitor stats (Ludo + blog) — marker blog-visitor-20261230 — no login/ID needed.
+/* Visitor stats (Ludo + blog) — marker visitor-oneline-20261230 — no login/ID needed.
    Counts kept by free Abacus counter service (abacus.jasoncameron.dev),
    namespace mdtamim528-ludo:
    - total-visitors: hit once per unique browser (localStorage flag)
@@ -28,9 +28,10 @@
     'bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none;' +
     'text-align:center;text-shadow:0 1px 0 rgba(255,244,220,.9)}' +
     '.visitor-pill .visitor-stats{font-size:clamp(.66rem,2.6vw,.78rem)}' +
-    '.blog-visitor-bar{margin:14px auto 4px;max-width:640px;background:var(--surface,#fff);border:1px solid var(--line,#dde7e3);' +
-    'border-radius:16px;padding:12px 14px;box-shadow:var(--shadow,none)}' +
-    '.blog-visitor-bar .visitor-stats{flex-wrap:wrap;white-space:normal;font-size:clamp(.8rem,3.4vw,.95rem);color:var(--ink,#0f2a24);gap:6px 16px}' +
+    '.blog-visitor-bar{margin:10px auto 4px;max-width:640px;background:var(--surface,#fff);border:1px solid var(--line,#dde7e3);' +
+    'border-radius:999px;padding:7px 10px;box-shadow:var(--shadow,none);overflow:hidden}' +
+    '.blog-visitor-bar .visitor-stats{flex-wrap:nowrap;white-space:nowrap;font-size:clamp(.6rem,2.9vw,.78rem);color:var(--ink,#0f2a24);gap:4px 8px;line-height:1.3}' +
+    '.blog-visitor-bar .visitor-stats span{white-space:nowrap}' +
     '.blog-visitor-bar .vs-num{color:var(--brand,#0b6e4f);font-size:1.08em}';
   document.head.appendChild(style);
 
@@ -40,9 +41,9 @@
   var stats = { online: 1, daily: 0, total: 0 };
   function render() {
     var html = BLOG
-      ? '<span>👥 আজকের visitor: <span class="vs-num">' + bn(stats.daily) + '</span> জন</span>' +
-        '<span><span class="vs-dot"></span>🟢 Online: <span class="vs-num">' + bn(stats.online) + '</span> জন</span>' +
-        '<span>🌍 মোট visitor: <span class="vs-num">' + bn(stats.total) + '</span> জন</span>'
+      ? '<span>👥 আজ <span class="vs-num">' + bn(stats.daily) + '</span></span><span aria-hidden="true">·</span>' +
+        '<span><span class="vs-dot"></span>🟢 Online <span class="vs-num">' + bn(stats.online) + '</span></span><span aria-hidden="true">·</span>' +
+        '<span>🌍 মোট <span class="vs-num">' + bn(stats.total) + '</span></span>'
       : '<span><span class="vs-dot"></span>এখন অনলাইনে: ' + bn(stats.online) + ' জন</span>' +
         '<span>📅 আজকের visitor: ' + bn(stats.daily) + ' জন</span>' +
         '<span>👥 মোট visitor: ' + bn(stats.total) + ' জন</span>';
