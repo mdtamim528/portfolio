@@ -28,7 +28,8 @@
     'section[aria-label="সাম্প্রতিক পোস্ট"]{align-items:stretch!important}' +
     '.post-card{cursor:pointer;display:flex;flex-direction:column;height:100%}' +
     '.post-card .post-body{flex:1;display:flex;flex-direction:column}' +
-    '.post-card .post-body h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}' +
+    /* Card titles wrap in full — never line-clamp/truncate (2026-12-31) */
+    '.post-card .post-body h3{display:block;-webkit-line-clamp:none;line-clamp:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:break-word;min-height:2.7em}' +
     '.post-card .excerpt{min-height:4.05em}' +
     '.post-card .meta{margin-top:auto;padding-top:16px;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:.8rem}' +
     '.post-card .meta>span{white-space:nowrap;min-width:0}' +
@@ -62,8 +63,10 @@
     '@media(hover:hover) and (min-width:900px){' +
     '.post-card{transition:transform .3s ease,box-shadow .3s ease}' +
     '.post-card:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(0,0,0,.22)}' +
-    '.post-card .cover img{transition:transform .45s ease}' +
-    '.post-card:hover .cover img{transform:scale(1.06)}' +
+    /* Cover stays complete/uncropped: no hover zoom (scale cropped top/bottom) */
+    '.post-card .cover{aspect-ratio:40/21;overflow:hidden;position:relative}' +
+    '.post-card .cover img{width:100%;height:100%;object-fit:contain;display:block;transform:none}' +
+    '.post-card:hover .cover img{transform:none}' +
     '}';
   document.head.appendChild(style);
 
@@ -286,7 +289,7 @@
   document.querySelectorAll('.post-card[data-post]').forEach(function (card) {
     card.addEventListener('click', function (ev) {
       if (ev.target.closest('a,button,.react-group')) return;
-      window.location.href = 'posts/' + card.getAttribute('data-post');
+      window.location.href = 'posts/' + card.getAttribute('data-post') + '.html';
     });
   });
 })();
