@@ -4,6 +4,9 @@
    rest of that day on every page; the next day auto takes over again. */
 (function () {
   'use strict';
+  /* clean-url-strip-20261231: old .html links show clean address, no reload */
+try{if(/\.html$/i.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/\.html$/i,'')+location.search+location.hash);}}catch(e){}
+
   var KEY = 'tamim-theme-manual';
   var root = document.documentElement;
 
