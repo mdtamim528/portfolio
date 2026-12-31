@@ -317,7 +317,7 @@ async function siteAnswer(text){
 
 function save(){try{sessionStorage.setItem('tamim-ai-history',JSON.stringify(history.slice(-40)))}catch(e){}}
 
-// ---- Free APIs only (no key in page): Pollinations -> DuckDuckGo -> Wikipedia, plus Open-Meteo / ExchangeRate / local calc ----
+// ---- Gemini via Worker (no key in page) -> Pollinations -> DuckDuckGo -> Wikipedia, plus Open-Meteo / ExchangeRate / local calc ----
 function fetchT(url,opts,ms){
  opts=opts||{};var ctl=new AbortController();opts.signal=ctl.signal;
  var to=setTimeout(function(){ctl.abort()},ms||20000);
@@ -427,6 +427,11 @@ var sys='You are TAMIM 528 AI, the AI assistant personally created by MD Tamim h
  var msgs=[{role:'system',content:sys}];
  history.slice(-9,-1).forEach(function(m){msgs.push({role:m.w==='user'?'user':'assistant',content:String(m.t).slice(0,1200)})});
  var complex=/কীভাবে|কেন|তুলনা|পরিকল্পনা|বিস্তারিত|how|why|compare|plan|explain/i.test(text);msgs.push({role:'user',content:text+((deepMode||complex)?'\n\n[নির্দেশ: গভীর ও বিস্তারিত উত্তর দাও — ধাপে ধাপে, উদাহরণসহ, সহজ বাংলায় (প্রশ্ন ইংরেজি হলে ইংরেজিতে)।]':'')});
+ // Gemini first via Tamim's Cloudflare Worker (key stays in Worker secret, never in page)
+ try{
+  var gr=await fetchT('https://tamim528-ai.tamimtalukdar663.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,temperature:0.6})},45000);
+  if(gr.ok){var gd=await gr.json().catch(function(){return null});var gans=cleanAns(gd&&gd.choices&&gd.choices[0]&&gd.choices[0].message&&gd.choices[0].message.content);if(gans)return gans}
+ }catch(e){}
  try{
   var r=await fetchT('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai-fast',messages:msgs,temperature:0.6,max_tokens:deepMode?1600:900})},60000);
   if(r.status===402||r.status===429){polliCoolUntil=Date.now()+45000;return null}
@@ -701,6 +706,7 @@ fileEl.onchange=function(){
 if(document.activeElement===q)q.blur();
 })();
 </script>
+<!-- ai-gemini-worker-20261231: Gemini via Cloudflare Worker first, Pollinations fallback, no key in page -->
 <!-- ai-improve-20261231: 38 posts, member/group knowledge, slim-context Bengali prompt, wiki>duck fallback with Bengali translation, free APIs only, no key -->
 </body>
 </html>
