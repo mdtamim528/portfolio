@@ -1328,7 +1328,7 @@ article.post-card .post-body h3,article h1{display:block!important;-webkit-line-
 
   
   <p class="react-invite">পোস্টটি ভালো লাগলে লাইক করতে পারেন, আর ভালো না লাগলে ডিসলাইক করতে পারেন।</p>
-  <div class="like-box"><a class="nav-post-btn prev-post-btn" href="excel-late-name-red-alert">⬅ আগের পোস্ট</a><button type="button" class="like-btn" data-like="playstation-ai-training-privacy" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ ভালো লেগেছে <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="playstation-ai-training-privacy" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 ভালো লাগেনি <span class="dislike-count">০</span></button><span class="nav-post-btn nav-disabled">পরের পোস্ট ➡</span></div>
+  <div class="like-box"><a class="nav-post-btn prev-post-btn" href="excel-late-name-red-alert">⬅ আগের পোস্ট</a><button type="button" class="like-btn" data-like="playstation-ai-training-privacy" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ ভালো লেগেছে <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="playstation-ai-training-privacy" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 ভালো লাগেনি <span class="dislike-count">০</span></button><a class="nav-post-btn next-post-btn" href="raw-date-palm-juice-nipah-warning">পরের পোস্ট ➡</a></div>
   <section class="share-box" aria-label="পোস্টটি শেয়ার করুন">
     <h4>পোস্টটি শেয়ার করুন</h4>
     <div class="share-row">
@@ -1351,7 +1351,7 @@ article.post-card .post-body h3,article h1{display:block!important;-webkit-line-
   <footer>© ২০২৩ - ২০২৬ TAMIM 528 World। সর্বস্বত্ব সংরক্ষিত।</footer>
 </div>
 <script src="../auto-scroll.js?v=20261226b" defer></script>
-<script src="../like.js?v=5" defer></script>
+<script src="../like.js?v=6" defer></script>
 <script>
 (function(){
   var bar=document.querySelector('.news-bar'); if(!bar) return;
@@ -1405,7 +1405,7 @@ article.post-card .post-body h3,article h1{display:block!important;-webkit-line-
     a.addEventListener('click',function(e){
       try{sessionStorage.setItem('tamim528-splash-seen','1');}catch(err){}
       var fromBlog=false;
-      try{fromBlog=!!document.referrer && new URL(document.referrer)./\/blog(\.html)?$/.test(new URL(document.referrer).pathname);}catch(err){}
+      try{fromBlog=!!document.referrer && /\/blog(\.html)?$/.test(new URL(document.referrer).pathname);}catch(err){}
       if(fromBlog && window.history.length>1){e.preventDefault();window.history.back();}
     });
   });
