@@ -1,4 +1,4 @@
-/* TAMIM 528 World — member post submission (post-approval-20261230)
+/* TAMIM 528 World — member post submission (post-approval-20261230 inline-photo-20261231)
    Logged-in member submits a post -> Firestore submissions/{id} status:pending.
    Tamim reviews in admin panel (📝 Post Approval) and approves to publish. */
 (function () {
@@ -62,6 +62,13 @@
     '.tsp-msg.ok{display:block;background:#e7f8ef;color:#065f46}',
     '.tsp-msg.err{display:block;background:#fdecec;color:#991b1b}',
     '.tsp-cover-prev{max-width:100%;border-radius:12px;margin-top:10px;display:none}',
+    '.tsp-inline-btn{margin-top:10px;padding:11px 14px;border:1px solid var(--line,#d7e3dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}',
+    '.tsp-inline-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}',
+    '.tsp-inline-item{width:150px;border:1px solid var(--line,#d7e3dc);border-radius:12px;padding:8px}',
+    '.tsp-inline-item img{width:100%;height:84px;object-fit:cover;border-radius:9px;display:block}',
+    '.tsp-inline-item .tsp-tok{font-weight:800;font-size:.8rem;margin:6px 0 4px}',
+    '.tsp-inline-item input[type=text]{padding:8px;font-size:.82rem}',
+    '.tsp-inline-item button{margin-top:6px;width:100%;padding:8px;border:1px solid var(--line,#d7e3dc);border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:.82rem;cursor:pointer}',
     '.tsp-drawer-btn{background:linear-gradient(135deg,#b45309,#f59e0b)!important;border:0;cursor:pointer;font:inherit}',
     '.tsp-menu-item{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line,#d7e3dc);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}'
   ].join('');
@@ -117,6 +124,125 @@
     body.placeholder = 'এখানে পুরো লেখাটা লেখো। খালি লাইন দিলে নতুন paragraph হবে। ## লিখলে ছোট শিরোনাম, - লিখলে list, **লেখা** লিখলে bold হবে।';
     panel.appendChild(body);
     panel.appendChild(el('div', 'tsp-hint', 'কমপক্ষে ২০০ অক্ষর লিখো, যাতে পাঠকের কাজে লাগে।'));
+
+    /* inline-photo-20261231 : photos in the middle of the post */
+    var inlineImages = [];
+    var inlineBtn = el('button', 'tsp-inline-btn', '🖼️ মাঝখানে ছবি যোগ করো');
+    inlineBtn.type = 'button';
+    panel.appendChild(inlineBtn);
+    var inlineFile = el('input'); inlineFile.type = 'file';
+    inlineFile.accept = 'image/jpeg,image/png,image/webp'; inlineFile.multiple = true;
+    inlineFile.style.display = 'none';
+    panel.appendChild(inlineFile);
+    panel.appendChild(el('div', 'tsp-hint',
+      'যেখানে ছবি চাও লেখার সেখানে cursor রেখে বাটনে চাপ দাও। সর্বোচ্চ ৩টা ছবি। ছবি যোগ হলে লেখায় [[ছবি1]]-এর মতো লাইন বসবে — লাইনটা মুছে দিলে ছবিটা যাবে না।'));
+    var inlineStrip = el('div', 'tsp-inline-strip');
+    panel.appendChild(inlineStrip);
+
+    function inlineNextToken() {
+      var max = 0;
+      inlineImages.forEach(function (it) { if (it.token > max) max = it.token; });
+      var m, re = /\[\[ছবি(\d+)\]\]/g;
+      while ((m = re.exec(body.value)) !== null) { if (+m[1] > max) max = +m[1]; }
+      return max + 1;
+    }
+    function insertInlineToken(token) {
+      var tok = '[[ছবি' + token + ']]';
+      var start = (typeof body.selectionStart === 'number') ? body.selectionStart : body.value.length;
+      var end = (typeof body.selectionEnd === 'number') ? body.selectionEnd : start;
+      var before = body.value.slice(0, start), after = body.value.slice(end);
+      var pre = before && !/\n\s*\n$/.test(before) ? '\n\n' : '';
+      var post = after && !/^\s*\n/.test(after) ? '\n\n' : '\n';
+      body.value = before + pre + tok + post + after;
+      var pos = (before + pre + tok).length;
+      body.focus();
+      try { body.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    function renderInlineStrip() {
+      inlineStrip.innerHTML = '';
+      inlineImages.slice().sort(function (a, b) { return a.token - b.token; }).forEach(function (it) {
+        var box = el('div', 'tsp-inline-item');
+        var img = el('img'); img.src = it.dataUrl; img.alt = 'ছবি ' + it.token;
+        box.appendChild(img);
+        box.appendChild(el('div', 'tsp-tok', '[[ছবি' + it.token + ']]'));
+        var cap = el('input'); cap.type = 'text'; cap.maxLength = 160;
+        cap.placeholder = 'caption (না দিলেও চলবে)'; cap.value = it.caption || '';
+        cap.addEventListener('input', function () { it.caption = cap.value; });
+        box.appendChild(cap);
+        var rm = el('button', null, '✕ এই ছবি বাদ দাও'); rm.type = 'button';
+        rm.addEventListener('click', function () {
+          inlineImages = inlineImages.filter(function (x) { return x !== it; });
+          body.value = body.value
+            .replace(new RegExp('\n*\[\[ছবি' + it.token + '\]\]\n*', 'g'), '\n\n')
+            .replace(/\n{3,}/g, '\n\n');
+          renderInlineStrip();
+        });
+        box.appendChild(rm);
+        inlineStrip.appendChild(box);
+      });
+    }
+    function compressInline(file) {
+      return new Promise(function (resolve, reject) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type || '')) {
+          reject(new Error('শুধু JPG, PNG বা WebP ছবি দাও।')); return;
+        }
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var maxW = 1000;
+          function draw(width) {
+            var scale = Math.min(1, width / img.width);
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas;
+          }
+          var canvas = draw(maxW), q = 0.75, dataUrl = canvas.toDataURL('image/jpeg', q);
+          while (dataUrl.length > 200000 && q > 0.35) { q -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', q); }
+          while (dataUrl.length > 200000 && maxW > 500) {
+            maxW = Math.round(maxW * 0.75); canvas = draw(maxW);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error('ছবিটা পড়া যায়নি, অন্য ছবি দাও।'));
+        };
+        img.src = url;
+      });
+    }
+    inlineBtn.addEventListener('click', function () { inlineFile.click(); });
+    inlineFile.addEventListener('change', function () {
+      var list = Array.prototype.slice.call(inlineFile.files || []);
+      inlineFile.value = '';
+      if (!list.length) return;
+      if (inlineImages.length + list.length > 3) {
+        msgBox.className = 'tsp-msg err';
+        msgBox.textContent = '⚠️ মাঝখানে সর্বোচ্চ ৩টা ছবি দেওয়া যাবে। এখন ' + inlineImages.length + 'টা আছে।';
+        return;
+      }
+      var chain = Promise.resolve();
+      list.forEach(function (f) {
+        chain = chain.then(function () { return compressInline(f); }).then(function (dataUrl) {
+          var token = inlineNextToken();
+          inlineImages.push({ token: token, dataUrl: dataUrl, caption: '' });
+          insertInlineToken(token);
+          renderInlineStrip();
+        });
+      });
+      chain.then(function () {
+        msgBox.className = 'tsp-msg ok';
+        msgBox.textContent = '✅ ছবি যোগ হয়েছে — লেখায় [[ছবি…]] লাইনটা যেখানে আছে, post-এ ছবিটা সেখানেই দেখাবে।';
+      }).catch(function (e) {
+        msgBox.className = 'tsp-msg err';
+        msgBox.textContent = '❌ ' + e.message;
+      });
+    });
 
     panel.appendChild(el('label', null, 'Cover ছবি (না দিলেও চলবে)'));
     var file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp';
@@ -190,6 +316,25 @@
         msgBox.textContent = '⚠️ লেখাটা আরেকটু বড় করো (কমপক্ষে ২০০ অক্ষর, এখন ' + b.length + ' অক্ষর)।';
         body.focus(); return;
       }
+      var usedInline = inlineImages.filter(function (it) {
+        return b.indexOf('[[ছবি' + it.token + ']]') >= 0;
+      });
+      var tokenRe = /\[\[ছবি(\d+)\]\]/g, tm, missingToken = 0;
+      while ((tm = tokenRe.exec(b)) !== null) {
+        if (!usedInline.some(function (it) { return it.token === +tm[1]; })) missingToken = +tm[1];
+      }
+      if (missingToken) {
+        msgBox.className = 'tsp-msg err';
+        msgBox.textContent = '⚠️ লেখায় [[ছবি' + missingToken + ']] আছে, কিন্তু ওই ছবিটা যোগ করা হয়নি। ছবিটা যোগ করো অথবা লাইনটা মুছে দাও।';
+        body.focus(); return;
+      }
+      var totalSize = (coverDataUrl || '').length + b.length + t.length +
+        usedInline.reduce(function (sum, it) { return sum + it.dataUrl.length + (it.caption || '').length; }, 0);
+      if (totalSize > 900000) {
+        msgBox.className = 'tsp-msg err';
+        msgBox.textContent = '⚠️ ছবিগুলো মিলিয়ে post-টা অনেক বড় হয়ে গেছে। একটা ছবি বাদ দাও অথবা ছোট ছবি দাও, তারপর আবার পাঠাও।';
+        return;
+      }
       if (b.length > 30000) {
         msgBox.className = 'tsp-msg err';
         msgBox.textContent = '⚠️ লেখাটা অনেক বড় (সর্বোচ্চ ৩০,০০০ অক্ষর)।';
@@ -216,6 +361,9 @@
           category: cat.value,
           body: b,
           coverDataUrl: coverDataUrl || '',
+          inlineImages: usedInline.map(function (it) {
+            return { token: it.token, dataUrl: it.dataUrl, caption: String(it.caption || '').trim() };
+          }),
           status: 'pending',
           createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
         });

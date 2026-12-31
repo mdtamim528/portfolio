@@ -75,6 +75,14 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 .cover-drop b{display:block;margin-top:6px;color:var(--ink)}
 .cover-drop small{display:block;margin-top:4px;color:var(--muted)}
 .cover-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+/* inline-photo-20261231 */
+.inline-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.inline-strip{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.inline-item{width:170px;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--surface-alt)}
+.inline-item img{width:100%;height:96px;object-fit:cover;border-radius:10px;display:block}
+.inline-item .tok{font-weight:800;font-size:.82rem;margin:6px 0 4px}
+.inline-item input[type=text]{padding:8px 10px;font-size:.85rem;border-radius:10px}
+.inline-item button{margin-top:6px;width:100%}
 #coverName{margin-top:8px;font-size:.9rem;color:var(--muted);word-break:break-all}
 #cropWrap{display:none;margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface)}
 #cropCanvas{width:100%;aspect-ratio:1200/630;display:block;border-radius:12px;cursor:grab;touch-action:none;background:#000}
@@ -263,6 +271,13 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <label for="fBody">Post-এর লেখা</label>
     <div class="hint">খালি লাইন দিলে নতুন paragraph। <code>## শিরোনাম</code> লিখলে ছোট শিরোনাম হবে। <code>- লেখা</code> লিখলে list হবে। <code>**মোটা লেখা**</code> এভাবে bold হবে।</div>
     <textarea id="fBody" placeholder="এখানে post-এর পুরো লেখা লেখো..."></textarea>
+    <div class="inline-tools">
+      <button class="btn secondary small" id="inlineAddBtn" type="button">🖼️ মাঝখানে ছবি যোগ করো</button>
+      <input type="file" id="inlineFiles" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <span class="hint">যেখানে ছবি চাও লেখার সেখানে cursor রেখে এই বাটনে চাপ দাও। সর্বোচ্চ ৬টা ছবি।</span>
+    </div>
+    <div class="hint">ছবি যোগ হলে লেখার ভিতরে <code>[[ছবি1]]</code>-এর মতো একটা লাইন বসবে — ওই জায়গাতেই ছবিটা দেখাবে। লাইনটা মুছে দিলে ছবিটা আর যাবে না।</div>
+    <div id="inlineStrip" class="inline-strip"></div>
     <label class="check"><input type="checkbox" id="fGreeting" checked><span>স্বাগতম লাইন আর শেষে ধন্যবাদ + share-এর কথা নিজে থেকে যোগ করো</span></label>
     <label for="fCover">Cover ছবি (jpg/png)</label>
     <div id="coverDrop" class="cover-drop" role="button" tabindex="0" aria-label="Cover ছবি drag and drop করো অথবা click করে বেছে নাও">
@@ -369,7 +384,7 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 <div id="modalRoot"></div>
 <script>
 'use strict';
-/* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 post-approval-20261230 */
+/* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 post-approval-20261230 inline-photo-20261231 */
 var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
 var SITE='https://mdtamim528.github.io/portfolio/';
 var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি'];
@@ -385,11 +400,38 @@ function bnDate(d){return bnNum(d.getDate())+' '+BN_MONTHS[d.getMonth()]+' '+bnN
 function readingMins(text){var w=String(text||'').trim().split(/\s+/).filter(Boolean).length;return Math.max(1,Math.round(w/180));}
 function replaceAllStr(s,from,to){if(!from)return s;return String(s).split(from).join(to);}
 function inlineFmt(escaped){return escaped.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');}
-function bodyToHtml(text,addGreeting){
+/* inline-photo-20261231 */
+function inlineFigureHtml(src,caption,alt){
+  var cap=String(caption||'').trim();
+  return '<figure class="post-inline-img" style="margin:18px 0;text-align:center"><img src="'+escAttr(src)+'" alt="'+escAttr(cap||alt||'')+'" loading="lazy" style="max-width:100%;height:auto;border-radius:14px">'+(cap?'<figcaption style="font-size:.9rem;opacity:.8;margin-top:6px">'+esc(cap)+'</figcaption>':'')+'</figure>';
+}
+function bodyToHtml(text,addGreeting,inlineFigs){
   var blocks=String(text||'').replace(/\r\n/g,'\n').split(/\n\s*\n/).map(function(b){return b.trim();}).filter(Boolean);
   var out=[],paraCount=0;
   blocks.forEach(function(b){
     var lines=b.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    if(inlineFigs&&lines.some(function(l){return /^\[\[ছবি\d+\]\]$/.test(l);})){
+      var seg=[];
+      var flushSeg=function(){
+        if(!seg.length)return;
+        if(seg.every(function(l){return /^[-•]\s+/.test(l);})){
+          out.push('<ul>'+seg.map(function(l){return '<li>'+inlineFmt(esc(l.replace(/^[-•]\s+/,'')))+'</li>';}).join('')+'</ul>');
+        }else if(seg.length===1&&/^##\s+/.test(seg[0])){
+          out.push('<h4 style="margin:18px 0 8px">'+inlineFmt(esc(seg[0].replace(/^##\s+/,'')))+'</h4>');
+        }else{
+          out.push('<p>'+inlineFmt(esc(seg.join(' ')))+'</p>');paraCount++;
+          if(addGreeting&&paraCount===1)out.push('<p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>');
+        }
+        seg=[];
+      };
+      lines.forEach(function(l){
+        var tm=l.match(/^\[\[ছবি(\d+)\]\]$/);
+        if(tm&&inlineFigs[tm[1]]){flushSeg();out.push(inlineFigs[tm[1]]);}
+        else seg.push(l);
+      });
+      flushSeg();
+      return;
+    }
     if(lines.length&&lines.every(function(l){return /^[-•]\s+/.test(l);})){
       out.push('<ul>'+lines.map(function(l){return '<li>'+inlineFmt(esc(l.replace(/^[-•]\s+/,'')))+'</li>';}).join('')+'</ul>');
     }else if(lines.length===1&&/^##\s+/.test(lines[0])){
@@ -429,8 +471,30 @@ function parsePost(html,slug){
     fullHtml:f?f.inner:'',
     hasTable:/<table[\s>]/.test(f?f.inner:'')};
 }
+function inlineFiguresInHtml(inner){
+  var out=[],used={},counter=0;
+  var re=/<figure\b[^>]*>([\s\S]*?)<\/figure>/gi,m;
+  while((m=re.exec(String(inner||'')))!==null){
+    var img=m[1].match(/<img\b[^>]*\bsrc="([^"]+)"/i);
+    if(!img)continue;
+    var src=decodeEntities(img[1]);
+    var capM=m[1].match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i);
+    var altM=m[1].match(/<img\b[^>]*\balt="([^"]*)"/i);
+    var nM=src.match(/-inline-(\d+)\.jpg(?:\?.*)?$/i);
+    var token=nM?+nM[1]:0;
+    if(!token||used[token]){do{counter++;}while(used[counter]);token=counter;}
+    used[token]=1;if(token>counter)counter=token;
+    out.push({token:token,src:src,caption:capM?stripTags(capM[1]):'',alt:altM?decodeEntities(altM[1]):''});
+  }
+  return out;
+}
 function htmlBodyToText(inner){
   var s=String(inner||'');
+  var figs=inlineFiguresInHtml(s),figIdx=0;
+  s=s.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi,function(f){
+    if(!/<img\b/i.test(f))return '\n\n'+stripTags(f)+'\n\n';
+    var fig=figs[figIdx++];return fig?('\n\n[[ছবি'+fig.token+']]\n\n'):'';
+  });
   s=s.replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi,function(_,t){return '\n\n## '+stripTags(t)+'\n\n';});
   s=s.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi,function(_,t){return '\n- '+stripTags(t);});
   s=s.replace(/<\/ul>/gi,'\n\n').replace(/<ul[^>]*>/gi,'\n');
@@ -468,14 +532,18 @@ function buildPostHtml(template,oldMeta,data,prevSlug){
   if(data.authorName)html=replaceAllStr(html,'মোঃ তামিম',esc(data.authorName));
   var f=fullInner(html);
   if(f)html=html.slice(0,f.start)+data.bodyHtml+html.slice(f.end);
+  if(data.bodyHtml.indexOf('post-inline-img')>=0&&html.indexOf('.post-inline-img{')<0){
+    html=html.replace('</head>','<style>.post-inline-img{margin:18px 0;text-align:center}.post-inline-img img{max-width:100%;height:auto;border-radius:14px}.post-inline-img figcaption{font-size:.9rem;opacity:.8;margin-top:6px}</style></head>');
+  }
   html=setPrevNext(html,'prev',prevSlug||null);
   html=setPrevNext(html,'next',null);
   return html;
 }
 function buildCard(data){
+  var cardBody=String(data.bodyHtml||'').split('src="photo/').join('src="posts/photo/');
   return '<article class="post-card" data-cat="'+escAttr(data.category)+'" data-post="'+data.slug+'">\n'+
   '      <div class="cover" style="padding:0;min-height:0;--thumb:url(\'posts/photo/'+data.slug+'.jpg\')"><img src="posts/photo/'+data.slug+'.jpg" alt="'+escAttr(data.title)+'" style="width:100%;height:100%;object-fit:contain;display:block"></div>\n'+
-  '      <div class="post-body"><span class="cat-badge">'+esc(data.category)+'</span><h3>'+esc(data.title)+'</h3><p class="excerpt">'+esc(data.excerpt)+'</p><div class="full">'+data.bodyHtml+'</div><div class="meta"><span><i class="fas fa-circle-user"></i> '+esc(data.authorName||'মোঃ তামিম')+'</span><span><i class="far fa-calendar"></i> '+esc(data.date)+'</span><span><i class="far fa-clock"></i> '+bnNum(data.mins)+' মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="'+data.slug+'" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="'+data.slug+'" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>\n'+
+  '      <div class="post-body"><span class="cat-badge">'+esc(data.category)+'</span><h3>'+esc(data.title)+'</h3><p class="excerpt">'+esc(data.excerpt)+'</p><div class="full">'+cardBody+'</div><div class="meta"><span><i class="fas fa-circle-user"></i> '+esc(data.authorName||'মোঃ তামিম')+'</span><span><i class="far fa-calendar"></i> '+esc(data.date)+'</span><span><i class="far fa-clock"></i> '+bnNum(data.mins)+' মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="'+data.slug+'" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="'+data.slug+'" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>\n'+
   '    </article>\n\n        ';
 }
 function cardRange(blog,slug){
@@ -513,7 +581,7 @@ function updateCard(blog,slug,data){
   card=card.replace(/<h3>[\s\S]*?<\/h3>/,'<h3>'+esc(data.title)+'</h3>');
   card=card.replace(/<p class="excerpt">[\s\S]*?<\/p>/,'<p class="excerpt">'+esc(data.excerpt)+'</p>');
   var f=fullInner(card);
-  if(f&&data.bodyHtml!=null)card=card.slice(0,f.start)+data.bodyHtml+card.slice(f.end);
+  if(f&&data.bodyHtml!=null)card=card.slice(0,f.start)+String(data.bodyHtml).split('src="photo/').join('src="posts/photo/')+card.slice(f.end);
   card=card.replace(/alt="[^"]*"/,'alt="'+escAttr(data.title)+'"');
   return blog.slice(0,r.start)+card+blog.slice(r.end);
 }
@@ -843,8 +911,132 @@ $('fCover').addEventListener('change',function(){handleCoverFile(this.files&&thi
     for(var i=0;i<items.length;i++){if(items[i].type&&items[i].type.indexOf('image/')===0){handleCoverFile(items[i].getAsFile());break;}}
   });
 })();
+
+/* inline-photo-20261231 : photos in the middle of a post */
+var inlineImages=[]; /* {token,base64,dataUrl,caption,existingSrc} */
+function inlineNextToken(){
+  var max=0;
+  inlineImages.forEach(function(it){if(it.token>max)max=it.token;});
+  var m,re=/\[\[ছবি(\d+)\]\]/g,body=$('fBody').value;
+  while((m=re.exec(body))!==null){if(+m[1]>max)max=+m[1];}
+  return max+1;
+}
+function insertInlineToken(token){
+  var ta=$('fBody'),tok='[[ছবি'+token+']]';
+  var start=(typeof ta.selectionStart==='number')?ta.selectionStart:ta.value.length;
+  var end=(typeof ta.selectionEnd==='number')?ta.selectionEnd:start;
+  var before=ta.value.slice(0,start),after=ta.value.slice(end);
+  var pre=before&&!/\n\s*\n$/.test(before)?'\n\n':'';
+  var post=after&&!/^\s*\n/.test(after)?'\n\n':'\n';
+  ta.value=before+pre+tok+post+after;
+  var pos=(before+pre+tok).length;
+  ta.focus();try{ta.setSelectionRange(pos,pos);}catch(e){}
+}
+function renderInlineStrip(){
+  var strip=$('inlineStrip');if(!strip)return;
+  strip.innerHTML='';
+  inlineImages.slice().sort(function(a,b){return a.token-b.token;}).forEach(function(it){
+    var box=document.createElement('div');box.className='inline-item';
+    var img=document.createElement('img');img.alt='ছবি '+it.token;
+    img.src=it.dataUrl||(it.existingSrc?(it.existingSrc.indexOf('photo/')===0?SITE+'posts/'+it.existingSrc:it.existingSrc):'');
+    box.appendChild(img);
+    var tok=document.createElement('div');tok.className='tok';tok.textContent='[[ছবি'+it.token+']]'+(it.existingSrc&&!it.base64?' (আগের ছবি)':'');
+    box.appendChild(tok);
+    var cap=document.createElement('input');cap.type='text';cap.maxLength=160;
+    cap.placeholder='ছবির নিচে caption (না দিলেও চলবে)';cap.value=it.caption||'';
+    cap.addEventListener('input',function(){it.caption=cap.value;});
+    box.appendChild(cap);
+    var rm=document.createElement('button');rm.type='button';rm.className='btn ghost small';rm.textContent='✕ এই ছবি বাদ দাও';
+    rm.addEventListener('click',function(){
+      inlineImages=inlineImages.filter(function(x){return x!==it;});
+      var ta=$('fBody');
+      ta.value=ta.value.replace(new RegExp('\\n*\\[\\[ছবি'+it.token+'\\]\\]\\n*','g'),'\n\n').replace(/\n{3,}/g,'\n\n');
+      renderInlineStrip();
+    });
+    box.appendChild(rm);
+    strip.appendChild(box);
+  });
+}
+function compressInlineFile(file){
+  return new Promise(function(resolve,reject){
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type||'')){reject(new Error('শুধু JPG, PNG বা WebP ছবি দাও।'));return;}
+    var img=new Image();var url=URL.createObjectURL(file);
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var maxW=1200,w=img.width,h=img.height;
+      function draw(width){
+        var scale=Math.min(1,width/w);
+        var canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+        var ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        return canvas;
+      }
+      var canvas=draw(maxW),q=0.8,dataUrl=canvas.toDataURL('image/jpeg',q);
+      while(dataUrl.length>340000&&q>0.4){q-=0.1;dataUrl=canvas.toDataURL('image/jpeg',q);}
+      while(dataUrl.length>340000&&maxW>600){maxW=Math.round(maxW*0.75);canvas=draw(maxW);dataUrl=canvas.toDataURL('image/jpeg',0.72);}
+      resolve(dataUrl);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('ছবিটা পড়া যায়নি। অন্য ছবি দাও।'));};
+    img.src=url;
+  });
+}
+function addInlineFiles(files){
+  var list=Array.prototype.slice.call(files||[]);
+  if(!list.length)return;
+  if(inlineImages.length+list.length>6){
+    msg('editorMsg','❌ মাঝখানে সর্বোচ্চ ৬টা ছবি দেওয়া যাবে। এখন '+bnNum(inlineImages.length)+'টা আছে।','err');return;
+  }
+  var chain=Promise.resolve();
+  list.forEach(function(file){
+    chain=chain.then(function(){return compressInlineFile(file);}).then(function(dataUrl){
+      var token=inlineNextToken();
+      inlineImages.push({token:token,base64:dataUrl.split(',')[1],dataUrl:dataUrl,caption:'',existingSrc:''});
+      insertInlineToken(token);
+      renderInlineStrip();
+    });
+  });
+  chain.then(function(){msg('editorMsg','✅ ছবি যোগ হয়েছে — লেখার ভিতরে [[ছবি…]] লাইনটা যেখানে আছে, publish হলে ছবিটা সেখানেই দেখাবে।','ok');})
+  .catch(function(e){msg('editorMsg','❌ '+escMsg(e.message),'err');});
+}
+$('inlineAddBtn').addEventListener('click',function(){$('inlineFiles').click();});
+$('inlineFiles').addEventListener('change',function(){addInlineFiles(this.files);this.value='';});
+function collectInline(body,slug,title){
+  var figs={},uploads=[],seen={};
+  var re=/\[\[ছবি(\d+)\]\]/g,m;
+  while((m=re.exec(body))!==null){
+    var token=+m[1];if(seen[token])continue;seen[token]=1;
+    var it=null;
+    inlineImages.forEach(function(x){if(x.token===token)it=x;});
+    if(!it)throw new Error('লেখায় [[ছবি'+token+']] আছে, কিন্তু ওই ছবিটা যোগ করা হয়নি। ছবিটা যোগ করো অথবা লাইনটা মুছে দাও।');
+    var src;
+    if(it.base64){
+      src='photo/'+slug+'-inline-'+token+'.jpg';
+      uploads.push({path:'posts/'+src,base64:it.base64,token:token});
+    }else if(it.existingSrc){
+      src=it.existingSrc;
+    }else{
+      throw new Error('[[ছবি'+token+']]-এর ছবিটা পাওয়া যাচ্ছে না। ছবিটা আবার যোগ করো।');
+    }
+    figs[token]=inlineFigureHtml(src,it.caption,title);
+  }
+  return {figs:figs,uploads:uploads};
+}
+function uploadInlineImages(data){
+  var chain=Promise.resolve();
+  (data.inlineUploads||[]).forEach(function(up){
+    chain=chain.then(function(){
+      return getFile(up.path).then(function(f){return f.sha;},function(){return null;})
+        .then(function(sha){return putFile(up.path,up.base64,'Admin: inline photo '+up.path,sha||undefined);});
+    });
+  });
+  return chain.catch(function(e){
+    throw new Error('মাঝখানের ছবি upload হয়নি ('+e.message+') — post publish করা হয়নি, যাতে ভাঙা ছবি না থাকে। আবার চেষ্টা করো।');
+  });
+}
 function resetEditor(){
-  editingSlug=null;editingMeta=null;coverBase64=null;
+  editingSlug=null;editingMeta=null;coverBase64=null;inlineImages=[];renderInlineStrip();
   ['fTitle','fSlug','fExcerpt','fBody'].forEach(function(id){$(id).value='';});
   delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';$('coverName').textContent='';$('cropWrap').style.display='none';cropImg=null;
   $('fCatNew').value='';rebuildCatSelect(knownCategories[0]);
@@ -862,6 +1054,10 @@ function startEdit(slug){
     $('fExcerpt').value=meta.excerpt;
     if(knownCategories.indexOf(meta.category)>=0){$('fCat').value=meta.category;$('newCatWrap').classList.add('hidden');}
     $('fBody').value=htmlBodyToText(meta.fullHtml);
+    inlineImages=inlineFiguresInHtml(meta.fullHtml).map(function(f){
+      return {token:f.token,base64:null,dataUrl:'',caption:f.caption||'',existingSrc:f.src};
+    });
+    renderInlineStrip();
     $('fGreeting').checked=false;
     if(meta.hasTable)$('editWarn').innerHTML='<div class="notice warn">⚠️ এই post-এ table আছে। এখানে save করলে table-টা সাধারণ লেখা হয়ে যেতে পারে। Table ঠিক রাখতে চাইলে Raw HTML দিয়ে edit করো।</div>';
     msg('listMsg','');showView('editorView');
@@ -891,9 +1087,10 @@ function collectData(){
   if(!validSlug(slug))throw new Error('Slug ঠিক নেই। শুধু ছোট English অক্ষর, সংখ্যা আর - দাও (যেমন: my-new-post)।');
   if(!excerpt)throw new Error('ছোট বর্ণনা (excerpt) লেখো।');
   if(!body)throw new Error('Post-এর লেখা লেখো।');
-  var bodyHtml=bodyToHtml(body,$('fGreeting').checked);
+  var inline=collectInline(body,slug,title);
+  var bodyHtml=bodyToHtml(body,$('fGreeting').checked,inline.figs);
   if(window.__pendingAuthorBox)bodyHtml=window.__pendingAuthorBox+bodyHtml; /* post-approval-20261230 */
-  return {title:title,slug:slug,category:cat,excerpt:excerpt,bodyText:body,bodyHtml:bodyHtml,
+  return {title:title,slug:slug,category:cat,excerpt:excerpt,bodyText:body,bodyHtml:bodyHtml,inlineUploads:inline.uploads,
           authorName:window.__pendingAuthorName||'',
           date:editingMeta&&editingMeta.date?editingMeta.date:bnDate(new Date()),
           mins:readingMins(body)};
@@ -914,7 +1111,7 @@ function publishNew(data){
   publishNewGo(data);
 }
 function publishNewGo(data){
-  var steps=['Cover ছবি upload','Post page তৈরি','Blog homepage-এ card + category যোগ','Sitemap-এ যোগ','আগের post-এর সঙ্গে link'];
+  var steps=['Cover ছবি upload','মাঝখানের ছবি upload','Post page তৈরি','Blog homepage-এ card + category যোগ','Sitemap-এ যোগ','আগের post-এর সঙ্গে link'];
   var pr=progress('pubProgress',steps);var doneSteps=[];
   $('publishBtn').disabled=true;msg('editorMsg','');
   var prevSlug=postsCache.length?postsCache[0].slug:null;
@@ -925,35 +1122,39 @@ function publishNewGo(data){
     return putFile('posts/photo/'+data.slug+'.jpg',coverBase64,'Admin: cover for '+data.slug)
       .then(function(){pr.done(0);doneSteps.push(steps[0]);});
   });
-  // 2 post page from newest template
   chain=chain.then(function(){pr.doing(1);
+    if(!data.inlineUploads||!data.inlineUploads.length){pr.done(1);doneSteps.push(steps[1]+' (ছবি ছিল না)');return;}
+    return uploadInlineImages(data).then(function(){pr.done(1);doneSteps.push(steps[1]);});
+  });
+  // 2 post page from newest template
+  chain=chain.then(function(){pr.doing(2);
     if(!prevSlug)throw new Error('Template হিসেবে নেওয়ার মতো আগের post পাওয়া যায়নি।');
     return getFile('posts/'+prevSlug+'.html').then(function(tpl){
       var oldMeta=parsePost(tpl.text,prevSlug);
       var html=buildPostHtml(tpl.text,oldMeta,data,prevSlug);
       return putText('posts/'+data.slug+'.html',html,'Admin: new post '+data.slug);
-    }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
+    }).then(function(){pr.done(2);doneSteps.push(steps[2]);});
   });
   // 3 blog card
-  chain=chain.then(function(){pr.doing(2);
+  chain=chain.then(function(){pr.doing(3);
     return getFile('blog.html').then(function(f){
       var blog=ensureDrawerCategory(insertCard(f.text,buildCard(data)),data.category);
       return putText('blog.html',blog,'Admin: blog card '+data.slug,f.sha);
-    }).then(function(){pr.done(2);doneSteps.push(steps[2]);});
-  });
-  // 4 sitemap
-  chain=chain.then(function(){pr.doing(3);
-    return getFile('sitemap.xml').then(function(f){
-      return putText('sitemap.xml',sitemapAdd(f.text,data.slug),'Admin: sitemap '+data.slug,f.sha);
     }).then(function(){pr.done(3);doneSteps.push(steps[3]);});
   });
-  // 5 prev/next on previous newest
+  // 4 sitemap
   chain=chain.then(function(){pr.doing(4);
+    return getFile('sitemap.xml').then(function(f){
+      return putText('sitemap.xml',sitemapAdd(f.text,data.slug),'Admin: sitemap '+data.slug,f.sha);
+    }).then(function(){pr.done(4);doneSteps.push(steps[4]);});
+  });
+  // 5 prev/next on previous newest
+  chain=chain.then(function(){pr.doing(5);
     return getFile('posts/'+prevSlug+'.html').then(function(f){
       var updated=setPrevNext(f.text,'next',data.slug);
       if(updated===f.text)return;
       return putText('posts/'+prevSlug+'.html',updated,'Admin: next link to '+data.slug,f.sha);
-    }).then(function(){pr.done(4);doneSteps.push(steps[4]);});
+    }).then(function(){pr.done(5);doneSteps.push(steps[5]);});
   });
   chain.then(function(){
     $('publishBtn').disabled=false;
@@ -968,11 +1169,15 @@ function publishNewGo(data){
   });
 }
 function saveEdit(data){
-  var steps=['Post page update','Blog card update','Cover ছবি update'];
+  var steps=['মাঝখানের নতুন ছবি upload','Post page update','Blog card update','Cover ছবি update'];
   var pr=progress('pubProgress',steps);var doneSteps=[];
   $('publishBtn').disabled=true;msg('editorMsg','');
   var chain=Promise.resolve();
   chain=chain.then(function(){pr.doing(0);
+    if(!data.inlineUploads||!data.inlineUploads.length){pr.done(0);doneSteps.push(steps[0]+' (নতুন ছবি ছিল না)');return;}
+    return uploadInlineImages(data).then(function(){pr.done(0);doneSteps.push(steps[0]);});
+  });
+  chain=chain.then(function(){pr.doing(1);
     return getFile('posts/'+editingSlug+'.html').then(function(f){
       var oldMeta=parsePost(f.text,editingSlug);
       var html=f.text;
@@ -986,20 +1191,23 @@ function saveEdit(data){
       }
       var fi=fullInner(html);
       if(fi)html=html.slice(0,fi.start)+data.bodyHtml+html.slice(fi.end);
+      if(data.bodyHtml.indexOf('post-inline-img')>=0&&html.indexOf('.post-inline-img{')<0){
+        html=html.replace('</head>','<style>.post-inline-img{margin:18px 0;text-align:center}.post-inline-img img{max-width:100%;height:auto;border-radius:14px}.post-inline-img figcaption{font-size:.9rem;opacity:.8;margin-top:6px}</style></head>');
+      }
       return putText('posts/'+editingSlug+'.html',html,'Admin: edit post '+editingSlug,f.sha);
-    }).then(function(){pr.done(0);doneSteps.push(steps[0]);});
-  });
-  chain=chain.then(function(){pr.doing(1);
-    return getFile('blog.html').then(function(f){
-      var blog=ensureDrawerCategory(updateCard(f.text,editingSlug,data),data.category);
-      return putText('blog.html',blog,'Admin: blog card edit '+editingSlug,f.sha);
     }).then(function(){pr.done(1);doneSteps.push(steps[1]);});
   });
   chain=chain.then(function(){pr.doing(2);
-    if(!coverBase64){pr.done(2);doneSteps.push(steps[2]+' (নতুন ছবি ছিল না)');return;}
+    return getFile('blog.html').then(function(f){
+      var blog=ensureDrawerCategory(updateCard(f.text,editingSlug,data),data.category);
+      return putText('blog.html',blog,'Admin: blog card edit '+editingSlug,f.sha);
+    }).then(function(){pr.done(2);doneSteps.push(steps[2]);});
+  });
+  chain=chain.then(function(){pr.doing(3);
+    if(!coverBase64){pr.done(3);doneSteps.push(steps[3]+' (নতুন cover ছিল না)');return;}
     return getFile('posts/photo/'+editingSlug+'.jpg').then(function(f){return f.sha;},function(){return null;})
       .then(function(sha){return putFile('posts/photo/'+editingSlug+'.jpg',coverBase64,'Admin: cover update '+editingSlug,sha||undefined);})
-      .then(function(){pr.done(2);doneSteps.push(steps[2]);});
+      .then(function(){pr.done(3);doneSteps.push(steps[3]);});
   });
   chain.then(function(){
     $('publishBtn').disabled=false;
@@ -1526,6 +1734,19 @@ function approvalBadgeChip(d){
   var color=/^#[0-9a-fA-F]{3,8}$/.test(b.color||'')?b.color:'#e8930c';
   return '<span class="fb-special" style="background:'+color+'">'+esc(((b.emoji||'⭐')+' '+(b.label||'Member')).trim())+'</span>';
 }
+function approvalBodyHtml(d){
+  var imgs=Array.isArray(d.inlineImages)?d.inlineImages:[];
+  var byToken={};
+  imgs.forEach(function(it,i){
+    if(it&&/^data:image\//.test(it.dataUrl||''))byToken[it.token||(i+1)]=it;
+  });
+  return esc(d.body||'').replace(/\[\[ছবি(\d+)\]\]/g,function(m,n){
+    var it=byToken[+n];
+    if(!it)return m;
+    var cap=String(it.caption||'').trim();
+    return '<figure class="post-inline-img" style="margin:14px 0;text-align:center"><img src="'+it.dataUrl+'" alt="'+escAttr(cap)+'" style="max-width:100%;height:auto;border-radius:12px">'+(cap?'<figcaption style="font-size:.88rem;opacity:.8;margin-top:6px">'+esc(cap)+'</figcaption>':'')+'</figure>';
+  });
+}
 function renderApprovals(){
   $('approvalList').innerHTML=approvalsCache.map(function(r,i){
     var d=r.data;
@@ -1536,9 +1757,9 @@ function renderApprovals(){
     '<div class="fb-main"><span class="fb-name">'+esc(d.name||'Member')+'</span> '+approvalBadgeChip(d)+
     '<div class="fb-meta">'+esc(d.email||'')+' • '+esc(fbFmtTs(d.createdAt))+'</div>'+
     '<div style="font-weight:800;font-size:1.02rem;margin-top:8px">'+esc(d.title||'')+'</div>'+
-    '<div class="fb-meta"><span class="badge">'+esc(d.category||'')+'</span></div>'+cover+
+    '<div class="fb-meta"><span class="badge">'+esc(d.category||'')+'</span>'+((Array.isArray(d.inlineImages)&&d.inlineImages.length)?' <span class="badge">🖼️ মাঝখানে '+bnNum(d.inlineImages.length)+'টা ছবি</span>':'')+'</div>'+cover+
     '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">📖 পুরো লেখাটা পড়ো</summary>'+
-    '<div class="fb-text" style="margin-top:8px">'+esc(d.body||'')+'</div></details>'+
+    '<div class="fb-text" style="margin-top:8px;white-space:pre-wrap">'+approvalBodyHtml(d)+'</div></details>'+
     '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
     '<button class="btn small" type="button" data-approve="'+i+'">✅ Approve করে Publish করো</button>'+
     '<button class="btn danger small" type="button" data-reject="'+i+'">❌ Reject করো</button></div>'+
@@ -1612,7 +1833,7 @@ function approveSubmission(i,btn){
       if(postsCache.some(function(p){return p.slug===slug;})){
         slug=slug+'-'+Date.now().toString(36).slice(-5);
       }
-      var excerpt=String(d.body||'').replace(/[#*\-\n\r]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
+      var excerpt=String(d.body||'').replace(/\[\[ছবি\d+\]\]/g,' ').replace(/[#*\-\n\r]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
       resetEditor();
       $('fTitle').value=d.title||'';
       $('fSlug').value=slug;$('fSlug').dataset.touched='1';
@@ -1620,6 +1841,10 @@ function approveSubmission(i,btn){
       else{$('fCat').value='__new__';$('fCatNew').value=d.category||'প্রবাস জীবন';$('newCatWrap').classList.remove('hidden');}
       $('fExcerpt').value=excerpt;
       $('fBody').value=d.body||'';
+      inlineImages=(Array.isArray(d.inlineImages)?d.inlineImages:[])
+        .filter(function(it){return it&&/^data:image\//.test(it.dataUrl||'');})
+        .map(function(it,i){return {token:it.token||(i+1),base64:String(it.dataUrl).split(',')[1]||'',dataUrl:it.dataUrl,caption:it.caption||'',existingSrc:''};});
+      renderInlineStrip();
       $('fGreeting').checked=true;
       coverBase64=(d.coverDataUrl&&/^data:image\//.test(d.coverDataUrl))
         ? d.coverDataUrl.split(',')[1]
@@ -1658,7 +1883,7 @@ function watchApprovalPublish(){
       window.__pendingAuthorBox=null;
       window.__pendingAuthorName=null;
       approvalsCache.splice(pend.index,1);
-    }else if(html.indexOf('মাঝপথে থেমে গেছে')>=0||html.indexOf('❌')===0){
+    }else if(html.indexOf('মাঝপথে থেমে গেছে')>=0||html.indexOf('❌')>=0){
       clearInterval(iv);
       window.__pendingSubmission=null;
       window.__pendingAuthorBox=null;
