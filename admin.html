@@ -68,6 +68,14 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 .progress li.fail{color:var(--danger);font-weight:700}
 .progress li.fail::before{content:"❌"}
 #coverPreview{max-width:100%;border-radius:12px;margin-top:10px;display:none}
+.cover-drop{border:2px dashed var(--line);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--surface-alt);color:var(--ink-soft);transition:border-color .15s,background .15s,transform .15s}
+.cover-drop:hover,.cover-drop:focus-visible{border-color:var(--brand2);outline:none}
+.cover-drop.dragging{border-color:var(--brand);background:var(--brand-soft);color:var(--ink);transform:scale(1.01)}
+.cover-drop .big{font-size:2rem;line-height:1.1}
+.cover-drop b{display:block;margin-top:6px;color:var(--ink)}
+.cover-drop small{display:block;margin-top:4px;color:var(--muted)}
+.cover-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#coverName{margin-top:8px;font-size:.9rem;color:var(--muted);word-break:break-all}
 .hidden{display:none!important}
 .hint{color:var(--muted);font-size:.88rem;margin-top:4px}
 @media(max-width:560px){.post-item img{width:64px;height:40px}.btn{padding:12px 14px}header.top h1{font-size:1.02rem}}
@@ -251,9 +259,15 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <textarea id="fBody" placeholder="এখানে post-এর পুরো লেখা লেখো..."></textarea>
     <label class="check"><input type="checkbox" id="fGreeting" checked><span>স্বাগতম লাইন আর শেষে ধন্যবাদ + share-এর কথা নিজে থেকে যোগ করো</span></label>
     <label for="fCover">Cover ছবি (jpg/png)</label>
-    <input type="file" id="fCover" accept="image/jpeg,image/png,image/webp">
+    <div id="coverDrop" class="cover-drop" role="button" tabindex="0" aria-label="Cover ছবি drag and drop করো অথবা click করে বেছে নাও">
+      <div class="big">🖼️</div>
+      <b>ছবি এখানে drag করে ছেড়ে দাও</b>
+      <small>অথবা click করে ছবি বেছে নাও</small>
+      <input type="file" id="fCover" accept="image/jpeg,image/png,image/webp">
+    </div>
+    <div id="coverName"></div>
     <img id="coverPreview" alt="Cover preview">
-    <div class="hint">ছবি নিজে থেকে 1200×630 size-এ সাজিয়ে নেওয়া হবে।</div>
+    <div class="hint">ছবি নিজে থেকে 1200×630 size-এ সাজিয়ে compress করে নেওয়া হবে।</div>
     <div id="pubProgress"></div>
     <div id="editorMsg"></div>
     <div class="row" style="margin-top:16px">
@@ -728,26 +742,48 @@ $('fTitle').addEventListener('input',function(){
   if(!editingSlug&&!$('fSlug').dataset.touched)$('fSlug').value=slugify(this.value);
 });
 $('fSlug').addEventListener('input',function(){this.dataset.touched='1';this.value=this.value.toLowerCase();});
-$('fCover').addEventListener('change',function(){
-  var file=this.files&&this.files[0];coverBase64=null;$('coverPreview').style.display='none';
+/* admin-cover-dragdrop-20261231 */
+function handleCoverFile(file){
+  coverBase64=null;$('coverPreview').style.display='none';$('coverName').textContent='';
   if(!file)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type||'')){msg('editorMsg','❌ শুধু JPG, PNG বা WebP ছবি দাও।','err');return;}
   var img=new Image();var url=URL.createObjectURL(file);
   img.onload=function(){
     var W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     var ctx=canvas.getContext('2d');var scale=Math.max(W/img.width,H/img.height);
     var w=img.width*scale,h=img.height*scale;
     ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);
-    var dataUrl=canvas.toDataURL('image/jpeg',0.85);
+    var dataUrl=canvas.toDataURL('image/jpeg',0.82);
     coverBase64=dataUrl.split(',')[1];
     $('coverPreview').src=dataUrl;$('coverPreview').style.display='block';
+    $('coverName').textContent='✅ '+file.name+' — preview তৈরি, publish-এর সময় upload হবে।';
+    msg('editorMsg','');
   };
-  img.onerror=function(){msg('editorMsg','❌ ছবিটা পড়া যায়নি। অন্য ছবি দাও।','err');};
+  img.onerror=function(){URL.revokeObjectURL(url);msg('editorMsg','❌ ছবিটা পড়া যায়নি। অন্য ছবি দাও।','err');};
   img.src=url;
-});
+}
+$('fCover').addEventListener('change',function(){handleCoverFile(this.files&&this.files[0]);});
+(function(){
+  var dz=$('coverDrop');if(!dz)return;
+  dz.addEventListener('click',function(e){if(e.target!==$('fCover'))$('fCover').click();});
+  dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fCover').click();}});
+  ['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();dz.classList.add('dragging');});});
+  ['dragleave','dragend'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('dragging');});});
+  dz.addEventListener('drop',function(e){
+    e.preventDefault();e.stopPropagation();dz.classList.remove('dragging');
+    var files=e.dataTransfer&&e.dataTransfer.files;
+    if(files&&files.length)handleCoverFile(files[0]);
+  });
+  document.addEventListener('paste',function(e){
+    if($('editorView').classList.contains('hidden'))return;
+    var items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+    for(var i=0;i<items.length;i++){if(items[i].type&&items[i].type.indexOf('image/')===0){handleCoverFile(items[i].getAsFile());break;}}
+  });
+})();
 function resetEditor(){
   editingSlug=null;editingMeta=null;coverBase64=null;
   ['fTitle','fSlug','fExcerpt','fBody'].forEach(function(id){$(id).value='';});
-  delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';
+  delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';$('coverName').textContent='';
   $('fCatNew').value='';rebuildCatSelect(knownCategories[0]);
   $('fSlug').disabled=false;$('fGreeting').checked=true;
   $('pubProgress').innerHTML='';msg('editorMsg','');$('editWarn').innerHTML='';
