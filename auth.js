@@ -265,13 +265,19 @@
       return a.signInWithPopup(provider);
     }
     var attempt = auth ? popup(auth) : initAuth().then(popup);
+    /* login-fix-20261231: never leave button disabled if popup promise hangs after close */
+    var safety = setTimeout(function () {
+      if (loggingIn) { loggingIn = false; render(); }
+    }, 90000);
     attempt.then(function (result) {
+      clearTimeout(safety);
       loggingIn = false;
       currentUser = (result && result.user) || currentUser;
       render();
       restoreScroll();
       toast('✅ Login হয়েছে' + (currentUser && currentUser.displayName ? ', স্বাগতম ' + currentUser.displayName : '') + '!');
     }).catch(function (err) {
+      clearTimeout(safety);
       loggingIn = false;
       render();
       restoreScroll();
