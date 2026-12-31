@@ -183,6 +183,11 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 .fb-gate{text-align:center;padding:22px 10px}
 .fb-gate p{margin-bottom:14px}
 .fb-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* admin-tab-notif-20261231 : red dot + number on Comments/Members/Post Approval tabs */
+.tabs button{position:relative;overflow:visible}
+.tab-notif{position:absolute;top:-8px;right:-4px;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;border:2px solid #0b1412;font-size:.72rem;font-weight:900;line-height:17px;text-align:center;display:none;box-shadow:0 2px 8px rgba(225,29,72,.55);z-index:2;pointer-events:none}
+.tab-notif.show{display:inline-block}
 </style>
 </head>
 <body>
@@ -207,9 +212,9 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
     <button id="tabList" class="active" type="button">📚 সব Post</button>
     <button id="tabNew" type="button">✍️ নতুন Post</button>
     <button id="tabCats" type="button">🗂️ Category</button>
-    <button id="tabComments" type="button">💬 Comments</button>
-    <button id="tabMembers" type="button">👥 Members</button>
-    <button id="tabApprovals" type="button">📝 Post Approval</button>
+    <button id="tabComments" type="button">💬 Comments<span class="tab-notif" id="notifComments" aria-label="নতুন comment"></span></button>
+    <button id="tabMembers" type="button">👥 Members<span class="tab-notif" id="notifMembers" aria-label="নতুন member"></span></button>
+    <button id="tabApprovals" type="button">📝 Post Approval<span class="tab-notif" id="notifApprovals" aria-label="নতুন post approval"></span></button>
   </div>
 
   <section id="listView" class="card">
@@ -622,6 +627,7 @@ function showApp(user){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('logoutBtn').classList.remove('hidden');
   loadPosts();
+  ensureFb().then(renderFbGates).catch(function(){}); /* admin-tab-notif-20261231 */
 }
 function doLogin(tok){
   token=tok;
@@ -1150,10 +1156,11 @@ function renderFbGate(gateId,bodyId){
   Array.prototype.forEach.call(gate.querySelectorAll('[data-fb-logout]'),function(b){b.addEventListener('click',fbLogout);});
 }
 function renderFbGates(){
+  if(!fbIsAdmin())stopTabNotifs();
   renderFbGate('commentsGate','commentsBody');
   renderFbGate('membersGate','membersBody');
   renderFbGate('approvalsGate','approvalsBody');
-  if(fbIsAdmin()){
+  if(fbIsAdmin()){startTabNotifs();
     if(!$('commentsView').classList.contains('hidden'))loadComments();
     if(!$('membersView').classList.contains('hidden'))loadMembers();
     if(!$('approvalsView').classList.contains('hidden'))loadApprovals();
@@ -1168,8 +1175,87 @@ function fbAvatar(photo,name){
   if(photo&&/^https:\/\//.test(photo))return '<img class="fb-avatar" src="'+escAttr(photo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
   return '<span class="fb-avatar-init">'+esc((name||'?').charAt(0).toUpperCase())+'</span>';
 }
-function openComments(){showView('commentsView');ensureFb().then(renderFbGates).catch(function(e){msg('commentsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
-function openMembers(){showView('membersView');ensureFb().then(renderFbGates).catch(function(e){msg('membersMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+
+/* admin-tab-notif-20261231 : realtime red dot + number counts on tabs */
+var notifUnsubs=[],notifStarted=false;
+var notifLatest={comments:0,members:0},notifPendingIds=[],notifClearOnLoad={comments:false,members:false,approvals:false};
+function notifGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function notifSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function setTabNotif(id,n){
+  var el=$(id);if(!el)return;
+  if(n>0){el.textContent=bnNum(n>99?'99+':n);el.classList.add('show');}
+  else{el.textContent='';el.classList.remove('show');}
+}
+function notifTs(v){return v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);}
+function markTabSeen(kind){
+  if(kind==='approvals'){
+    notifSet('tamim-admin-seen-approvals',JSON.stringify(notifPendingIds));
+    setTabNotif('notifApprovals',0);
+    if(!notifPendingIds.length)notifClearOnLoad.approvals=true;
+    return;
+  }
+  var latest=notifLatest[kind]||0;
+  if(latest)notifSet('tamim-admin-lastseen-'+kind,String(latest));
+  else notifClearOnLoad[kind]=true;
+  setTabNotif(kind==='comments'?'notifComments':'notifMembers',0);
+}
+function notifCount(kind,times){
+  var latest=times.length?Math.max.apply(null,times):0;
+  notifLatest[kind]=latest;
+  var key='tamim-admin-lastseen-'+kind,seen=notifGet(key);
+  var viewOpen=!$(kind==='comments'?'commentsView':'membersView').classList.contains('hidden');
+  if(seen===null||notifClearOnLoad[kind]||viewOpen){
+    if(latest)notifSet(key,String(latest));
+    notifClearOnLoad[kind]=false;
+    setTabNotif(kind==='comments'?'notifComments':'notifMembers',0);
+    return;
+  }
+  var since=+seen||0,n=0;
+  times.forEach(function(t){if(t>since)n++;});
+  setTabNotif(kind==='comments'?'notifComments':'notifMembers',n);
+}
+function stopTabNotifs(){
+  notifUnsubs.forEach(function(u){try{u();}catch(e){}});
+  notifUnsubs=[];notifStarted=false;
+  setTabNotif('notifComments',0);setTabNotif('notifMembers',0);setTabNotif('notifApprovals',0);
+}
+function startTabNotifs(){
+  if(notifStarted||!fbIsAdmin()||!fbDb)return;
+  notifStarted=true;
+  var commentFallback=false;
+  function watchComments(q){
+    return q.onSnapshot(function(snap){
+      var times=[];snap.forEach(function(doc){var t=notifTs((doc.data()||{}).ts);if(t)times.push(t);});
+      notifCount('comments',times);
+    },function(){
+      if(!commentFallback){commentFallback=true;notifUnsubs.push(watchComments(fbDb.collectionGroup('comments').limit(200)));}
+    });
+  }
+  notifUnsubs.push(watchComments(fbDb.collectionGroup('comments').orderBy('ts','desc').limit(100)));
+  notifUnsubs.push(fbDb.collection('users').limit(200).onSnapshot(function(snap){
+    var times=[];
+    snap.forEach(function(doc){
+      var d=doc.data()||{};
+      if(d.email&&String(d.email).toLowerCase()===FB_ADMIN_EMAIL)return;
+      var t=notifTs(d.joined);if(t)times.push(t);
+    });
+    notifCount('members',times);
+  },function(){}));
+  notifUnsubs.push(fbDb.collection('submissions').where('status','==','pending').limit(50).onSnapshot(function(snap){
+    notifPendingIds=[];snap.forEach(function(doc){notifPendingIds.push(doc.id);});
+    var viewOpen=!$('approvalsView').classList.contains('hidden');
+    if(viewOpen||notifClearOnLoad.approvals){
+      notifSet('tamim-admin-seen-approvals',JSON.stringify(notifPendingIds));
+      notifClearOnLoad.approvals=false;setTabNotif('notifApprovals',0);return;
+    }
+    var seenIds=[];
+    try{seenIds=JSON.parse(notifGet('tamim-admin-seen-approvals')||'[]');}catch(e){}
+    var n=notifPendingIds.filter(function(id){return seenIds.indexOf(id)<0;}).length;
+    setTabNotif('notifApprovals',n);
+  },function(){}));
+}
+function openComments(){markTabSeen('comments');showView('commentsView');ensureFb().then(renderFbGates).catch(function(e){msg('commentsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+function openMembers(){markTabSeen('members');showView('membersView');ensureFb().then(renderFbGates).catch(function(e){msg('membersMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
 function loadComments(){
   if(!fbIsAdmin()||!fbDb)return;
   msg('commentsMsg','<span class="spinner"></span>Comment লোড হচ্ছে...','info');
@@ -1317,7 +1403,7 @@ $('memberSearch').addEventListener('input',function(){renderMembers(this.value);
 
 /* post-approval-20261230 : member submissions review */
 var approvalsCache=[];
-function openApprovals(){showView('approvalsView');ensureFb().then(renderFbGates).catch(function(e){msg('approvalsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
+function openApprovals(){markTabSeen('approvals');showView('approvalsView');ensureFb().then(renderFbGates).catch(function(e){msg('approvalsMsg','❌ Firebase লোড হয়নি: '+escMsg(e.message),'err');});}
 function loadApprovals(){
   if(!fbIsAdmin()||!fbDb)return;
   msg('approvalsMsg','<span class="spinner"></span>Review-এর post লোড হচ্ছে...','info');
