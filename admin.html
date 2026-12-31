@@ -76,6 +76,11 @@ code{background:var(--surface-alt);border:1px solid var(--line);border-radius:6p
 .cover-drop small{display:block;margin-top:4px;color:var(--muted)}
 .cover-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 #coverName{margin-top:8px;font-size:.9rem;color:var(--muted);word-break:break-all}
+#cropWrap{display:none;margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface)}
+#cropCanvas{width:100%;aspect-ratio:1200/630;display:block;border-radius:12px;cursor:grab;touch-action:none;background:#000}
+#cropCanvas:active{cursor:grabbing}
+.crop-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.crop-row input[type=range]{flex:1;min-width:140px;accent-color:var(--brand)}
 .hidden{display:none!important}
 .hint{color:var(--muted);font-size:.88rem;margin-top:4px}
 @media(max-width:560px){.post-item img{width:64px;height:40px}.btn{padding:12px 14px}header.top h1{font-size:1.02rem}}
@@ -266,6 +271,17 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
       <input type="file" id="fCover" accept="image/jpeg,image/png,image/webp">
     </div>
     <div id="coverName"></div>
+    <div id="cropWrap">
+      <b>✂️ Cover crop করো</b>
+      <div class="hint">ছবিটা drag করে move করো, slider দিয়ে zoom করো — frame-এর ভিতরের অংশটাই cover হবে (1200×630)।</div>
+      <canvas id="cropCanvas" width="1200" height="630"></canvas>
+      <div class="crop-row">
+        <span>🔍 Zoom</span>
+        <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1">
+        <button class="btn" id="cropApply" type="button">✅ Crop set করো</button>
+        <button class="btn ghost" id="cropCancel" type="button">বাতিল</button>
+      </div>
+    </div>
     <img id="coverPreview" alt="Cover preview">
     <div class="hint">ছবি নিজে থেকে 1200×630 size-এ সাজিয়ে compress করে নেওয়া হবে।</div>
     <div id="pubProgress"></div>
@@ -743,25 +759,71 @@ $('fTitle').addEventListener('input',function(){
 });
 $('fSlug').addEventListener('input',function(){this.dataset.touched='1';this.value=this.value.toLowerCase();});
 /* admin-cover-dragdrop-20261231 */
+/* admin-cover-crop-20261231 */
+var cropImg=null,cropZoomVal=1,cropOffX=0,cropOffY=0,cropFileName='';
+function cropDraw(){
+  if(!cropImg)return;
+  var W=1200,H=630,canvas=$('cropCanvas'),ctx=canvas.getContext('2d');
+  var base=Math.max(W/cropImg.width,H/cropImg.height);
+  var scale=base*cropZoomVal,w=cropImg.width*scale,h=cropImg.height*scale;
+  cropOffX=Math.min(0,Math.max(W-w,cropOffX));
+  cropOffY=Math.min(0,Math.max(H-h,cropOffY));
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.drawImage(cropImg,cropOffX,cropOffY,w,h);
+}
+function cropApplyNow(showMsg){
+  if(!cropImg)return;
+  cropDraw();
+  var dataUrl=$('cropCanvas').toDataURL('image/jpeg',0.82);
+  coverBase64=dataUrl.split(',')[1];
+  $('coverPreview').src=dataUrl;$('coverPreview').style.display='block';
+  $('coverName').textContent='✅ '+(cropFileName||'Cover ছবি')+' — crop set হয়েছে, publish-এর সময় upload হবে।';
+  if(showMsg)msg('editorMsg','✅ Cover crop set হয়েছে।','ok');
+}
 function handleCoverFile(file){
   coverBase64=null;$('coverPreview').style.display='none';$('coverName').textContent='';
   if(!file)return;
   if(!/^image\/(jpeg|png|webp)$/.test(file.type||'')){msg('editorMsg','❌ শুধু JPG, PNG বা WebP ছবি দাও।','err');return;}
   var img=new Image();var url=URL.createObjectURL(file);
   img.onload=function(){
-    var W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
-    var ctx=canvas.getContext('2d');var scale=Math.max(W/img.width,H/img.height);
-    var w=img.width*scale,h=img.height*scale;
-    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);
-    var dataUrl=canvas.toDataURL('image/jpeg',0.82);
-    coverBase64=dataUrl.split(',')[1];
-    $('coverPreview').src=dataUrl;$('coverPreview').style.display='block';
-    $('coverName').textContent='✅ '+file.name+' — preview তৈরি, publish-এর সময় upload হবে।';
+    URL.revokeObjectURL(url);
+    cropImg=img;cropFileName=file.name||'Cover ছবি';cropZoomVal=1;$('cropZoom').value='1';
+    var base=Math.max(1200/img.width,630/img.height);
+    cropOffX=(1200-img.width*base)/2;cropOffY=(630-img.height*base)/2;
+    $('cropWrap').style.display='block';
+    cropDraw();cropApplyNow(false);
+    $('cropWrap').scrollIntoView({behavior:'smooth',block:'center'});
     msg('editorMsg','');
   };
   img.onerror=function(){URL.revokeObjectURL(url);msg('editorMsg','❌ ছবিটা পড়া যায়নি। অন্য ছবি দাও।','err');};
   img.src=url;
 }
+(function(){
+  var canvas=$('cropCanvas'),dragging=false,lastX=0,lastY=0;
+  canvas.addEventListener('pointerdown',function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var r=canvas.getBoundingClientRect(),k=1200/r.width;
+    cropOffX+=(e.clientX-lastX)*k;cropOffY+=(e.clientY-lastY)*k;
+    lastX=e.clientX;lastY=e.clientY;cropDraw();
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(){dragging=false;});});
+  canvas.addEventListener('wheel',function(e){
+    e.preventDefault();
+    cropZoomVal=Math.min(3,Math.max(1,cropZoomVal+(e.deltaY<0?0.08:-0.08)));
+    $('cropZoom').value=String(cropZoomVal);cropDraw();
+  },{passive:false});
+  $('cropZoom').addEventListener('input',function(){
+    var old=cropZoomVal;cropZoomVal=parseFloat(this.value)||1;
+    if(cropImg&&old>0){var cx=600-cropOffX,cy=315-cropOffY,r=cropZoomVal/old;cropOffX=600-cx*r;cropOffY=315-cy*r;}
+    cropDraw();
+  });
+  $('cropApply').addEventListener('click',function(){cropApplyNow(true);});
+  $('cropCancel').addEventListener('click',function(){
+    $('cropWrap').style.display='none';cropImg=null;coverBase64=null;
+    $('coverPreview').style.display='none';$('coverName').textContent='';$('fCover').value='';
+  });
+})();
 $('fCover').addEventListener('change',function(){handleCoverFile(this.files&&this.files[0]);});
 (function(){
   var dz=$('coverDrop');if(!dz)return;
@@ -783,7 +845,7 @@ $('fCover').addEventListener('change',function(){handleCoverFile(this.files&&thi
 function resetEditor(){
   editingSlug=null;editingMeta=null;coverBase64=null;
   ['fTitle','fSlug','fExcerpt','fBody'].forEach(function(id){$(id).value='';});
-  delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';$('coverName').textContent='';
+  delete $('fSlug').dataset.touched;$('fCover').value='';$('coverPreview').style.display='none';$('coverName').textContent='';$('cropWrap').style.display='none';cropImg=null;
   $('fCatNew').value='';rebuildCatSelect(knownCategories[0]);
   $('fSlug').disabled=false;$('fGreeting').checked=true;
   $('pubProgress').innerHTML='';msg('editorMsg','');$('editWarn').innerHTML='';
