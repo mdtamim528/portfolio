@@ -1603,7 +1603,31 @@ html.splash-show #splash528{display:flex}
   <section aria-label="সাম্প্রতিক পোস্ট">
     <h2 class="sec-title"><span class="sec-title-text">সাম্প্রতিক পোস্ট</span></h2>
 
-<article class="post-card" data-cat="সরকারি সেবা" data-post="family-card-money-bank-account">
+<article class="post-card" data-cat="Excel টিপস" data-post="excel-late-name-red-alert">
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/excel-late-name-red-alert.jpg')"><img src="posts/photo/excel-late-name-red-alert.jpg" alt="Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে! হাজিরা শিটে অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="post-body"><span class="cat-badge">Excel টিপস</span><h3>Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে! হাজিরা শিটে অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে?</h3><p class="excerpt">হাজিরা শিটে ইন-টাইম লিখলেই দেরি করা কর্মীর নাম অটোমেটিক লাল হয়ে যাবে — Conditional Formatting দিয়ে মাত্র কয়েক ধাপে এই সতর্ক সংকেত বসান।</p><div class="full"><p>Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে — শুনতে জাদুর মতো লাগলেও কাজটা খুবই সহজ। হাজিরা শিটে কারো ইন-টাইম অফিস শুরুর সময়ের পরে হলেই তার নামটা নিজে নিজে লাল হয়ে যাবে, আপনাকে আলাদা করে খুঁজে বের করতে হবে না। হাজিরা শিটে এই অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে, আজ ধাপে ধাপে দেখিয়ে দিচ্ছি।</p>
+<p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। যারা প্রতিদিন হাজিরা বা টাইমশিট নিয়ে কাজ করেন, তাদের জন্য এই ছোট্ট কৌশলটা অনেক সময় বাঁচাবে। একবার বসিয়ে নিলে প্রতিদিন শুধু সময় লিখলেই হবে, দেরি করা নামগুলো নিজে থেকেই চোখে পড়বে।</p>
+<h4 style="margin:18px 0 8px">আগে শিটটা সাজিয়ে নিন</h4>
+<p>ধরুন আপনার শিটে <strong>A কলামে নাম</strong> আর <strong>B কলামে ইন-টাইম</strong> আছে। প্রথম সারিতে শিরোনাম, তথ্য শুরু ২ নম্বর সারি থেকে। অফিস শুরুর সময় ধরুন সকাল ৮টা। ইন-টাইমগুলো সময় হিসেবে লিখতে হবে, যেমন 7:55 AM, 8:20 AM — শুধু সংখ্যা বা লেখা হিসেবে লিখলে Excel সময় বুঝতে পারবে না।</p>
+<h4 style="margin:18px 0 8px">ধাপ ১: নামের ঘরগুলো সিলেক্ট করুন</h4>
+<p>যে নামগুলো লাল করতে চান, সেই ঘরগুলো সিলেক্ট করুন — যেমন A2 থেকে A50 পর্যন্ত। শুধু সময়ের ঘর লাল করতে চাইলে B কলাম সিলেক্ট করলেই হবে, তবে পুরো সারি লাল করতে চাইলে A2:B50 একসঙ্গে সিলেক্ট করুন।</p>
+<h4 style="margin:18px 0 8px">ধাপ ২: Conditional Formatting খুলুন</h4>
+<p>উপরের <strong>Home</strong> ট্যাব থেকে <strong>Conditional Formatting</strong> বাটনে ক্লিক করুন, তারপর <strong>New Rule</strong> বেছে নিন। নতুন জানালায় সবচেয়ে নিচের অপশন <strong>"Use a formula to determine which cells to format"</strong> সিলেক্ট করুন।</p>
+<h4 style="margin:18px 0 8px">ধাপ ৩: এই ফর্মুলাটা বসান</h4>
+<p>ফর্মুলার ঘরে হুবহু এইটা লিখুন:</p>
+<p style="background:rgba(11,110,79,.12);padding:12px 16px;border-radius:10px;font-family:monospace;direction:ltr;text-align:left">=AND($B2&lt;&gt;"",$B2&gt;TIME(8,0,0))</p>
+<p>এখানে TIME(8,0,0) মানে সকাল ৮টা। আপনার অফিস ৯টায় শুরু হলে লিখবেন TIME(9,0,0)। পাঁচ মিনিট ছাড় দিতে চাইলে TIME(8,5,0) লিখলেই ৮টা ৫-এর পর থেকে লাল হবে। ফর্মুলার প্রথম অংশটা খালি ঘরকে লাল হওয়া থেকে বাঁচায় — যার সময় এখনো লেখা হয়নি, তার নাম অযথা লাল হবে না।</p>
+<h4 style="margin:18px 0 8px">ধাপ ৪: লাল রঙটা বেছে দিন</h4>
+<p>একই জানালায় <strong>Format</strong> বাটনে ক্লিক করুন। <strong>Fill</strong> ট্যাব থেকে হালকা লাল রঙ বেছে নিন, চাইলে <strong>Font</strong> ট্যাব থেকে লেখার রঙ গাঢ় লাল আর Bold করে দিন। তারপর OK, আবার OK — ব্যস, কাজ শেষ!</p>
+<h4 style="margin:18px 0 8px">এবার পরীক্ষা করে দেখুন</h4>
+<p>কারো ইন-টাইমে 8:20 AM লিখে দেখুন — নামটা সঙ্গে সঙ্গে লাল হয়ে যাবে। আবার 7:55 AM লিখলে রঙ নিজে থেকেই উঠে যাবে। প্রতিদিন নতুন সারি যোগ হলে আগের সারি কপি করে নিচে বসালেই নিয়মটাও সঙ্গে চলে যাবে, আলাদা করে আবার বসাতে হবে না।</p>
+<h4 style="margin:18px 0 8px">কাজ না করলে এই তিনটা দেখুন</h4>
+<ul><li><strong>সময় লেখা হিসেবে আছে কিনা:</strong> ঘরে 8.20 বা "৮টা ২০" লিখলে হবে না, 8:20 AM এভাবে আসল সময় লিখতে হবে।</li><li><strong>ফর্মুলায় সারির নম্বর:</strong> সিলেকশন ২ নম্বর সারি থেকে শুরু হলে ফর্মুলাতেও $B2 থাকতে হবে, $B1 নয়।</li><li><strong>ডলার চিহ্ন ঠিক আছে কিনা:</strong> $ চিহ্নটা শুধু কলামের আগে থাকবে ($B2), সারির নম্বরের আগে নয় — তাহলেই প্রতিটা সারি নিজের সময় দেখে রঙ বদলাবে।</li></ul>
+<p>আপনার হাজিরা শিটে এই নিয়মটা বসিয়ে দেখুন, কাজ করলো কিনা নিচে কমেন্টে লিখে জানান। Google দিয়ে login করে সহজেই কমেন্ট করতে পারবেন। লেখাটি উপকারী মনে হলে সহকর্মীদের সঙ্গে শেয়ার করে দিন, যাতে তাদের হাজিরার কাজটাও সহজ হয়ে যায়। পড়ার জন্য আপনাকে অনেক ধন্যবাদ।</p>
+<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p></div><div class="meta"><span><i class="fas fa-circle-user"></i> মোঃ তামিম</span><span><i class="far fa-calendar"></i> ৩১ ডিসেম্বর ২০২৬</span><span><i class="far fa-clock"></i> ৩ মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="excel-late-name-red-alert" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button> <button type="button" class="dislike-btn" data-dislike="excel-late-name-red-alert" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div>
+    </article>
+
+    <article class="post-card" data-cat="সরকারি সেবা" data-post="family-card-money-bank-account">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/family-card-money-bank-account.jpg')"><img src="posts/photo/family-card-money-bank-account.jpg" alt="ফ্যামিলি কার্ডের ২,৫০০ টাকা বিকাশ-নগদে আসবে না! তাহলে টাকা পাবেন কোন হিসাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">সরকারি সেবা</span><h3>ফ্যামিলি কার্ডের ২,৫০০ টাকা বিকাশ-নগদে আসবে না! তাহলে টাকা পাবেন কোন হিসাবে?</h3><p class="excerpt">ফ্যামিলি কার্ডের মাসে ২,৫০০ টাকা বিকাশ বা নগদে আসবে না। টাকা যাবে ব্যাংক হিসাবে, যা সুবিধাভোগীর নামে কেন্দ্রীয়ভাবে খোলা হবে। তথ্য নেওয়ার সময় বিকাশ নম্বর নিলেও কেন টাকা সেখানে আসবে না, জেনে নিন।</p><div class="full"><p>ফ্যামিলি কার্ডের মাসে ২,৫০০ টাকা কি বিকাশ বা নগদে আসবে? অনেকের মনেই এই প্রশ্নটা ঘুরছে। উত্তরটা পরিষ্কার — না, ফ্যামিলি কার্ডের টাকা কোনো মোবাইল ব্যাংকিং হিসাবে দেওয়া হবে না। টাকা যাবে ব্যাংক হিসাবে। তাহলে কোন হিসাবে, আর তথ্য নেওয়ার সময় বিকাশ নম্বরই বা নেওয়া হলো কেন? পুরো বিষয়টা সহজ করে বুঝিয়ে দিচ্ছি।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। ফ্যামিলি কার্ড নিয়ে নানা কথা শোনা যাচ্ছে, তার মধ্যে সবচেয়ে বেশি বিভ্রান্তি এই টাকা পাওয়ার মাধ্যম নিয়েই। ভুল ধারণা নিয়ে বসে থাকলে পরে হতাশ হতে হবে, তাই আসল নিয়মটা জেনে রাখুন।</p>
