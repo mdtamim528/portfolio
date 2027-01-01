@@ -49,6 +49,11 @@
     '.tsp-panel{background:var(--surface,#fff);color:var(--ink,#17251f);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}',
     '@media(min-width:640px){.tsp-panel{border-radius:20px}}',
     '.tsp-panel h3{margin:0 0 4px;font-size:1.15rem}',
+    /* post-form-closefix-20270101: visible top close button, sticky while scrolling the form */
+    '.tsp-head{position:sticky;top:-20px;z-index:5;display:flex;align-items:flex-start;gap:12px;background:var(--surface,#fff);padding:14px 0 8px;margin:-14px 0 0}',
+    '.tsp-head h3{flex:1;min-width:0;padding-top:8px}',
+    '.tsp-close{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:#dc2626;color:#fff;font-size:1.15rem;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}',
+    '.tsp-close:hover{background:#b91c1c}',
     '.tsp-sub{opacity:.78;font-size:.86rem;margin:0 0 14px;line-height:1.6}',
     '.tsp-panel label{display:block;font-weight:800;font-size:.85rem;margin:12px 0 6px}',
     '.tsp-panel input[type=text],.tsp-panel select,.tsp-panel textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#d7e3dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:.95rem}',
@@ -103,7 +108,13 @@
     var panel = el('div', 'tsp-panel');
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
-    panel.appendChild(el('h3', null, '✍️ তোমার Post পাঠাও'));
+    var head = el('div', 'tsp-head');
+    head.appendChild(el('h3', null, '✍️ তোমার Post পাঠাও'));
+    var closeBtn = el('button', 'tsp-close', '✕'); closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Form বন্ধ করুন');
+    closeBtn.title = 'বন্ধ করুন';
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
     panel.appendChild(el('p', 'tsp-sub',
       'লেখাটা সরাসরি publish হবে না — আগে Tamim review করবেন। Approve হলে তোমার নাম ও badge সহ blog-এ post হয়ে যাবে।'));
 
@@ -265,10 +276,10 @@
 
     function close() { overlay.remove(); }
     cancel.addEventListener('click', close);
-    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', function esc(e) {
-      if (e.key === 'Escape' && overlay.isConnected) { close(); document.removeEventListener('keydown', esc); }
-    });
+    closeBtn.addEventListener('click', close);
+    /* post-form-closefix-20270101: clicking outside the form (or Esc) must NOT close it,
+       so typed text is never lost; only the top ✕, বাতিল, or a successful submit closes it */
+    overlay.addEventListener('click', function (e) { e.stopPropagation(); });
 
     file.addEventListener('change', function () {
       coverDataUrl = ''; prev.style.display = 'none';
