@@ -1291,9 +1291,6 @@
       </div>
       <ul class="info">
         <li><span class="label">Iqama Status</span><span class="val ok">Valid &amp; Transferable</span></li>
-        <li><span class="label">Iqama File</span><span class="val"><button type="button" id="iqamaBtn" class="dob-btn" aria-label="Reveal iqama file"><i class="fas fa-lock"></i></button><span class="dob-gate" id="iqamaGate"><input type="password" id="iqamaPw" placeholder="Password" aria-label="Password"><button type="button" id="iqamaGo">Show</button></span><span class="dob-err" id="iqamaErr"></span></span></li>
-        <li><span class="label">Iqama No</span><span class="val">2537234128</span></li>
-        <li><span class="label">Date of Birth</span><span class="val"><span class="dob" id="dobVal">01 Apr 1995</span><button type="button" id="dobBtn" class="dob-btn" aria-label="Reveal date of birth"><i class="fas fa-lock"></i></button><span class="dob-gate" id="dobGate"><input type="password" id="dobPw" placeholder="Password" aria-label="Password"><button type="button" id="dobGo">Show</button></span><span class="dob-err" id="dobErr"></span></span></li>
         <li><span class="label">Nationality</span><span class="val">Bangladeshi</span></li>
       </ul>
     </div>
@@ -1393,8 +1390,6 @@
   </section>
 
   <a href="https://drive.google.com/file/d/1-mb_Lj5s8N6udSAfevzvBT2AGFTI4Z_h/view?usp=drive_link" class="cv-float" id="cvFloat" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> <span>Download CV (PDF)</span></a>
-
-  <div class="file-overlay" id="iqamaOverlay"><div class="file-box"><button type="button" class="file-close" id="iqamaClose" aria-label="Close">&times;</button><iframe src="https://drive.google.com/file/d/1w13LI_oXInTzffoQvHl50FSKpXA8l5RG/preview" allow="autoplay" title="Iqama file"></iframe></div></div>
   <div class="ad-popup" id="adPopup" role="dialog" aria-label="Advertisement"><button type="button" class="ad-close" id="adClose" aria-label="Close ad">&times;</button><div class="ad-slot" id="adSlot"><div class="greet" data-lang="en"><div class="greet-emoji">🎉🌸🎊</div><h3>Welcome & Congratulations! 🤍</h3><p>Welcome to my website. Thank you so much for visiting, I truly appreciate your support 🙏</p><p>I'm delighted to have you here 😊 I hope you enjoy your time with us ✨</p><div class="greet-emoji">💐🌟🥰</div></div><div class="greet" data-lang="ar"><div class="greet-emoji">🎉🌸🎊</div><h3>أهلاً وتهنئة! 🤍</h3><p>أهلاً بك في موقعي الإلكتروني. شكراً جزيلاً على زيارتك، وتقديري الكبير لدعمك 🙏</p><p>يسعدني وجودك هنا 😊 أتمنى أن تقضي وقتاً ممتعاً معنا ✨</p><div class="greet-emoji">💐🌟🥰</div></div></div><div hidden><div class="greet"><div class="greet-emoji">🎉🌸🎊</div><h3>স্বাগতম! 🤍</h3><p>আমার পেজে আপনাকে শুভেচ্ছা ও অভিনন্দন 🙏 আপনি আমার শুভাকাঙ্ক্ষী, এজন্য অশেষ ধন্যবাদ।</p><p>আপনার আগমনে আমি আনন্দিত 😊 আশা করি আপনার সময়টা ভালো কাটবে ✨</p><div class="greet-emoji">💐🌟🥰</div></div></div></div>
 <footer>© 2023 - <span id="copyYear">2026</span> Md Tamim. All Rights Reserved. · Designed for HR &amp; Timekeeping Excellence<div class="updated">Last updated: <span id="updatedDate">November 2026</span></div></footer>
 </div>
@@ -1553,9 +1548,6 @@
       'Native': 'اللغة الأم',
       'Iqama Status': 'حالة الإقامة',
       'Valid & Transferable': 'سارية وقابلة للنقل',
-      'Iqama File': 'ملف الإقامة',
-      'Iqama No': 'رقم الإقامة',
-      'Date of Birth': 'تاريخ الميلاد',
       'Nationality': 'الجنسية',
       'Bangladeshi': 'بنغلاديشي',
       'Professional References': 'المراجع المهنية',
@@ -2077,75 +2069,6 @@
       });
     }, { threshold: 0 });
     io.observe(orig);
-  })();
-  // ---- Date of birth: reveal with password ----
-  (function () {
-    var PASSWORD = '8264';
-    var btn = document.getElementById('dobBtn');
-    var gate = document.getElementById('dobGate');
-    var go = document.getElementById('dobGo');
-    var pw = document.getElementById('dobPw');
-    var err = document.getElementById('dobErr');
-    var dob = document.getElementById('dobVal');
-    if (!btn || !gate || !go || !pw || !dob) return;
-    btn.addEventListener('click', function () {
-      gate.classList.toggle('show');
-      if (gate.classList.contains('show')) pw.focus();
-    });
-    function check() {
-      if (pw.value.trim() === PASSWORD) {
-        dob.classList.add('revealed');
-        gate.classList.remove('show');
-        pw.value = '';
-        err.textContent = '';
-        btn.style.display = 'none';
-      } else {
-        err.textContent = 'Wrong password';
-        pw.select();
-      }
-    }
-    go.addEventListener('click', check);
-    pw.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); check(); }
-    });
-  })();
-  // ---- Iqama file: lock icon, password, then overlay ----
-  (function () {
-    var PASSWORD = '8264';
-    var btn = document.getElementById('iqamaBtn');
-    var gate = document.getElementById('iqamaGate');
-    var go = document.getElementById('iqamaGo');
-    var pw = document.getElementById('iqamaPw');
-    var err = document.getElementById('iqamaErr');
-    var overlay = document.getElementById('iqamaOverlay');
-    var close = document.getElementById('iqamaClose');
-    if (!btn || !gate || !go || !pw || !overlay) return;
-    btn.addEventListener('click', function () {
-      gate.classList.toggle('show');
-      if (gate.classList.contains('show')) pw.focus();
-    });
-    function check() {
-      if (pw.value.trim() === PASSWORD) {
-        overlay.classList.add('open');
-        gate.classList.remove('show');
-        pw.value = '';
-        err.textContent = '';
-      } else {
-        err.textContent = 'Wrong password';
-        pw.select();
-      }
-    }
-    go.addEventListener('click', check);
-    pw.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); check(); }
-    });
-    close.addEventListener('click', function () { overlay.classList.remove('open'); });
-    overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) overlay.classList.remove('open');
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') overlay.classList.remove('open');
-    });
   })();
 
   // ---- Education lock icon toggles the password box ----
