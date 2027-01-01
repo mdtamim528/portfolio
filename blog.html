@@ -3543,5 +3543,16 @@ body.ai-popup-open{overflow:hidden!important}
 .post-card .cover img{position:relative;z-index:1;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;display:block;transform:none!important}
 .post-card:hover .cover img{transform:none!important}
 </style>
+<script>
+/* blog-search-q-20270101: /blog?q=... (from 404 page search) fills search box */
+(function(){try{
+  var q=new URLSearchParams(location.search).get('q');
+  if(!q)return;
+  var box=document.querySelector('.search');
+  if(!box)return;
+  box.value=q;
+  box.dispatchEvent(new Event('input',{bubbles:true}));
+}catch(e){}})();
+</script>
 </body>
 </html>
