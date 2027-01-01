@@ -1,4 +1,4 @@
-const CACHE = 'ludo-v2';
+const CACHE = 'ludo-v3-domain';
 const FILES = ['ludo.html', 'ludo.webmanifest', 'ludo-192.png', 'ludo-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
