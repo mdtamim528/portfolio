@@ -387,7 +387,8 @@ input:focus,select:focus,textarea:focus{border-color:#2ee6a8;box-shadow:0 0 0 3p
 /* admin-panel-20261229 admin-pro-20261229 admin-comments-members-20261230 post-approval-20261230 inline-photo-20261231 */
 var OWNER='mdtamim528',REPO='portfolio',BRANCH='main';
 var SITE='https://mdtamim528.dpdns.org/';
-var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি'];
+/* member-post-features-20270101 */
+var CATEGORIES=['প্রযুক্তি টিপস','Excel টিপস','ব্যাংক','সরকারি সেবা','কাজের অভিজ্ঞতা','প্রবাস জীবন','বাংলাদেশ','শিক্ষা','ইসলামি','ইসলামি গল্প','স্বাস্থ্য','অন্যান্য'];
 //PURE-START
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function escAttr(s){return esc(s).replace(/"/g,'&quot;');}
@@ -1747,6 +1748,22 @@ function approvalBodyHtml(d){
     return '<figure class="post-inline-img" style="margin:14px 0;text-align:center"><img src="'+it.dataUrl+'" alt="'+escAttr(cap)+'" style="max-width:100%;height:auto;border-radius:12px">'+(cap?'<figcaption style="font-size:.88rem;opacity:.8;margin-top:6px">'+esc(cap)+'</figcaption>':'')+'</figure>';
   });
 }
+function approvalCategoryOptions(chosen){
+  var cats=CATEGORIES.slice();
+  if(chosen&&cats.indexOf(chosen)<0)cats.push(chosen);
+  return cats.map(function(c){
+    return '<option value="'+escAttr(c)+'"'+(c===chosen?' selected':'')+'>'+esc(c)+'</option>';
+  }).join('');
+}
+function rejectNoteModal(title){
+  return new Promise(function(resolve){
+    $('modalRoot').innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>❌ Post Reject করবে?</h3><p>'+esc(title)+'</p><label for="rejectNoteInput">Reject-এর কারণ লিখুন (user দেখতে পাবে)</label><textarea id="rejectNoteInput" maxlength="500" rows="4" placeholder="যেমন: লেখাটা আরেকটু বিস্তারিত করে আবার পাঠান।" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;box-sizing:border-box"></textarea><div class="row" style="margin-top:18px"><button class="btn danger" id="modalOk" type="button">❌ হ্যাঁ, Reject করো</button><button class="btn ghost" id="modalCancel" type="button">না, থাক</button></div></div></div>';
+    function close(v){$('modalRoot').innerHTML='';resolve(v);}
+    $('modalOk').addEventListener('click',function(){close($('rejectNoteInput').value.trim());});
+    $('modalCancel').addEventListener('click',function(){close(null);});
+    $('rejectNoteInput').focus();
+  });
+}
 function renderApprovals(){
   $('approvalList').innerHTML=approvalsCache.map(function(r,i){
     var d=r.data;
@@ -1757,7 +1774,8 @@ function renderApprovals(){
     '<div class="fb-main"><span class="fb-name">'+esc(d.name||'Member')+'</span> '+approvalBadgeChip(d)+
     '<div class="fb-meta">'+esc(d.email||'')+' • '+esc(fbFmtTs(d.createdAt))+'</div>'+
     '<div style="font-weight:800;font-size:1.02rem;margin-top:8px">'+esc(d.title||'')+'</div>'+
-    '<div class="fb-meta"><span class="badge">'+esc(d.category||'')+'</span>'+((Array.isArray(d.inlineImages)&&d.inlineImages.length)?' <span class="badge">🖼️ মাঝখানে '+bnNum(d.inlineImages.length)+'টা ছবি</span>':'')+'</div>'+cover+
+    '<div class="fb-meta"><span class="badge">Member-এর category: '+esc(d.category||'')+'</span>'+((Array.isArray(d.inlineImages)&&d.inlineImages.length)?' <span class="badge">🖼️ মাঝখানে '+bnNum(d.inlineImages.length)+'টা ছবি</span>':'')+'</div>'+
+    '<label style="display:block;margin-top:10px;font-weight:700">Publish-এর category (তুমি বেছে দাও)<select data-cat-select="'+i+'" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:10px">'+approvalCategoryOptions(d.category)+'</select></label>'+cover+
     '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">📖 পুরো লেখাটা পড়ো</summary>'+
     '<div class="fb-text" style="margin-top:8px;white-space:pre-wrap">'+approvalBodyHtml(d)+'</div></details>'+
     '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
@@ -1814,12 +1832,14 @@ function makeDefaultCover(title,authorName){
 function approveSubmission(i,btn){
   var r=approvalsCache[i];if(!r||!fbIsAdmin())return;
   var d=r.data;
+  var catSelEl=document.querySelector('[data-cat-select="'+i+'"]');
+  var chosenCat=(catSelEl&&catSelEl.value)?catSelEl.value:(d.category||'অন্যান্য');
   if(!token){
     toast('⚠️ আগে Admin Panel-এ পাসওয়ার্ড দিয়ে Login করো, তারপর Approve করো।','err');
     return;
   }
   confirmModal('Post Approve করবে?',
-    '"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা লেখকের নাম ও badge সহ blog-এ publish হয়ে যাবে।',
+    '"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা "'+chosenCat+'" category-তে লেখকের নাম ও badge সহ blog-এ publish হয়ে যাবে।',
     '✅ হ্যাঁ, Publish করো').then(function(ok){
     if(!ok)return;
     btn.disabled=true;
@@ -1837,8 +1857,8 @@ function approveSubmission(i,btn){
       resetEditor();
       $('fTitle').value=d.title||'';
       $('fSlug').value=slug;$('fSlug').dataset.touched='1';
-      if(knownCategories.indexOf(d.category)>=0){$('fCat').value=d.category;$('newCatWrap').classList.add('hidden');}
-      else{$('fCat').value='__new__';$('fCatNew').value=d.category||'প্রবাস জীবন';$('newCatWrap').classList.remove('hidden');}
+      if(knownCategories.indexOf(chosenCat)>=0){$('fCat').value=chosenCat;$('newCatWrap').classList.add('hidden');}
+      else{$('fCat').value='__new__';$('fCatNew').value=chosenCat;$('newCatWrap').classList.remove('hidden');}
       $('fExcerpt').value=excerpt;
       $('fBody').value=d.body||'';
       inlineImages=(Array.isArray(d.inlineImages)?d.inlineImages:[])
@@ -1855,7 +1875,7 @@ function approveSubmission(i,btn){
       }catch(e){}
       window.__pendingAuthorBox=authorBoxHtml(d);
       window.__pendingAuthorName=d.name||'Member';
-      window.__pendingSubmission={ref:r.ref,slug:slug,index:i};
+      window.__pendingSubmission={ref:r.ref,slug:slug,index:i,category:chosenCat};
       showView('editorView');
       msg('editorMsg','📝 <b>'+esc(d.name||'Member')+'</b>-এর post publish হচ্ছে — লেখকের নাম ও badge post-এর উপরে highlight হয়ে থাকবে।','info');
       $('publishBtn').click();
@@ -1873,6 +1893,9 @@ function watchApprovalPublish(){
       clearInterval(iv);
       pend.ref.update({
         status:'approved',slug:pend.slug,
+        finalCategory:pend.category||'',
+        publishedSlug:pend.slug,
+        publishedUrl:SITE+'posts/'+pend.slug,
         reviewedAt:window.firebase.firestore.FieldValue.serverTimestamp()
       }).then(function(){
         toast('✅ Post publish হয়েছে, লেখককে জানানো যাবে: posts/'+pend.slug+'','ok');
@@ -1897,13 +1920,12 @@ function watchApprovalPublish(){
 function rejectSubmission(i,btn){
   var r=approvalsCache[i];if(!r||!fbIsAdmin())return;
   var d=r.data;
-  confirmModal('Post Reject করবে?',
-    '"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা publish হবে না।',
-    '❌ হ্যাঁ, Reject করো',true,'না, থাক').then(function(ok){
-    if(!ok)return;
+  rejectNoteModal('"'+(d.title||'')+'" — '+(d.name||'Member')+'-এর লেখাটা publish হবে না।').then(function(note){
+    if(note===null)return;
     btn.disabled=true;
     r.ref.update({
       status:'rejected',
+      rejectNote:note,
       reviewedAt:window.firebase.firestore.FieldValue.serverTimestamp()
     }).then(function(){
       approvalsCache.splice(i,1);

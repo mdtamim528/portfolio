@@ -208,6 +208,16 @@
     '.tm-list-item a:hover{text-decoration:underline}',
     '.tm-list-time{font-size:.75rem;opacity:.65;white-space:nowrap}',
     '.tm-remove{border:0;background:none;color:#c0392b;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}',
+    /* member-post-features-20270101 : আমার পাঠানো post list */
+    '.tm-mine-item{padding:12px 2px;border-top:1px solid var(--line,#e3ece7)}',
+    '.tm-mine-title{font-weight:800;overflow-wrap:anywhere}',
+    '.tm-mine-meta{font-size:.8rem;opacity:.75;margin-top:3px}',
+    '.tm-mine-status{display:inline-block;margin-top:7px;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:800}',
+    '.tm-mine-pending{background:#fef3c7;color:#92400e}',
+    '.tm-mine-approved{background:#d1fae5;color:#065f46}',
+    '.tm-mine-rejected{background:#fee2e2;color:#991b1b}',
+    '.tm-mine-note{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(220,38,38,.08);font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}',
+    '.tm-mine-link{display:inline-block;margin-top:8px;font-weight:800;color:var(--brand,#0b6e4f)}',
     '.tm-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:1100;max-width:90vw;padding:11px 18px;border-radius:999px;background:#17251f;color:#fff;font-size:.88rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center}',
     '.tm-toast.tm-show{opacity:1;transform:translate(-50%,0)}',
     /* Post bottom share card: like/bookmark/member-like/share/prev-next in one card (2026-12-30) */
@@ -301,10 +311,14 @@
       var read = el('button', 'tm-menu-item', '📖 পড়া post');
       read.type = 'button';
       read.addEventListener('click', function () { openPanel('read'); });
+      var mine = el('button', 'tm-menu-item', '📝 আমার পাঠানো post');
+      mine.type = 'button';
+      mine.addEventListener('click', function () { openPanel('mine'); });
       var logout = menu.querySelector('.tamim-auth-logout');
       menu.insertBefore(badgeRow, logout);
       menu.insertBefore(fav, logout);
       menu.insertBefore(read, logout);
+      menu.insertBefore(mine, logout);
     } else if (menu) {
       var row = menu.querySelector('.tm-menu-badge');
       if (row) syncBadge(row, user.email);
@@ -351,10 +365,11 @@
     panel.appendChild(head);
 
     var tabs = el('div', 'tm-tabs');
-    var favTab = el('button', 'tm-tab', '🔖 প্রিয় post');
-    var readTab = el('button', 'tm-tab', '📖 পড়া post');
-    favTab.type = readTab.type = 'button';
-    tabs.appendChild(favTab); tabs.appendChild(readTab);
+    var favTab = el('button', 'tm-tab', '🔖 প্রিয়');
+    var readTab = el('button', 'tm-tab', '📖 পড়া');
+    var mineTab = el('button', 'tm-tab', '📝 আমার post');
+    favTab.type = readTab.type = mineTab.type = 'button';
+    tabs.appendChild(favTab); tabs.appendChild(readTab); tabs.appendChild(mineTab);
     panel.appendChild(tabs);
     var list = el('div');
     panel.appendChild(list);
@@ -362,9 +377,56 @@
     overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
     document.body.appendChild(overlay);
 
+    function showMine() {
+      list.innerHTML = '';
+      list.appendChild(el('p', 'tm-c-empty', 'লোড হচ্ছে…'));
+      db.collection('submissions').where('uid', '==', user.uid).limit(100).get()
+        .then(function (snap) {
+          var items = [];
+          snap.forEach(function (doc) { items.push(doc.data() || {}); });
+          items.sort(function (a, b) {
+            var ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+            var tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          });
+          list.innerHTML = '';
+          if (!items.length) {
+            list.appendChild(el('p', 'tm-c-empty', 'তুমি এখনো কোনো post পাঠাওনি।'));
+            return;
+          }
+          items.forEach(function (d) {
+            var row = el('div', 'tm-mine-item');
+            row.appendChild(el('div', 'tm-mine-title', d.title || '(শিরোনাম নেই)'));
+            row.appendChild(el('div', 'tm-mine-meta',
+              (d.finalCategory || d.category || '') + ' • ' + fmtTime(d.createdAt)));
+            var st = d.status || 'pending';
+            var badge = el('span', 'tm-mine-status ' +
+              (st === 'approved' ? 'tm-mine-approved' : st === 'rejected' ? 'tm-mine-rejected' : 'tm-mine-pending'),
+              st === 'approved' ? '✅ প্রকাশ হয়েছে' : st === 'rejected' ? '❌ Reject হয়েছে' : '⏳ অপেক্ষায় আছে');
+            row.appendChild(badge);
+            if (st === 'approved' && (d.publishedUrl || d.publishedSlug || d.slug)) {
+              var a = el('a', 'tm-mine-link', 'প্রকাশিত post-টা দেখো →');
+              a.href = d.publishedUrl || ('https://mdtamim528.dpdns.org/posts/' + (d.publishedSlug || d.slug));
+              a.target = '_blank'; a.rel = 'noopener';
+              row.appendChild(el('br')); row.appendChild(a);
+            }
+            if (st === 'rejected') {
+              row.appendChild(el('div', 'tm-mine-note',
+                'Reject-এর কারণ: ' + (String(d.rejectNote || '').trim() || 'কারণ জানানো হয়নি')));
+            }
+            list.appendChild(row);
+          });
+        }).catch(function (e) {
+          list.innerHTML = '';
+          list.appendChild(el('p', 'tm-c-empty', 'লোড করা যায়নি, আবার চেষ্টা করো।'));
+          console.warn('[member]', e);
+        });
+    }
     function show(which) {
       favTab.classList.toggle('tm-on', which === 'fav');
       readTab.classList.toggle('tm-on', which === 'read');
+      mineTab.classList.toggle('tm-on', which === 'mine');
+      if (which === 'mine') { showMine(); return; }
       list.innerHTML = '';
       list.appendChild(el('p', 'tm-c-empty', 'লোড হচ্ছে…'));
       var coll = which === 'fav' ? 'bookmarks' : 'reads';
@@ -403,6 +465,7 @@
     }
     favTab.addEventListener('click', function () { show('fav'); });
     readTab.addEventListener('click', function () { show('read'); });
+    mineTab.addEventListener('click', function () { show('mine'); });
     show(tab || 'fav');
   }
 
