@@ -1431,10 +1431,10 @@ html.splash-show #splash528{display:flex}
        তারপরই সময়ের লেখা আসবে (নিচের script animationend-এ সেটা দেখায়)। */
     var w = (view && view.clientWidth) || bar.clientWidth || window.innerWidth;
     builtW = w;
-    track.style.setProperty('--news-from', w + 'px');
+    track.style.setProperty('--news-from', '0px'); /* blog-home-audit-20270101: first headline visible immediately, no empty bar */
     track.style.setProperty('--news-to', (-group.scrollWidth) + 'px');
     track.style.animation = 'none'; void track.offsetWidth; track.style.animation = '';
-    track.style.animationDuration = Math.max(8, (w + group.scrollWidth) / 60) + 's';
+    track.style.animationDuration = Math.max(8, group.scrollWidth / 60) + 's';
   }
   function apply(list) {
     list = list.map(function (t) { return String(t).trim(); })
@@ -1629,7 +1629,7 @@ html.splash-show #splash528{display:flex}
 <p>Download করার পর ফোনের Settings থেকে keyboard হিসেবে 'বিকল্প' চালু করে নিতে হবে, তারপর দরকারি ভাষার voice pack download করলেই কথা বলে লেখা শুরু করা যাবে।</p>
 <p>এবার আপনার মতামত জানতে চাই — আপনি কি voice typing ব্যবহার করেন? 'বিকল্প' app-টা ব্যবহার করে দেখলে কেমন লাগলো, বাংলা কথা কতটা ঠিকঠাক লিখলো? নিচে কমেন্টে জানান, Google দিয়ে login করে সহজেই কমেন্ট করতে পারবেন। আপনাদের অভিজ্ঞতা অন্য পাঠকদেরও উপকারে আসবে।</p>
 <p>লেখাটি পড়ার জন্য আপনাকে অনেক ধন্যবাদ। তথ্যটি কাজে লাগলে পরিবার, বন্ধু আর পরিচিতদের সঙ্গে শেয়ার করে দিন — যারা টাইপ করতে কষ্ট পান, তাদের অনেক উপকার হতে পারে। আপনাদের ভালোবাসা আর দোয়াই আমাদের এগিয়ে যাওয়ার শক্তি।</p>
-<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p></div></div>
+<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p><div class="meta"><span><i class="fas fa-circle-user"></i> মোঃ তামিম</span><span><i class="far fa-calendar"></i> ১ জানুয়ারি ২০২৭</span><span><i class="far fa-clock"></i> ৩ মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="bikolpo-voice-keyboard" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button><button type="button" class="dislike-btn" data-dislike="bikolpo-voice-keyboard" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div></div>
     </article>
 
 <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="phone-5-secret-codes">
@@ -1652,7 +1652,7 @@ html.splash-show #splash528{display:flex}
 <p>প্রথমত, সব code সব ফোনে কাজ নাও করতে পারে — brand, model আর software version অনুযায়ী ফল আলাদা হয়। Code চাপার পর কিছু না হলে ফোন নষ্ট হয়নি, শুধু ওই code আপনার ফোনে বন্ধ আছে। দ্বিতীয়ত, test menu-তে ঢুকে না বুঝে কোনো setting বদলাবেন না; শুধু তথ্য দেখে back চেপে বেরিয়ে আসুন। তৃতীয়ত, IMEI নম্বর কারো সঙ্গে share করবেন না। আর অচেনা reset ধরনের code কখনোই চাপবেন না — তাতে ফোনের data মুছে যেতে পারে। আজকের ৫টি code শুধু তথ্য দেখা আর test করার জন্য, ঠিকমতো ব্যবহার করলে নিরাপদ।</p>
 <p>এবার আপনার কাছে জানতে চাই — আপনার ফোনে কোন code-টা কাজ করলো? Screen test, battery status নাকি IMEI check — কোনটা সবচেয়ে কাজে লাগলো? নিচে কমেন্টে জানান, Google দিয়ে login করে সহজেই কমেন্ট করতে পারবেন।</p>
 <p>লেখাটি পড়ার জন্য আপনাকে অনেক ধন্যবাদ। টিপসগুলো কাজে লাগলে পরিবার, বন্ধু আর পরিচিতদের সঙ্গে শেয়ার করে দিন — পুরোনো ফোন কেনার আগে কারো উপকার হতে পারে। আপনাদের ভালোবাসা আর দোয়াই আমাদের এগিয়ে যাওয়ার শক্তি।</p>
-<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p></div></div>
+<p>Tamim 528 World-এর সঙ্গে থাকার জন্য আবারও ধন্যবাদ — সবার জন্য শুভকামনা রইল।</p><div class="meta"><span><i class="fas fa-circle-user"></i> মোঃ তামিম</span><span><i class="far fa-calendar"></i> ১ জানুয়ারি ২০২৭</span><span><i class="far fa-clock"></i> ৩ মিনিট</span><span class="react-group"><button type="button" class="like-btn" data-like="phone-5-secret-codes" aria-pressed="false" title="ভালো লাগলে লাইক দিন">❤️ <span class="like-count">০</span></button><button type="button" class="dislike-btn" data-dislike="phone-5-secret-codes" aria-pressed="false" title="ভালো না লাগলে ডিসলাইক দিন">👎 <span class="dislike-count">০</span></button></span></div></div></div>
     </article>
 
 <article class="post-card" data-cat="ইসলামি" data-post="biye-por-babar-kortritto">
@@ -1839,7 +1839,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
     <article class="post-card" data-cat="Excel টিপস" data-post="excel-late-name-red-alert">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/excel-late-name-red-alert.jpg')"><img src="posts/photo/excel-late-name-red-alert.jpg" alt="Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে! হাজিরা শিটে অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/excel-late-name-red-alert.jpg')"><img loading="lazy" decoding="async" src="posts/photo/excel-late-name-red-alert.jpg" alt="Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে! হাজিরা শিটে অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">Excel টিপস</span><h3>Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে! হাজিরা শিটে অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে?</h3><p class="excerpt">হাজিরা শিটে ইন-টাইম লিখলেই দেরি করা কর্মীর নাম অটোমেটিক লাল হয়ে যাবে — Conditional Formatting দিয়ে মাত্র কয়েক ধাপে এই সতর্ক সংকেত বসান।</p><div class="full"><p>Excel-এ দেরিতে আসলেই নাম লাল হয়ে যাবে — শুনতে জাদুর মতো লাগলেও কাজটা খুবই সহজ। হাজিরা শিটে কারো ইন-টাইম অফিস শুরুর সময়ের পরে হলেই তার নামটা নিজে নিজে লাল হয়ে যাবে, আপনাকে আলাদা করে খুঁজে বের করতে হবে না। হাজিরা শিটে এই অটোমেটিক সতর্ক সংকেত বসাবেন কীভাবে, আজ ধাপে ধাপে দেখিয়ে দিচ্ছি।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। যারা প্রতিদিন হাজিরা বা টাইমশিট নিয়ে কাজ করেন, তাদের জন্য এই ছোট্ট কৌশলটা অনেক সময় বাঁচাবে। একবার বসিয়ে নিলে প্রতিদিন শুধু সময় লিখলেই হবে, দেরি করা নামগুলো নিজে থেকেই চোখে পড়বে।</p>
 <h4 style="margin:18px 0 8px">আগে শিটটা সাজিয়ে নিন</h4>
@@ -1863,7 +1863,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
     <article class="post-card" data-cat="সরকারি সেবা" data-post="family-card-money-bank-account">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/family-card-money-bank-account.jpg')"><img src="posts/photo/family-card-money-bank-account.jpg" alt="ফ্যামিলি কার্ডের ২,৫০০ টাকা বিকাশ-নগদে আসবে না! তাহলে টাকা পাবেন কোন হিসাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/family-card-money-bank-account.jpg')"><img loading="lazy" decoding="async" src="posts/photo/family-card-money-bank-account.jpg" alt="ফ্যামিলি কার্ডের ২,৫০০ টাকা বিকাশ-নগদে আসবে না! তাহলে টাকা পাবেন কোন হিসাবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">সরকারি সেবা</span><h3>ফ্যামিলি কার্ডের ২,৫০০ টাকা বিকাশ-নগদে আসবে না! তাহলে টাকা পাবেন কোন হিসাবে?</h3><p class="excerpt">ফ্যামিলি কার্ডের মাসে ২,৫০০ টাকা বিকাশ বা নগদে আসবে না। টাকা যাবে ব্যাংক হিসাবে, যা সুবিধাভোগীর নামে কেন্দ্রীয়ভাবে খোলা হবে। তথ্য নেওয়ার সময় বিকাশ নম্বর নিলেও কেন টাকা সেখানে আসবে না, জেনে নিন।</p><div class="full"><p>ফ্যামিলি কার্ডের মাসে ২,৫০০ টাকা কি বিকাশ বা নগদে আসবে? অনেকের মনেই এই প্রশ্নটা ঘুরছে। উত্তরটা পরিষ্কার — না, ফ্যামিলি কার্ডের টাকা কোনো মোবাইল ব্যাংকিং হিসাবে দেওয়া হবে না। টাকা যাবে ব্যাংক হিসাবে। তাহলে কোন হিসাবে, আর তথ্য নেওয়ার সময় বিকাশ নম্বরই বা নেওয়া হলো কেন? পুরো বিষয়টা সহজ করে বুঝিয়ে দিচ্ছি।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। ফ্যামিলি কার্ড নিয়ে নানা কথা শোনা যাচ্ছে, তার মধ্যে সবচেয়ে বেশি বিভ্রান্তি এই টাকা পাওয়ার মাধ্যম নিয়েই। ভুল ধারণা নিয়ে বসে থাকলে পরে হতাশ হতে হবে, তাই আসল নিয়মটা জেনে রাখুন।</p>
 <h4 style="margin:18px 0 8px">টাকা যাবে ব্যাংক হিসাবে, বিকাশ-নগদে নয়</h4>
@@ -1883,7 +1883,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="শিক্ষা" data-post="baby-five-habits-speech-brain">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/baby-five-habits-speech-brain.jpg')"><img src="posts/photo/baby-five-habits-speech-brain.jpg" alt="দামি খেলনা নয়! বাবুর কথা শেখা আর বুদ্ধি বাড়বে আপনার ৫টি অভ্যাসেই" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/baby-five-habits-speech-brain.jpg')"><img loading="lazy" decoding="async" src="posts/photo/baby-five-habits-speech-brain.jpg" alt="দামি খেলনা নয়! বাবুর কথা শেখা আর বুদ্ধি বাড়বে আপনার ৫টি অভ্যাসেই" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">শিক্ষা</span><h3>দামি খেলনা নয়! বাবুর কথা শেখা আর বুদ্ধি বাড়বে আপনার ৫টি অভ্যাসেই</h3><p class="excerpt">বাবু এখনো কথা বলতে পারে না, তবুও সে শুনছে, দেখছে, শিখছে। দামি খেলনার বদলে প্রতিদিনের ৫টি সহজ অভ্যাসই হতে পারে তার কথা শেখা, বুদ্ধি বাড়া আর শান্ত থাকার সবচেয়ে বড় উপহার।</p><div class="full"><p>দামি খেলনা কিনে দিলেই বাবুর বুদ্ধি বাড়বে, এমনটা নয়। বাবুর দ্রুত কথা শেখা, বুদ্ধি বাড়া আর কান্না থামানোর রহস্য লুকিয়ে আছে মা-বাবার প্রতিদিনের মাত্র ৫টি অভ্যাসে। বাবু এখনো কথা বলতে পারে না বলে ভাববেন না সে কিছু বুঝছে না — সে শুনছে, দেখছে, আর প্রতিদিন শিখছে।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। জন্মের প্রথম তিন বছরেই শিশুর মস্তিষ্কের বেশিরভাগ বিকাশ হয়। তাই এই সময়টাতে বাবুর সঙ্গে রোজ এই ৫টি কাজ করলে তার শেখার ভিতটা শক্ত হবে, ইনশাআল্লাহ।</p>
 <h4 style="margin:18px 0 8px">১. প্রতিটি কাজের সময় গল্প করে কথা বলুন</h4>
@@ -1903,7 +1903,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="বাংলাদেশ" data-post="barishal-three-routes-plane-bus-launch">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/barishal-three-routes-plane-bus-launch.jpg')"><img src="posts/photo/barishal-three-routes-plane-bus-launch.jpg" alt="প্লেন, বাস, লিফটওয়ালা লঞ্চ — বরিশাল যাওয়ার তিন রাস্তা জানেন তো?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/barishal-three-routes-plane-bus-launch.jpg')"><img loading="lazy" decoding="async" src="posts/photo/barishal-three-routes-plane-bus-launch.jpg" alt="প্লেন, বাস, লিফটওয়ালা লঞ্চ — বরিশাল যাওয়ার তিন রাস্তা জানেন তো?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">বাংলাদেশ</span><h3>প্লেন, বাস, লিফটওয়ালা লঞ্চ — বরিশাল যাওয়ার তিন রাস্তা জানেন তো?</h3><p class="excerpt">বরিশাল মানেই সারারাত লঞ্চ? মোটেও না! প্লেনে আকাশপথ, পদ্মা সেতু হয়ে বাসে মাত্র ৩–৪ ঘণ্টা, আর লিফটওয়ালা বিলাসবহুল লঞ্চ — বরিশাল যাওয়ার তিন রাস্তার গল্প শুনলে অবাক হবেন।</p><div class="full"><p>প্লেন, বাস, লিফটওয়ালা লঞ্চ — বরিশাল যাওয়ার তিন রাস্তা সত্যিই আছে! অনেকে এখনো ভাবে, বরিশাল মানেই সারারাত লঞ্চে ভেসে যাওয়া। কিন্তু বরিশাইল্লাদের ছোট করে দেখার দিন শেষ — আকাশ, সড়ক আর নদী, তিন পথই এখন খোলা।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। আজ বরিশাল নিয়ে একটু গর্বের গল্প হোক। যারা বরিশালকে দূরের কোনো জায়গা ভাবেন, তাদের জন্য এই লেখা — আর যারা বরিশালের মানুষ, তারা তো পড়তে পড়তেই হাসবেন।</p>
 <h4 style="margin:18px 0 8px">✈️ আকাশপথ: বরিশালে প্লেনও যায়!</h4>
@@ -1920,7 +1920,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="new-year-apk-scam-warning">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/new-year-apk-scam-warning.jpg')"><img src="posts/photo/new-year-apk-scam-warning.jpg" alt="নতুন বছরের শুভেচ্ছার আড়ালে APK ফাঁদ! পরিচিত নম্বর থেকে এলেও ইনস্টল করলেই সর্বনাশ?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/new-year-apk-scam-warning.jpg')"><img loading="lazy" decoding="async" src="posts/photo/new-year-apk-scam-warning.jpg" alt="নতুন বছরের শুভেচ্ছার আড়ালে APK ফাঁদ! পরিচিত নম্বর থেকে এলেও ইনস্টল করলেই সর্বনাশ?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">প্রযুক্তি টিপস</span><h3>নতুন বছরের শুভেচ্ছার আড়ালে APK ফাঁদ! পরিচিত নম্বর থেকে এলেও ইনস্টল করলেই সর্বনাশ?</h3><p class="excerpt">নতুন বছরের শুভেচ্ছা জানাতে গিয়ে একটা ফাইল ইনস্টল করলেন, আর তারপরেই ফোনের ছবি, ব্যক্তিগত তথ্য এমনকি ব্যাংকের টাকাও উধাও! ৩১ ডিসেম্বরের রাতে এমন ফাঁদেই পড়তে পারেন আপনিও — পরিচিত নম্বর থেকে এলেও সাবধান।</p><div class="full"><p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। নতুন বছর মানেই শুভেচ্ছা মেসেজের ছড়াছড়ি, আর ঠিক এই সুযোগটাই কাজে লাগায় প্রতারকেরা। আজকের লেখায় জানব, শুভেচ্ছার আড়ালে লুকানো APK ফাঁদ কীভাবে চিনবেন, আর ভুল করে ইনস্টল করে ফেললে তখন কী করবেন।</p>
 <h4 style="margin:18px 0 8px">ফাঁদটা আসলে কীভাবে পাতা হয়?</h4>
 <p>৩১ ডিসেম্বরের রাতে আপনার ফোনে আসতে পারে একটি মেসেজ, যেখানে লেখা থাকবে নতুন বছরের শুভেচ্ছা। সঙ্গে থাকবে একটি APK ফাইল — দেখে মনে হবে শুভেচ্ছা কার্ড বা মজার কোনো অ্যাপ। কিন্তু সাবধান! ভুল করেও এই ফাইলটি ইনস্টল করবেন না। কারণ APK ফাইলের আড়ালে লুকিয়ে থাকতে পারে বিপজ্জনক সফটওয়্যার, যা আপনার ফোনের ব্যক্তিগত তথ্য, ছবি, ভিডিও এমনকি ব্যাংকের তথ্যও চুরি করতে পারে।</p>
@@ -1939,7 +1939,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
 <article class="post-card" data-cat="ইসলামি" data-post="kukurer-lej-lojjahin-manush">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/kukurer-lej-lojjahin-manush.jpg')"><img src="posts/photo/kukurer-lej-lojjahin-manush.jpg" alt="কুকুরের লেজ সোজা হয় না! লজ্জাহীন মানুষকে হাজার বুঝিয়েও কেন লজ্জা দেওয়া যায় না?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/kukurer-lej-lojjahin-manush.jpg')"><img loading="lazy" decoding="async" src="posts/photo/kukurer-lej-lojjahin-manush.jpg" alt="কুকুরের লেজ সোজা হয় না! লজ্জাহীন মানুষকে হাজার বুঝিয়েও কেন লজ্জা দেওয়া যায় না?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি</span><h3>কুকুরের লেজ সোজা হয় না! লজ্জাহীন মানুষকে হাজার বুঝিয়েও কেন লজ্জা দেওয়া যায় না?</h3><p class="excerpt">কুকুরের লেজ যতই সোজা করার চেষ্টা করুন, ছাড়লেই আবার বাঁকা। লজ্জাহীন মানুষও ঠিক তেমন — হাজার বুঝিয়েও যার বিবেক জাগে না। মানুষ আসলে কখন বদলায়, এই প্রবাদটির গভীর শিক্ষা জানলে অনেক কষ্ট কমে যাবে।</p><div class="full"><p>কুকুরের লেজ কখনো সোজা হয় না — যতই টেনে ধরা হোক, ছেড়ে দিলেই তা আবার বাঁকা হয়ে যায়। এই পুরোনো প্রবাদটি শুধু প্রাণীর স্বভাবের কথা বলে না; এটি মানুষের চরিত্রের একটি কঠিন সত্যের দিকে ইশারা করে। যার ভেতরে লজ্জা বা হায়া নেই, তাকে বাইরে থেকে হাজারবার বুঝিয়েও লজ্জা দেওয়া যায় না। প্রশ্ন হলো, কেন যায় না? আর মানুষ সত্যিই বদলায় কখন?</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। আজ আমরা এই প্রবাদটির অর্থ নিয়ে একটু গভীরভাবে ভাবব — বিবেক, হায়া আর মানুষের বদলে যাওয়ার শর্ত নিয়ে।</p>
 <h4 style="margin:18px 0 8px">প্রবাদটি আসলে কী বলছে?</h4>
@@ -1961,7 +1961,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="প্রবাস জীবন" data-post="passport-renewal-abroad-right-time">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/passport-renewal-abroad-right-time.jpg')"><img src="posts/photo/passport-renewal-abroad-right-time.jpg" alt="পাসপোর্টের মেয়াদ শেষ হওয়ার আগেই সতর্ক হোন! প্রবাস থেকে নবায়নের সঠিক সময় কখন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/passport-renewal-abroad-right-time.jpg')"><img loading="lazy" decoding="async" src="posts/photo/passport-renewal-abroad-right-time.jpg" alt="পাসপোর্টের মেয়াদ শেষ হওয়ার আগেই সতর্ক হোন! প্রবাস থেকে নবায়নের সঠিক সময় কখন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">প্রবাস জীবন</span><h3>পাসপোর্টের মেয়াদ শেষ হওয়ার আগেই সতর্ক হোন! প্রবাস থেকে নবায়নের সঠিক সময় কখন?</h3><p class="excerpt">প্রবাসে পাসপোর্টের মেয়াদ শেষ মানেই Iqama, ছুটি আর দেশে যাওয়া — সবকিছুতে টান। মেয়াদ শেষ হওয়ার কত আগে নবায়ন শুরু করবেন, কোন কাগজ লাগবে, আর কোন ভুলে বিপদে পড়বেন — প্রবাস জীবনের বাস্তব অভিজ্ঞতা থেকে জেনে নিন।</p><div class="full"><p>প্রবাসে থাকা অনেক ভাইয়ের একটা ভুল খুব চেনা — পাসপোর্টের মেয়াদ শেষ হওয়ার তারিখটা মনে থাকে না। তারপর হঠাৎ ছুটির টিকিট কাটতে গিয়ে, Iqama নবায়নের সময়, কিংবা দেশে যাওয়ার ঠিক আগে দেখা যায় পাসপোর্টের মেয়াদ শেষ, অথবা মাত্র কয়েক মাস বাকি। তখন দৌড়াদৌড়ি, দুশ্চিন্তা, আর কখনো কখনো ছুটিটাই বাতিল। তাই প্রশ্নটা খুব জরুরি: পাসপোর্টের মেয়াদ শেষ হওয়ার আগেই সতর্ক হতে হবে, কিন্তু প্রবাস থেকে নবায়নের সঠিক সময়টা আসলে কখন?</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। আজ প্রবাস জীবনের এই বাস্তব সমস্যাটা নিয়েই কথা বলব — কখন নবায়ন শুরু করবেন, কী কী লাগবে, আর কোন ভুলগুলো এড়িয়ে চলবেন।</p>
 <h4 style="margin:18px 0 8px">সঠিক সময়: মেয়াদ শেষের অন্তত ৬ মাস আগে</h4>
@@ -1982,7 +1982,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="ইসলামি গল্প" data-post="chacha-selim-khejur-gach-rizik">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/chacha-selim-khejur-gach-rizik.jpg')"><img src="posts/photo/chacha-selim-khejur-gach-rizik.jpg" alt="চোরের জন্য মই রেখে দিতেন চাচা সেলিম! তালা দেওয়া প্রতিবেশীর শেষে কী হলো?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/chacha-selim-khejur-gach-rizik.jpg')"><img loading="lazy" decoding="async" src="posts/photo/chacha-selim-khejur-gach-rizik.jpg" alt="চোরের জন্য মই রেখে দিতেন চাচা সেলিম! তালা দেওয়া প্রতিবেশীর শেষে কী হলো?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি গল্প</span><h3>চোরের জন্য মই রেখে দিতেন চাচা সেলিম! তালা দেওয়া প্রতিবেশীর শেষে কী হলো?</h3><p class="excerpt">গ্রামের সেরা খেজুর গাছটা ছিল চাচা সেলিমের। দরজা খোলা, চোরের জন্য মই পর্যন্ত রেখে দিতেন তিনি। আর প্রতিবেশী ফারাস গাছে জাল, দরজায় তালা। শেষে কার খেজুর রইল, আর কার সব ঝরে গেল — এই গল্পটা রিজিক নিয়ে আপনার ভাবনাই বদলে দেবে।</p><div class="full"><p>— চাচা, আপনার গাছের খেজুর তো সবাই খেয়ে নিচ্ছে!</p>
 <p>— খাক। ওদেরও তো খিদে পায়।</p>
 <p>এই একটা কথাতেই লুকিয়ে আছে পুরো গল্পটা। চোরের জন্য মই রেখে দিতেন চাচা সেলিম, দরজাটা রাখতেন খোলা। আর পাশের বাড়ির ফারাস? গাছে জাল, দরজায় তালা। শেষে কী হলো দুজনের — সেটাই আজ শুনুন।</p>
@@ -2016,7 +2016,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="ইসলামি গল্প" data-post="jeler-tanke-catfish-jiboner-shikkha">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/jeler-tanke-catfish-jiboner-shikkha.jpg')"><img src="posts/photo/jeler-tanke-catfish-jiboner-shikkha.jpg" alt="ট্যাঙ্কে ইচ্ছে করে শত্রু ছেড়েছিলেন জেলে! সেই শত্রুই মাছগুলোকে বাঁচিয়ে রাখত" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/jeler-tanke-catfish-jiboner-shikkha.jpg')"><img loading="lazy" decoding="async" src="posts/photo/jeler-tanke-catfish-jiboner-shikkha.jpg" alt="ট্যাঙ্কে ইচ্ছে করে শত্রু ছেড়েছিলেন জেলে! সেই শত্রুই মাছগুলোকে বাঁচিয়ে রাখত" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি গল্প</span><h3>ট্যাঙ্কে ইচ্ছে করে শত্রু ছেড়েছিলেন জেলে! সেই শত্রুই মাছগুলোকে বাঁচিয়ে রাখত</h3><p class="excerpt">একজন জেলে নিজের মাছের ট্যাঙ্কে ইচ্ছে করে একটি শত্রু ছেড়ে দিয়েছিলেন — একটি শিকারি ক্যাটফিশ। কারণ সেই শত্রুই মাছগুলোকে বাঁচিয়ে রাখত। আপনার জীবনেও হয়তো এমন একটি ক্যাটফিশ আছে, যে মারতে নয়, বাঁচিয়ে রাখতে এসেছে।</p><div class="full"><p>একজন জেলে নিজের মাছের ট্যাঙ্কে ইচ্ছে করে একটি শত্রু ছেড়ে দিয়েছিলেন। শুনতে অবাক লাগলেও, সেই শত্রুই ছিল মাছগুলোর বেঁচে থাকার রহস্য। গল্পটা ছোট, কিন্তু এর শিক্ষাটা আমাদের প্রত্যেকের জীবনের সঙ্গে মিলে যায়।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। প্রযুক্তি, তথ্য ও জীবনযাপনের গল্পের আজকের লেখায় থাকছে এক জেলের ট্যাঙ্কের গল্প, আর সেই গল্প থেকে নেওয়া জীবনের বড় এক শিক্ষা।</p>
 <h4 style="margin:18px 0 8px">অর্ধেক মাছ পথেই মারা যেত</h4>
@@ -2046,7 +2046,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="বাংলাদেশ" data-post="bangladesh-t129-atak-attack-helicopter">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/bangladesh-t129-atak-attack-helicopter.jpg')"><img src="posts/photo/bangladesh-t129-atak-attack-helicopter.jpg" alt="পাইলট মাথা ঘোরালেই কামান ঘুরবে! বাংলাদেশে আসছে ৬টি T129 ATAK অ্যাটাক হেলিকপ্টার" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/bangladesh-t129-atak-attack-helicopter.jpg')"><img loading="lazy" decoding="async" src="posts/photo/bangladesh-t129-atak-attack-helicopter.jpg" alt="পাইলট মাথা ঘোরালেই কামান ঘুরবে! বাংলাদেশে আসছে ৬টি T129 ATAK অ্যাটাক হেলিকপ্টার" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">বাংলাদেশ</span><h3>পাইলট মাথা ঘোরালেই কামান ঘুরবে! বাংলাদেশে আসছে ৬টি T129 ATAK অ্যাটাক হেলিকপ্টার</h3><p class="excerpt">পাইলট শুধু মাথা ঘোরাবেন, আর হেলিকপ্টারের কামান নিজে নিজেই ঘুরে যাবে সেদিকে! তুরস্কের সঙ্গে চুক্তি সই হয়ে গেছে — বাংলাদেশ বিমান বাহিনীতে আসছে ৬টি T129 ATAK অ্যাটাক হেলিকপ্টার। কী আছে এই হেলিকপ্টারে, জেনে নিন।</p><div class="full"><p>পাইলট শুধু মাথাটা ঘোরাবেন, আর কামান নিজে নিজেই ঘুরে যাবে সেদিকে — শুনতে সিনেমার দৃশ্যের মতো লাগলেও এটা এখন বাংলাদেশের আকাশের বাস্তবতা হতে যাচ্ছে। তুরস্কের সঙ্গে চুক্তি সই হয়ে গেছে, বাংলাদেশ বিমান বাহিনীতে আসছে অ্যাটাক হেলিকপ্টার T129 ATAK। মোট ৬টি হেলিকপ্টার আসবে, আর সরবরাহ শুরু হওয়ার কথা ২০২৭ সাল থেকে।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। প্রযুক্তি, তথ্য ও জীবনযাপনের গল্পের আজকের লেখায় থাকছে বাংলাদেশের আকাশে নতুন অধ্যায়ের এই খবর — কেন এই হেলিকপ্টার এত আলোচনায়, আর যুদ্ধবিমান থাকতে আবার হেলিকপ্টার কেন দরকার।</p>
 <h4 style="margin:18px 0 8px">চুক্তি সই, আসছে ৬টি হেলিকপ্টার</h4>
@@ -2082,7 +2082,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="ইসলামি" data-post="taka-dilei-bhalo-family-spending-sawab">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/taka-dilei-bhalo-family-spending-sawab.jpg')"><img src="posts/photo/taka-dilei-bhalo-family-spending-sawab.jpg" alt="টাকা দিতে পারলেই ভালো, না পারলেই খারাপ? পরিবারের জন্য খরচের সওয়াব সবচেয়ে বেশি কেন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/taka-dilei-bhalo-family-spending-sawab.jpg')"><img loading="lazy" decoding="async" src="posts/photo/taka-dilei-bhalo-family-spending-sawab.jpg" alt="টাকা দিতে পারলেই ভালো, না পারলেই খারাপ? পরিবারের জন্য খরচের সওয়াব সবচেয়ে বেশি কেন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি</span><h3>টাকা দিতে পারলেই ভালো, না পারলেই খারাপ? পরিবারের জন্য খরচের সওয়াব সবচেয়ে বেশি কেন?</h3><p class="excerpt">বাবা-মাকে টাকা দিতে পারলে ভালো ছেলে, স্ত্রীকে দিতে পারলে ভালো স্বামী, সন্তানকে দিতে পারলে ভালো বাবা — আর দিতে না পারলেই খারাপ? এই কষ্টের কথার পাশাপাশি জানুন, পরিবারের জন্য খরচের সওয়াব কেন সবচেয়ে বেশি।</p><div class="full"><p>টাকা দিতে পারলেই ভালো, আর দিতে না পারলেই খারাপ — একজন মানুষের জীবনে এর চেয়ে কষ্টের কথা আর কী হতে পারে? বাবা-মার হাতে টাকা তুলে দিতে পারলে সে ভালো ছেলে। স্ত্রীর হাতে টাকা দিতে পারলে সে সবচেয়ে ভালো স্বামী। ছেলে-মেয়ের হাতে টাকা দিতে পারলে সে ভালো বাবা। কিন্তু যেদিন টাকা দিতে পারবে না, সেদিন সেই একই মানুষগুলোর কাছে সে হয়ে যাবে সবচেয়ে খারাপ মানুষ। তাহলে কি মানুষের ভালো-মন্দের মাপকাঠি শুধু টাকা? আর পরিবারের জন্য এই খরচের মূল্য আল্লাহর কাছে কতটা — সওয়াবের দিক থেকে তা কেন সবচেয়ে বেশি?</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম। প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প নিয়ে আজকের লেখাটা একটু অন্যরকম — এটা সেই সব মানুষের মনের কথা, যারা প্রতিদিন পরিবারের মুখে হাসি ফোটাতে নিজের কষ্ট চেপে রাখে।</p>
 <h4 style="margin:18px 0 8px">টাকা দিতে পারলেই ভালো ছেলে, ভালো স্বামী, ভালো বাবা</h4>
@@ -2109,7 +2109,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="শিক্ষা" data-post="upabritti-taka-december-2026">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/upabritti-taka-december-2026.jpg')"><img src="posts/photo/upabritti-taka-december-2026.jpg" alt="কাল ৩০ ডিসেম্বর উপবৃত্তির টাকা দেওয়া শুরু! কোন শ্রেণিতে কত টাকা পাবেন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/upabritti-taka-december-2026.jpg')"><img loading="lazy" decoding="async" src="posts/photo/upabritti-taka-december-2026.jpg" alt="কাল ৩০ ডিসেম্বর উপবৃত্তির টাকা দেওয়া শুরু! কোন শ্রেণিতে কত টাকা পাবেন?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">শিক্ষা</span><h3>কাল ৩০ ডিসেম্বর উপবৃত্তির টাকা দেওয়া শুরু! কোন শ্রেণিতে কত টাকা পাবেন?</h3><p class="excerpt">কাল ৩০ ডিসেম্বর সকাল সাড়ে ৯টা থেকে উপবৃত্তির টাকা দেওয়া শুরু হচ্ছে। ষষ্ঠ শ্রেণি থেকে স্নাতক (পাস) ও ফাজিল পর্যন্ত কোন শ্রেণিতে কত টাকা পাবেন, টাকা কীভাবে আসবে — সব হিসাব একসঙ্গে জানুন।</p><div class="full"><p>কাল ৩০ ডিসেম্বর উপবৃত্তির টাকা দেওয়া শুরু হচ্ছে — এই খবরটা শুনেই অনেক শিক্ষার্থী আর অভিভাবকের মনে একটাই প্রশ্ন, কোন শ্রেণিতে কত টাকা পাবেন? কারো সন্তান ষষ্ঠ শ্রেণিতে, কারো মেয়ে একাদশে, আবার কেউ স্নাতক (পাস) বা ফাজিলে পড়ছেন। সবার অঙ্ক এক নয়, তাই হিসাবটা পরিষ্কার করে জানা খুব জরুরি।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">কবে থেকে, কতজন শিক্ষার্থী টাকা পাবেন?</h4>
@@ -2137,7 +2137,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="প্রবাস জীবন" data-post="expatriate-salary-saving-tips">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/expatriate-salary-saving-tips.jpg')"><img src="posts/photo/expatriate-salary-saving-tips.jpg" alt="সৌদিতে বেতন পেয়েই টাকা শেষ? প্রবাসে মাসের খরচ বাঁচানোর ৭টি বাস্তব উপায়" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/expatriate-salary-saving-tips.jpg')"><img loading="lazy" decoding="async" src="posts/photo/expatriate-salary-saving-tips.jpg" alt="সৌদিতে বেতন পেয়েই টাকা শেষ? প্রবাসে মাসের খরচ বাঁচানোর ৭টি বাস্তব উপায়" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">প্রবাস জীবন</span><h3>সৌদিতে বেতন পেয়েই টাকা শেষ? প্রবাসে মাসের খরচ বাঁচানোর ৭টি বাস্তব উপায়</h3><p class="excerpt">বেতন হাতে পাওয়ার কয়েক দিনের মধ্যেই টাকা শেষ হয়ে যায়? সৌদিতে প্রবাস জীবনে মাসের খরচ বাঁচানোর ৭টি বাস্তব উপায় জানুন — বাজেট, খাবার, রেমিট্যান্স আর ছোট খরচের হিসাবসহ।</p><div class="full"><p>সৌদিতে বেতন পেয়েই টাকা শেষ হয়ে যাওয়ার অনুভূতিটা অনেক প্রবাসীরই চেনা। বেতন হাতে পাওয়ার প্রথম সপ্তাহে মনে হয় সব ঠিক আছে, কিন্তু মাসের মাঝামাঝি এলেই হিসাব মেলে না — রুম ভাড়া, খাবার, দেশে টাকা পাঠানো, মোবাইল রিচার্জ আর ছোট ছোট খরচ মিলে টাকা যেন হাওয়ায় উড়ে যায়। অথচ একটু পরিকল্পনা থাকলেই প্রবাসে মাসের খরচ বাঁচানো সম্ভব, নিজেকে কষ্ট না দিয়েই।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">বেতন পেয়েই টাকা শেষ হয় কেন?</h4>
@@ -2175,7 +2175,7 @@ html.splash-show #splash528{display:flex}
     </article>
 
         <article class="post-card" data-cat="ইসলামি" data-post="islamic-morning-amal-routine">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/islamic-morning-amal-routine.jpg')"><img src="posts/photo/islamic-morning-amal-routine.jpg" alt="ফজরের পর মাত্র ১০ মিনিটের সকালের আমল: সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/islamic-morning-amal-routine.jpg')"><img loading="lazy" decoding="async" src="posts/photo/islamic-morning-amal-routine.jpg" alt="ফজরের পর মাত্র ১০ মিনিটের সকালের আমল: সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি</span><h3>ফজরের পর মাত্র ১০ মিনিটের সকালের আমল: সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন</h3><p class="excerpt">আয়াতুল কুরসি, তিন কুল, সাইয়্যিদুল ইস্তিগফার আর ছোট কয়েকটি দোয়া — ফজরের পর মাত্র ১০ মিনিটের এই সকালের আমলেই সারাদিন আল্লাহর হেফাজতে থাকার সহজ রুটিন।</p><div class="full"><p>ফজরের নামাজ শেষ করেই ফোন হাতে নেওয়ার আগে মাত্র ১০ মিনিট যদি সকালের আমলে দেওয়া যায়, পুরো দিনের শুরুটাই বদলে যেতে পারে। আয়াতুল কুরসি, তিন কুল, সাইয়্যিদুল ইস্তিগফার আর কয়েকটি ছোট দোয়া — এই সহজ রুটিনটাই সারাদিন আল্লাহর হেফাজত, ক্ষমা আর বরকতের আশায় দিন শুরু করার সুন্দর উপায়।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">সকালের আমল কেন এত গুরুত্বপূর্ণ?</h4>
@@ -2249,7 +2249,7 @@ html.splash-show #splash528{display:flex}
       </div></article>
 
     <article class="post-card" data-cat="ইসলামি" data-post="ai-fitna-free-price-warning">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/ai-fitna-free-price-warning.jpg')"><img src="posts/photo/ai-fitna-free-price-warning.jpg" alt="ফ্রি AI-এর আসল দাম কী? চিন্তা আর গোপন কথা হারানোর আগেই সতর্ক হোন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/ai-fitna-free-price-warning.jpg')"><img loading="lazy" decoding="async" src="posts/photo/ai-fitna-free-price-warning.jpg" alt="ফ্রি AI-এর আসল দাম কী? চিন্তা আর গোপন কথা হারানোর আগেই সতর্ক হোন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">ইসলামি</span><h3>ফ্রি AI-এর আসল দাম কী? চিন্তা আর গোপন কথা হারানোর আগেই সতর্ক হোন</h3><p class="excerpt">হাজার কোটি টাকার AI ফ্রি কেন? GPS আর Calculator-এর মতোই AI কি ধীরে ধীরে আমাদের চিন্তাশক্তি আর গোপন কথা কেড়ে নিচ্ছে — সতর্ক হোন এখনই।</p><div class="full"><p>হাজার হাজার কোটি টাকা খরচ করে তৈরি AI আমাদের হাতে একদম ফ্রি কেন? ফ্রি AI-এর আসল দামটা কি টাকা নয় — আমাদের চিন্তা, মনোযোগ আর গোপন কথা? এই প্রশ্নটাই ভিডিওতে তোলা হয়েছে, আর সেখান থেকেই এসেছে সতর্কবার্তা: AI-কে টুল হিসেবে ব্যবহার করুন, কিন্তু নিজের বুদ্ধি আর গোপন কথা তার হাতে তুলে দেবেন না।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">ফ্রি AI-এর আসল দাম কী?</h4>
@@ -2294,7 +2294,7 @@ html.splash-show #splash528{display:flex}
       </div></article>
 
         <article class="post-card" data-cat="বাংলাদেশ" data-post="dakshin-gabbariya-green-saplings">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/dakshin-gabbariya-green-saplings.jpg')"><img src="posts/photo/dakshin-gabbariya-green-saplings.jpg" alt="চারা লাগিয়েই শেষ নয়! যত্নে বড় হচ্ছে দক্ষিণ গাব্বাড়ীয়ার সবুজ স্বপ্ন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/dakshin-gabbariya-green-saplings.jpg')"><img loading="lazy" decoding="async" src="posts/photo/dakshin-gabbariya-green-saplings.jpg" alt="চারা লাগিয়েই শেষ নয়! যত্নে বড় হচ্ছে দক্ষিণ গাব্বাড়ীয়ার সবুজ স্বপ্ন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">বাংলাদেশ</span><h3>চারা লাগিয়েই শেষ নয়! যত্নে বড় হচ্ছে দক্ষিণ গাব্বাড়ীয়ার সবুজ স্বপ্ন</h3><p class="excerpt">আগে লাগানো চারাগুলো নিয়মিত যত্নে আজ বড় হয়ে উঠেছে। দক্ষিণ গাব্বাড়ীয়া ওয়েলফেয়ার অ্যাসোসিয়েশনের এই সবুজ উদ্যোগই প্রমাণ করে — ভালো কাজ টেকে যত্ন আর ধারাবাহিকতায়।</p><div class="full"><p>চারা লাগিয়েই শেষ নয় — আসল কাজটা শুরু হয় তার পরেই। আমাদের এলাকার সামাজিক প্রতিষ্ঠান <strong>দক্ষিণ গাব্বাড়ীয়া ওয়েলফেয়ার অ্যাসোসিয়েশন</strong>-এর লাগানো চারাগুলো নিয়মিত যত্নে আজ বড় হয়ে উঠেছে, আর সেই সবুজ দৃশ্যই বলে দিচ্ছে, যত্নে বড় হচ্ছে দক্ষিণ গাব্বাড়ীয়ার সবুজ স্বপ্ন। 🌱</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">সবুজের ছোঁয়ায় বদলে যাচ্ছে চারপাশ</h4>
@@ -2313,7 +2313,7 @@ html.splash-show #splash528{display:flex}
       </div></article>
 
     <article class="post-card" data-cat="প্রবাস জীবন" data-post="saudi-iqama-qiwa-december-2026-deadline">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/saudi-iqama-qiwa-december-2026-deadline.jpg')"><img src="posts/photo/saudi-iqama-qiwa-december-2026-deadline.jpg" alt="৩১ ডিসেম্বরের পর সৌদিতে আপনার Iqama আর Qiwa-র অবস্থা কী হবে? ছাড় পাবেন, নাকি কাফালা/ফাইনাল এক্সিটের পথে যেতে হবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/saudi-iqama-qiwa-december-2026-deadline.jpg')"><img loading="lazy" decoding="async" src="posts/photo/saudi-iqama-qiwa-december-2026-deadline.jpg" alt="৩১ ডিসেম্বরের পর সৌদিতে আপনার Iqama আর Qiwa-র অবস্থা কী হবে? ছাড় পাবেন, নাকি কাফালা/ফাইনাল এক্সিটের পথে যেতে হবে?" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">প্রবাস জীবন</span><h3>৩১ ডিসেম্বরের পর সৌদিতে আপনার Iqama আর Qiwa-র অবস্থা কী হবে? ছাড় পাবেন, নাকি কাফালা/ফাইনাল এক্সিটের পথে যেতে হবে?</h3><p class="excerpt">৩১ ডিসেম্বর ২০২৬ পেরোলেই সিদ্ধান্তের সময় শেষ। Iqama ২৯ জুন ২০২৭ বা তার পর পর্যন্ত বৈধ হলেই ছাড়, না হলে কাফালা অথবা ফাইনাল এক্সিট — Absher আর Qiwa মিলিয়ে এখনই অবস্থা দেখুন।</p><div class="full"><p>সৌদি আরবে থাকা অনেক প্রবাসীর জন্য ৩১ ডিসেম্বর ২০২৬ শুধু বছরের শেষ দিন নয় — এটা সিদ্ধান্ত নেওয়ার শেষ সময়। এই তারিখ পেরিয়ে গেলে আপনার Iqama আর Qiwa-র অবস্থা অনুযায়ী হয় আপনি ছাড়ের মধ্যে থাকবেন, নয়তো কাফালা অথবা ফাইনাল এক্সিট — এই দুই পথের একটায় যেতে হবে। তাই শেষ মুহূর্তে না ছুটে এখনই নিজের অবস্থাটা পরিষ্কার করে নিন।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">৩১ ডিসেম্বর ২০২৬ পেরোলেই সিদ্ধান্তের সময় শেষ</h4>
@@ -2336,7 +2336,7 @@ html.splash-show #splash528{display:flex}
       </div></article>
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="phone-lost-accounts-protect">
-      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/phone-lost-accounts-protect.jpg')"><img src="posts/photo/phone-lost-accounts-protect.jpg" alt="ফোন হারালে WhatsApp, Facebook আর ব্যাংক অ্যাকাউন্ট বাঁচাবেন কীভাবে? প্রথম ৩০ মিনিটে যা করবেন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+      <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/phone-lost-accounts-protect.jpg')"><img loading="lazy" decoding="async" src="posts/photo/phone-lost-accounts-protect.jpg" alt="ফোন হারালে WhatsApp, Facebook আর ব্যাংক অ্যাকাউন্ট বাঁচাবেন কীভাবে? প্রথম ৩০ মিনিটে যা করবেন" style="width:100%;height:100%;object-fit:contain;display:block"></div>
       <div class="post-body"><span class="cat-badge">প্রযুক্তি টিপস</span><h3>ফোন হারালে WhatsApp, Facebook আর ব্যাংক অ্যাকাউন্ট বাঁচাবেন কীভাবে? প্রথম ৩০ মিনিটে যা করবেন</h3><p class="excerpt">ফোন হারালে প্রথম ৩০ মিনিটে ফোন লক, SIM বন্ধ, ব্যাংকে জানানো, WhatsApp আবার রেজিস্টার আর Facebook লগআউট — এই পাঁচ কাজেই অ্যাকাউন্ট বাঁচবে।</p><div class="full"><p>ফোন হারালে শুধু ফোনটাই যায় না — WhatsApp, Facebook আর ব্যাংক অ্যাকাউন্টও অন্যের হাতে চলে যেতে পারে। তাই প্রথম ৩০ মিনিটে ঠিক কাজগুলো করলেই বড় ক্ষতি থেকে বাঁচা যায়।</p>
 <p>আসসালামু আলাইকুম প্রিয় পাঠক, Tamim 528 World-এ আপনাকে স্বাগতম।</p>
 <h4 style="margin:18px 0 8px">প্রথম ৫ মিনিট: ফোনটা লক করুন</h4>
@@ -2361,7 +2361,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রবাস জীবন" data-post="makkah-sick-expatriate-help">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/makkah-sick-expatriate-help.jpg')">
-        <img src="posts/photo/makkah-sick-expatriate-help.jpg" alt="মক্কায় অসুস্থ প্রবাসীদের জন্য আর্থিক সহায়তা! কারা পাবেন, কোথায় যেতে হবে?" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/makkah-sick-expatriate-help.jpg" alt="মক্কায় অসুস্থ প্রবাসীদের জন্য আর্থিক সহায়তা! কারা পাবেন, কোথায় যেতে হবে?" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রবাস জীবন</span>
@@ -2391,7 +2391,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="ইসলামি" data-post="islamic-wife-peace">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/islamic-wife-peace.jpg')">
-        <img src="posts/photo/islamic-wife-peace.jpg" alt="স্ত্রী হচ্ছে শান্তি, স্ত্রী হচ্ছে ভালোবাসা" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/islamic-wife-peace.jpg" alt="স্ত্রী হচ্ছে শান্তি, স্ত্রী হচ্ছে ভালোবাসা" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">ইসলামি</span>
@@ -2423,7 +2423,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="ইসলামি" data-post="islamic-sabr-shukr">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/islamic-sabr-shukr.jpg')">
-        <img src="posts/photo/islamic-sabr-shukr.jpg" alt="স্ত্রীর সবর, স্বামীর শুকর — দুজনেই জান্নাতের পথে" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/islamic-sabr-shukr.jpg" alt="স্ত্রীর সবর, স্বামীর শুকর — দুজনেই জান্নাতের পথে" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">ইসলামি</span>
@@ -2451,7 +2451,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="বাংলাদেশ" data-post="padma-bridge-loan-cost">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/padma-bridge-loan-cost.jpg')">
-        <img src="posts/photo/padma-bridge-loan-cost.jpg" alt="পদ্মা সেতু: গর্বের সেতু, নাকি ঋণের বোঝা? হিসাবটা জেনে নিন" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/padma-bridge-loan-cost.jpg" alt="পদ্মা সেতু: গর্বের সেতু, নাকি ঋণের বোঝা? হিসাবটা জেনে নিন" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">বাংলাদেশ</span>
@@ -2484,7 +2484,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="Excel টিপস" data-post="excel-countif-attendance">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/excel-countif-attendance.jpg')">
-        <img src="posts/photo/excel-countif-attendance.jpg" alt="Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/excel-countif-attendance.jpg" alt="Excel-এ COUNTIF দিয়ে এক ক্লিকে হাজিরা গণনা করবেন কীভাবে?" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">Excel টিপস</span>
@@ -2516,7 +2516,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="সরকারি সেবা" data-post="birth-registration-verify-correction">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/birth-registration-verify-correction.jpg')">
-        <img src="posts/photo/birth-registration-verify-correction.jpg" alt="জন্ম নিবন্ধন অনলাইনে যাচাই করবেন কীভাবে? ভুল থাকলে সংশোধনের সহজ উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/birth-registration-verify-correction.jpg" alt="জন্ম নিবন্ধন অনলাইনে যাচাই করবেন কীভাবে? ভুল থাকলে সংশোধনের সহজ উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">সরকারি সেবা</span>
@@ -2546,7 +2546,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="বাংলাদেশ" data-post="barishal-six-districts">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/barishal-six-districts.jpg')">
-        <img src="posts/photo/barishal-six-districts.jpg" alt="ছয় জেলা, ছয় নাম — মোরা সবাই বরিশাইল্যা" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/barishal-six-districts.jpg" alt="ছয় জেলা, ছয় নাম — মোরা সবাই বরিশাইল্যা" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">বাংলাদেশ</span>
@@ -2580,7 +2580,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="শিক্ষা" data-post="31-crore-books-bangladesh">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/31-crore-books-bangladesh.jpg')">
-        <img src="posts/photo/31-crore-books-bangladesh.jpg" alt="৩১ কোটি বই, সবই দেশে ছাপা — “মেড ইন বাংলাদেশ”" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/31-crore-books-bangladesh.jpg" alt="৩১ কোটি বই, সবই দেশে ছাপা — “মেড ইন বাংলাদেশ”" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">শিক্ষা</span>
@@ -2624,7 +2624,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="ai-fake-video-check">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/ai-fake-video-check.jpg')">
-        <img src="posts/photo/ai-fake-video-check.jpg" alt="AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায়: শেয়ার করার আগে যাচাই করুন" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/ai-fake-video-check.jpg" alt="AI দিয়ে বানানো ভুয়া ভিডিও চেনার সহজ উপায়: শেয়ার করার আগে যাচাই করুন" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রযুক্তি টিপস</span>
@@ -2659,7 +2659,7 @@ html.splash-show #splash528{display:flex}
     </article>
     <article class="post-card" data-cat="ব্যাংক" data-post="bkash-wrong-number">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/bkash-wrong-number.jpg')">
-        <img src="posts/photo/bkash-wrong-number.jpg" alt="বিকাশে ভুল নম্বরে টাকা পাঠালে কী করবেন? ফেরত পাওয়ার সঠিক উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/bkash-wrong-number.jpg" alt="বিকাশে ভুল নম্বরে টাকা পাঠালে কী করবেন? ফেরত পাওয়ার সঠিক উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">ব্যাংক</span>
@@ -2693,7 +2693,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রবাস জীবন" data-post="remittance-mistakes">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/remittance-mistakes.jpg')">
-        <img src="posts/photo/remittance-mistakes.jpg" alt="বিদেশ থেকে দেশে টাকা পাঠানোর সময় যেসব ভুলে টাকা আটকে যায়" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/remittance-mistakes.jpg" alt="বিদেশ থেকে দেশে টাকা পাঠানোর সময় যেসব ভুলে টাকা আটকে যায়" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রবাস জীবন</span>
@@ -2733,7 +2733,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="mobile-battery-tips">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/mobile-battery-tips.jpg')">
-        <img src="posts/photo/mobile-battery-tips.jpg" alt="মোবাইলের ব্যাটারি বেশি সময় ধরে রাখার ১০টি সহজ উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/mobile-battery-tips.jpg" alt="মোবাইলের ব্যাটারি বেশি সময় ধরে রাখার ১০টি সহজ উপায়" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রযুক্তি টিপস</span>
@@ -2774,7 +2774,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="online-safety-tips">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/online-safety-tips.jpg')">
-        <img src="posts/photo/online-safety-tips.jpg" alt="অনলাইনে নিরাপদ থাকার ১০টি গুরুত্বপূর্ণ নিয়ম — যেগুলো সবার জানা উচিত" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/online-safety-tips.jpg" alt="অনলাইনে নিরাপদ থাকার ১০টি গুরুত্বপূর্ণ নিয়ম — যেগুলো সবার জানা উচিত" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রযুক্তি টিপস</span>
@@ -2847,7 +2847,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="phone-camera-tips">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/phone-camera-tips.jpg')">
-        <img src="posts/photo/phone-camera-tips.jpg" alt="ফোনের ক্যামেরায় ভালো ছবি তোলার ৭টি সহজ টিপস" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/phone-camera-tips.jpg" alt="ফোনের ক্যামেরায় ভালো ছবি তোলার ৭টি সহজ টিপস" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রযুক্তি টিপস</span>
@@ -2902,7 +2902,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="প্রযুক্তি টিপস" data-post="hum-to-search">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/hum-to-search.jpg')">
-        <img src="posts/photo/hum-to-search.jpg" alt="গানের নাম জানেন না? শুধু সুরটা গুনগুন করুন, Google খুঁজে দেবে গানের নাম!" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/hum-to-search.jpg" alt="গানের নাম জানেন না? শুধু সুরটা গুনগুন করুন, Google খুঁজে দেবে গানের নাম!" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">প্রযুক্তি টিপস</span>
@@ -2944,7 +2944,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="সরকারি সেবা" data-post="nid-reissue">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/nid-reissue.jpg')">
-        <img src="posts/photo/nid-reissue.jpg" alt="NID কার্ড রিইস্যু" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/nid-reissue.jpg" alt="NID কার্ড রিইস্যু" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">সরকারি সেবা</span>
@@ -3005,7 +3005,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="Excel টিপস" data-post="excel-shortcuts">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/excel-shortcuts.jpg')">
-        <img src="posts/photo/excel-shortcuts.jpg" alt="Excel শর্টকাট" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/excel-shortcuts.jpg" alt="Excel শর্টকাট" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">Excel টিপস</span>
@@ -3028,7 +3028,7 @@ html.splash-show #splash528{display:flex}
 
     <article class="post-card" data-cat="ব্যাংক" data-post="bkash-notice">
       <div class="cover" style="padding:0;min-height:0;--thumb:url('posts/photo/bkash-notice.jpg')">
-        <img src="posts/photo/bkash-notice.jpg" alt="বিকাশ অ্যাপে ব্যাংকিং সেবা সাময়িকভাবে স্থগিত" style="width:100%;height:100%;object-fit:contain;display:block">
+        <img loading="lazy" decoding="async" src="posts/photo/bkash-notice.jpg" alt="বিকাশ অ্যাপে ব্যাংকিং সেবা সাময়িকভাবে স্থগিত" style="width:100%;height:100%;object-fit:contain;display:block">
       </div>
       <div class="post-body">
         <span class="cat-badge">ব্যাংক</span>
@@ -3053,7 +3053,7 @@ html.splash-show #splash528{display:flex}
   <footer>
     <div>© ২০২৩ - <span id="yr">২০২৬</span> TAMIM 528 World। সর্বস্বত্ব সংরক্ষিত।</div>
     <!-- blog-visitor-20261230 -->
-    <div class="blog-visitor-bar"><div class="visitor-stats" data-visitor-stats data-visitor-namespace="mdtamim528-blog-visitors" data-visitor-prefix="tamim-blog" data-visitor-format="blog">👥 আজকের visitor: … · 🟢 Online: … · 🌍 মোট visitor: …</div></div>
+    <div class="blog-visitor-bar"><div class="visitor-stats" data-visitor-stats data-visitor-namespace="mdtamim528-blog-visitors" data-visitor-prefix="tamim-blog" data-visitor-format="blog">👥 আজ … · 🟢 Online … · 🌍 মোট …</div></div>
   </footer>
 </div>
 
@@ -3577,6 +3577,9 @@ body.ai-popup-open{overflow:hidden!important}
   var box=document.querySelector('.search');
   if(!box)return;
   box.value=q;
+  var head=document.querySelector('.menu-bar'),tog=document.getElementById('searchToggle');
+  if(head)head.classList.add('searching');
+  if(tog){tog.textContent='✕';tog.setAttribute('aria-expanded','true');}
   box.dispatchEvent(new Event('input',{bubbles:true}));
 }catch(e){}})();
 </script>
