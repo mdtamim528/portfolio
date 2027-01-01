@@ -425,6 +425,7 @@ function drawLaunch(cx,cy){
 function drawMinimap(){
  var mw=300,mh=340;
  mmx.clearRect(0,0,mw,mh);
+ mmx.fillStyle="#173d2e";mmx.fillRect(0,0,mw,mh);
  var lats=ROUTE.map(function(r){return r.lat}),lons=ROUTE.map(function(r){return r.lon});
  var minLa=Math.min.apply(0,lats),maxLa=Math.max.apply(0,lats);
  var minLo=Math.min.apply(0,lons),maxLo=Math.max.apply(0,lons);
@@ -434,6 +435,14 @@ function drawMinimap(){
  ROUTE.forEach(function(r,i){var p=P(r.lat,r.lon);i?mmx.lineTo(p[0],p[1]):mmx.moveTo(p[0],p[1])});
  mmx.stroke();
  mmx.strokeStyle="rgba(255,255,255,.75)";mmx.lineWidth=2;mmx.setLineDash([5,6]);mmx.stroke();mmx.setLineDash([]);
+ /* পাশের নদীশাখা (তেঁতুলিয়া, পূর্বদিকে) ও পরিচিত জায়গা — নিজস্ব অঙ্কন */
+ mmx.strokeStyle="rgba(87,199,227,.45)";mmx.lineWidth=5;mmx.beginPath();
+ [[22.85,90.75],[22.55,90.72],[22.25,90.62],[21.95,90.55]].forEach(function(c,i){var p=P(c[0],c[1]);i?mmx.lineTo(p[0],p[1]):mmx.moveTo(p[0],p[1])});
+ mmx.stroke();
+ mmx.fillStyle="rgba(255,255,255,.65)";mmx.font="13px 'Hind Siliguri',sans-serif";mmx.textAlign="left";
+ var bp=P(22.68,90.65);mmx.fillText("ভোলা",bp[0],bp[1]);
+ var kp=P(21.82,90.12);mmx.fillText("কুয়াকাটা",Math.max(4,kp[0]-8),Math.min(mh-6,kp[1]+16));
+ var pp=P(22.30,90.20);mmx.fillText("পায়রা নদী",pp[0]-64,pp[1]);
  /* ঘাট */
  mmx.font="bold 15px 'Hind Siliguri',sans-serif";
  ROUTE.forEach(function(r){
