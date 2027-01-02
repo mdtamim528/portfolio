@@ -1,5 +1,5 @@
 /* pagenumber-app-20270102 */
-var CACHE = "pagenumber-v3-excel-original-20270102";
+var CACHE = "pagenumber-v4-excel-styles-fix-20270102";
 var CORE = ["/pagenumber", "/pagenumber.webmanifest", "/theme.js",
   "/icons/pagenumber-192.png", "/icons/pagenumber-512.png", "/favicon.svg",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",

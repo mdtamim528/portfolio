@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- pagenumber-app-20270102 pagenumber-excel-a4-20270102 pagenumber-excel-original-20270102 -->
+<!-- pagenumber-app-20270102 pagenumber-excel-a4-20270102 pagenumber-excel-original-20270102 pagenumber-excel-styles-fix-20270102 -->
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -284,8 +284,22 @@ function showLoaded(){
  renderPage();renderThumbs();
 }
 /* ---------- Excel -> A4 pages ---------- */
+function ensureExcelJS(){
+ if(window.ExcelJS)return Promise.resolve(true);
+ return new Promise(function(res){
+  var urls=["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"],i=0;
+  (function next(){if(window.ExcelJS)return res(true);if(i>=urls.length)return res(false);
+   var sc=document.createElement("script");sc.src=urls[i++];
+   sc.onload=function(){window.ExcelJS?res(true):next()};sc.onerror=next;
+   document.head.appendChild(sc);})();
+ });
+}
 function loadExcel(buf,name){
- if(/\.xlsx$/i.test(name||"")&&window.ExcelJS)return loadExcelStyled(buf).catch(function(){return loadExcelPlain(buf)});
+ if(/\.xlsx$/i.test(name||""))return ensureExcelJS().then(function(ok){
+   if(!ok)throw new Error("exceljs-load");
+   return loadExcelStyled(buf);
+ }).catch(function(e){if(window.console)console.warn("Excel styled failed, plain fallback",e);return loadExcelPlain(buf)});
  return loadExcelPlain(buf);
 }
 function loadExcelPlain(buf){
@@ -318,16 +332,66 @@ function loadExcelPlain(buf){
  mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
 }
 /* ---------- Excel styled (ExcelJS): original formatting ---------- */
-function argb(c){if(!c)return null;var a=c.argb||c;if(typeof a!=="string")return null;a=a.replace(/^#/, "");if(a.length===8)a=a.slice(2);if(a.length!==6)return null;return "#"+a.toLowerCase()}
+var THEME_COLORS=["#ffffff","#000000","#eeece1","#1f497d","#4f81bd","#c0504d","#9bbb59","#8064a2","#4bacc6","#f79646","#0000ff","#800080"];
+var INDEXED_COLORS=["#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#800000","#008000","#000080","#808000","#800080","#008080","#c0c0c0","#808080","#9999ff","#993366","#ffffcc","#ccffff","#660066","#ff8080","#0066cc","#ccccff","#000080","#ff00ff","#ffff00","#00ffff","#800080","#800000","#008080","#0000ff","#00ccff","#ccffff","#ccffcc","#ffff99","#99ccff","#ff99cc","#ffcc99","#3366ff","#33cccc","#99cc00","#ffcc00","#ff9900","#ff6600","#666699","#969696","#003366","#339966","#003300","#333300","#993300","#993366","#333399","#333333"];
+function applyTint(hex,tint){
+ if(!hex||!tint)return hex;
+ var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ function f(v){return Math.round(tint<0?v*(1+tint):v+(255-v)*tint)}
+ return "#"+[f(r),f(g),f(b)].map(function(v){return ("0"+Math.max(0,Math.min(255,v)).toString(16)).slice(-2)}).join("");
+}
+function argb(c){
+ if(!c)return null;
+ if(typeof c==="object"){
+  if(c.theme!=null)return applyTint(THEME_COLORS[c.theme]||null,c.tint||0);
+  if(c.indexed!=null)return applyTint(INDEXED_COLORS[c.indexed]||null,c.tint||0);
+  if(c.argb)return applyTint(argb(c.argb),c.tint||0);
+  return null;
+ }
+ var a=String(c).replace(/^#/,"");
+ if(a.length===8)a=a.slice(2); /* alpha 00 in many files = opaque */
+ if(a.length!==6||!/^[0-9a-fA-F]{6}$/.test(a))return null;
+ return "#"+a.toLowerCase();
+}
 function colLetterToNum(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n}
 function parseRef(ref){var m=/^([A-Z]+)(\d+)$/.exec(ref);return m?{c:colLetterToNum(m[1]),r:+m[2]}:null}
+var curWs=null;
+function evalFormula(f){
+ try{
+  f=String(f).replace(/^=/,"").trim();
+  function cellVal(ref){var m=/^\$?([A-Z]+)\$?(\d+)$/.exec(ref);if(!m||!curWs)return 0;
+   var v=curWs.getRow(+m[2]).getCell(colLetterToNum(m[1])).value;
+   if(v&&typeof v==="object")v=(v.result!=null?v.result:(v.formula?evalFormula(v.formula):0));
+   return typeof v==="number"?v:(parseFloat(v)||0)}
+  function rangeVals(a,b){var ma=/^\$?([A-Z]+)\$?(\d+)$/.exec(a),mb=/^\$?([A-Z]+)\$?(\d+)$/.exec(b);if(!ma||!mb)return[];
+   var out=[];for(var r=+ma[2];r<=+mb[2];r++)for(var c=colLetterToNum(ma[1]);c<=colLetterToNum(mb[1]);c++)
+    out.push(cellVal(String.fromCharCode(64+c)+r));return out}
+  var fm=/^(SUM|AVERAGE|COUNT|COUNTA|MIN|MAX)\((.+)\)$/i.exec(f);
+  if(fm){var vals=[];fm[2].split(",").forEach(function(part){part=part.trim();
+    var rg=part.split(":");if(rg.length===2)vals=vals.concat(rangeVals(rg[0],rg[1]));
+    else if(/^[A-Z]+\d+$/i.test(part.replace(/\$/g,"")))vals.push(cellVal(part.toUpperCase()));
+    else if(!isNaN(parseFloat(part)))vals.push(parseFloat(part))});
+   var fn=fm[1].toUpperCase();
+   if(fn==="SUM"||fn==="COUNTA")return vals.reduce(function(a,b){return a+b},0);
+   if(fn==="COUNT")return vals.length;
+   if(fn==="AVERAGE")return vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:0;
+   if(fn==="MIN")return Math.min.apply(null,vals);
+   if(fn==="MAX")return Math.max.apply(null,vals);}
+  if(/^[0-9+\-*\/.() %]+$/.test(f))return Function("return ("+f.replace(/%/g,"/100")+")")();
+  var ref=/^\$?[A-Z]+\$?\d+$/.exec(f);if(ref)return cellVal(f.toUpperCase());
+ }catch(e){}
+ return null;
+}
 function fmtValue(cell){
  var v=cell.value;
  if(v==null)return "";
  if(v instanceof Date)return fmtDate(v,cell.numFmt);
  if(typeof v==="object"){
   if(v.richText)return v.richText.map(function(p){return p.text||""}).join("");
-  if(v.formula!==undefined||v.sharedFormula!==undefined){v=v.result;if(v==null)return "";if(v instanceof Date)return fmtDate(v,cell.numFmt)}
+  if(v.formula!==undefined||v.sharedFormula!==undefined){v=v.result;
+   if(v==null||v==="")v=evalFormula(v&&v.formula||cell.value.formula||cell.value.sharedFormula);
+   if(v==null||v==="")return "";if(v instanceof Date)return fmtDate(v,cell.numFmt);
+   if(typeof v==="number")return fmtNumFmt(v,cell.numFmt);return String(v)}
   else if(v.text!==undefined)return String(v.text);
   else if(v.error)return String(v.error);
   else return "";
@@ -379,7 +443,7 @@ function loadExcelStyled(buf){
    var ps=ws.pageSetup||{};
    var landscape=ps.orientation==="landscape";
    var W=landscape?841.89:595.28,H=landscape?595.28:841.89;
-   var mg=ws.pageMargins||{};
+   var mg=ws.pageMargins||ps.margins||{};curWs=ws;
    var mL=(mg.left!=null?mg.left:0.4)*72,mR=(mg.right!=null?mg.right:0.4)*72,
        mT=(mg.top!=null?mg.top:0.5)*72,mB=(mg.bottom!=null?mg.bottom:0.5)*72;
    mL=Math.min(Math.max(mL,18),90);mR=Math.min(Math.max(mR,18),90);
@@ -397,7 +461,8 @@ function loadExcelStyled(buf){
    if(c2<c1)c2=c1;if(r2<r1)r2=r1;
    /* title rows */
    var titleRows=[];
-   if(ps.printTitleRows){var tm=/(\d+):(\d+)/.exec(String(ps.printTitleRows));
+   var ptr=ps.printTitlesRow||ps.printTitleRows||ps.printTitlesRows;
+   if(ptr){var tm=/(\d+)\s*:\s*\$?(\d+)/.exec(String(ptr).replace(/\$/g,""));
      if(tm)for(var tr=+tm[1];tr<=+tm[2];tr++)titleRows.push(tr)}
    /* column widths pt */
    var colW=[];
@@ -428,7 +493,7 @@ function loadExcelStyled(buf){
        var rich=null;
        if(cell.value&&cell.value.richText)rich=cell.value.richText.map(function(p){return{text:p.text||"",font:p.font||{}}});
        cells.push({r:r,c:c,text:fmtValue(cell),rich:rich,st:cellStyle(cell),
-         num:typeof cell.value==="number"||(cell.value&&typeof cell.value.result==="number")});
+         num:typeof cell.value==="number"||!!(cell.value&&(typeof cell.value.result==="number"||cell.value.formula))});
      }
      return{r:r,h:Math.max(h,0),cells:cells};
    }
@@ -488,13 +553,20 @@ function drawStyledPage(canvas,pg,scale){
    if(m){w=0;for(var c=m.c1;c<=m.c2;c++)w+=pg.colW[c-pg.c1]||0;
      h=0;allRows.forEach(function(x2){if(x2.r>=m.r1&&x2.r<=m.r2)h+=x2.h});
      if(h<=0)h=rd.h;}
-   if(covered&&!m){ /* still paint fill/border of covered cell */
-     if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,pg.colW[ci],rd.h)}
-     drawBorders(ctx,cell,x,ry,pg.colW[ci],rd.h);return}
+   if(covered&&!m){return} /* master draws fill/border/text once across span */
    if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,w,h)}
    drawBorders(ctx,cell,x,ry,w,h);
    if(!cell.text&&!cell.rich)return;
    var f=cell.st.font;ctx.font=fontCss(f,pg.scale);
+   if(cell.rich&&cell.rich.length&&cell.st.align.h!=="center"&&!cell.st.align.wrap){
+     ctx.save();ctx.beginPath();ctx.rect(x+1,ry+1,w-2,h-2);ctx.clip();
+     var rx=x+pad,ryy=ry+Math.max(0,(h-f.size*pg.scale*1.25)/2);
+     cell.rich.forEach(function(part){var pf=part.font||{};
+       var rf={name:pf.name||f.name,size:pf.size||f.size,bold:!!pf.bold,italic:!!pf.italic,color:argb(pf.color)||f.color};
+       ctx.font=fontCss(rf,pg.scale);ctx.fillStyle=rf.color;ctx.textBaseline="top";
+       ctx.fillText(part.text,rx,ryy);rx+=ctx.measureText(part.text).width;});
+     ctx.restore();return;
+   }
    ctx.fillStyle=f.color;ctx.textBaseline="top";
    var pad=3*pg.scale+1,avail=w-pad*2;
    var lines;
