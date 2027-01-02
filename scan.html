@@ -13,6 +13,12 @@
 <meta property="og:image" content="https://mdtamim528.dpdns.org/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="scan.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scan Look">
+<link rel="apple-touch-icon" href="icons/scan-192.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +31,14 @@ body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--
 header{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:20}
 header img{width:40px;height:40px;border-radius:50%}
 .brand{font-weight:700;line-height:1.15}.slogan{color:var(--muted);font-size:.8rem}
-header nav{margin-left:auto;display:flex;gap:8px}
+header nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#installBtn{border:0;background:var(--green);color:#fff;font-family:inherit;font-weight:800;font-size:.95rem;padding:9px 16px;border-radius:999px;cursor:pointer;box-shadow:0 4px 14px #12a15055}
+#installBtn[hidden]{display:none}
+#installHelp{display:none;position:fixed;inset:0;background:#000a;z-index:60;padding:20px}
+#installHelp .box{max-width:460px;margin:12vh auto;background:var(--card);color:var(--text);border-radius:18px;padding:22px;border:1px solid var(--border);box-shadow:0 18px 50px #0006}
+#installHelp h2{margin:0 0 10px;font-size:1.2rem}
+#installHelp p{line-height:1.65;margin:8px 0}
+#installHelp button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-weight:700;cursor:pointer}
 header nav a{color:var(--accent);text-decoration:none;font-weight:600;padding:7px 13px;border:1px solid var(--border);border-radius:999px;background:var(--soft)}
 #langToggle{display:flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--card)}
 #langToggle button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-weight:800;font-size:.95rem;padding:8px 16px;cursor:pointer}
@@ -107,11 +120,11 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
 </style>
 </head>
 <body>
-<!-- scan-tool-20270102 scan-layout-v2-20270102 scan-lang-toggle-20270102 -->
+<!-- scan-tool-20270102 scan-layout-v2-20270102 scan-lang-toggle-20270102 scan-pwa-install-20270102 -->
 <header>
   <a href="blog" aria-label="Blog"><img src="icons/icon-192.png" alt="TAMIM 528 World"></a>
   <div><div class="brand">TAMIM 528 World</div><div class="slogan" data-i18n="slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div></div>
-  <nav><div id="langToggle" role="group" aria-label="Language / ভাষা"><button type="button" data-lang="bn" class="on">বাংলা</button><button type="button" data-lang="en">English</button></div><a href="blog">📝 Blog</a><a href="./" data-i18n="home">🏠 মূল পেজ</a></nav>
+  <nav><button type="button" id="installBtn" data-i18n="install">📲 Install</button><div id="langToggle" role="group" aria-label="Language / ভাষা"><button type="button" data-lang="bn" class="on">বাংলা</button><button type="button" data-lang="en">English</button></div><a href="blog">📝 Blog</a><a href="./" data-i18n="home">🏠 মূল পেজ</a></nav>
 </header>
 
 <div class="app">
@@ -235,6 +248,13 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
   </main>
 </div>
 
+<div id="installHelp" role="dialog" aria-modal="true"><div class="box">
+<h2 data-i18n="installTitle">📲 Scan Look install করুন</h2>
+<p data-i18n-html="installIos"><b>iPhone (Safari):</b> নিচের Share ⬆️ button চাপুন → <b>Add to Home Screen</b> → Add।</p>
+<p data-i18n-html="installAndroid"><b>Android / Chrome:</b> উপরের ⋮ menu → <b>Install app</b> বা <b>Add to Home screen</b>।</p>
+<p data-i18n="installNote">Install হলে home screen থেকে Scan Look app-এর মতো খুলবে, offline-ও চলবে।</p>
+<button type="button" id="installClose" data-i18n="close">বন্ধ করুন</button>
+</div></div>
 <div id="zoom"><button id="zoomClose" data-i18n-aria="close" aria-label="বন্ধ করুন">✕</button><canvas id="cvZoom"></canvas></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -248,7 +268,7 @@ if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudf
 var $=function(id){return document.getElementById(id);};
 var pages=[],cur=0,fileName='scanned',sigImg=null,lastFileSize=0;
 var STR={
-bn:{title:'Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন | TAMIM 528 World',slogan:'প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প',home:'🏠 মূল পেজ',
+bn:{title:'Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন | TAMIM 528 World',slogan:'প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প',home:'🏠 মূল পেজ',install:'📲 Install',installTitle:'📲 Scan Look install করুন',installIos:'<b>iPhone (Safari):</b> নিচের Share ⬆️ button চাপুন → <b>Add to Home Screen</b> → Add।',installAndroid:'<b>Android / Chrome:</b> উপরের ⋮ menu → <b>Install app</b> বা <b>Add to Home screen</b>।',installNote:'Install হলে home screen থেকে Scan Look app-এর মতো খুলবে, offline-ও চলবে।',installed:'✅ Scan Look install হয়ে গেছে!',
 sub:'PDF/ছবিকে scan করা কাগজের মতো করুন — signature ও watermark সহ, সম্পূর্ণ ফ্রি।',selectFile:'📂 Select / drop file',dropAria:'PDF বা ছবি বেছে নিন',
 dropHere:'PDF বা ছবি এখানে টেনে ছাড়ুন',supports:'Supports PDF & images (JPG, PNG, WebP) · paste-ও করা যাবে',selectBtn:'Select file',
 privacy:'🔒 Processed locally in your browser — <b>file কখনো upload হয় না</b>, server-এ যায় না।',
@@ -266,7 +286,7 @@ thumbHide:'🖼️ Thumbnails লুকান',thumbShow:'🖼️ Thumbnails দ
 ready:'✅ তৈরি — slider বদলালে preview live বদলাবে।',imgFail:'❌ ছবিটা খোলা গেল না।',pdfLibFail:'❌ PDF reader load হয়নি — page reload করুন।',
 pdfReading:'⏳ PDF পড়া হচ্ছে…',pdfFail:'❌ PDF খোলা গেল না। Password দেওয়া হলে আগে খুলে নিন।',onlyPdfImg:'❌ শুধু PDF বা ছবি দেওয়া যাবে।',
 pickFirst:'আগে file বেছে নিন।',genLibFail:'❌ PDF library load হয়নি — page reload করুন।',making:'⏳ Scanned PDF বানানো হচ্ছে…'},
-en:{title:'Scan Look — Make PDFs/images look scanned | TAMIM 528 World',slogan:'Stories of technology, information & everyday life',home:'🏠 Home',
+en:{title:'Scan Look — Make PDFs/images look scanned | TAMIM 528 World',slogan:'Stories of technology, information & everyday life',home:'🏠 Home',install:'📲 Install',installTitle:'📲 Install Scan Look',installIos:'<b>iPhone (Safari):</b> tap the Share ⬆️ button below → <b>Add to Home Screen</b> → Add.',installAndroid:'<b>Android / Chrome:</b> tap the ⋮ menu above → <b>Install app</b> or <b>Add to Home screen</b>.',installNote:'Once installed, Scan Look opens from your home screen like an app and works offline too.',installed:'✅ Scan Look is installed!',
 sub:'Make a PDF/image look like a scanned paper — with signature & watermark, completely free.',selectFile:'📂 Select / drop file',dropAria:'Choose a PDF or image',
 dropHere:'Drag & drop a PDF or image here',supports:'Supports PDF & images (JPG, PNG, WebP) · paste works too',selectBtn:'Select file',
 privacy:'🔒 Processed locally in your browser — <b>your file is never uploaded</b> or sent to a server.',
@@ -551,6 +571,19 @@ $('gen').onclick=function(){
 };
 document.querySelectorAll('#langToggle button').forEach(function(b){
   b.onclick=function(){applyLang(b.dataset.lang);};});
+var deferredInstall=null;
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
+function refreshInstallBtn(){$('installBtn').hidden=isStandalone();}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;refreshInstallBtn();});
+window.addEventListener('appinstalled',function(){deferredInstall=null;refreshInstallBtn();status(t('installed'));});
+$('installBtn').onclick=function(){
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;refreshInstallBtn();});}
+  else{$('installHelp').style.display='block';}
+};
+$('installClose').onclick=function(){$('installHelp').style.display='none';};
+$('installHelp').addEventListener('click',function(e){if(e.target===this)this.style.display='none';});
+refreshInstallBtn();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('scan-sw.js',{scope:'/scan'}).catch(function(){});});}
 applyLang(LANG);labels();
 })();
 </script>
