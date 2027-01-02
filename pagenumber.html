@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- pagenumber-app-20270102 pagenumber-excel-a4-20270102 -->
+<!-- pagenumber-app-20270102 pagenumber-excel-a4-20270102 pagenumber-excel-original-20270102 -->
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -138,7 +138,7 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
     <input type="file" id="fileInput" accept="application/pdf,.pdf,.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
    </div>
    <div id="fileInfo"></div>
-   <p class="privacy" data-i18n="a4note">📊 Excel/CSV দিলে output সবসময় A4 size PDF হবে (বেশি column হলে landscape)।</p>
+   <p class="privacy" data-i18n="a4note">📊 Excel দিলে আসল formatting (রং, font, border, merge) রেখে A4 size PDF হবে।</p>
    <p class="privacy" data-i18n="privacy">🔒 File আপনার browser-এর ভিতরেই থাকে — কোথাও upload হয় না। একবারে একটি PDF।</p>
   </div>
 
@@ -211,6 +211,7 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
 <script>
 (function(){
@@ -221,8 +222,8 @@ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudfl
 
 /* ---------- i18n ---------- */
 var I18N={
-bn:{slogan:"প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প",home:"মূল পেজ",sub:"PDF বা Excel-এর প্রতিটা page-এ নম্বর বসান — pattern, position, রং নিজের মতো করে।",dropText:"PDF / Excel file এখানে ছেড়ে দিন",dropOr:"অথবা",choose:"File বেছে নিন",a4note:"📊 Excel/CSV দিলে output সবসময় A4 size PDF হবে (বেশি column হলে landscape)।",privacy:"🔒 File আপনার browser-এর ভিতরেই থাকে — কোথাও upload হয় না। একবারে একটি file।",patternSec:"✏️ নম্বরের ধরন (Pattern)",pattern:"Pattern",customOpt:"নিজের লেখা…",customHint:"{n} = page নম্বর, {total} = মোট page",bnDigits:"বাংলা সংখ্যা (১২৩)",posSec:"📍 Position",tl:"উপরে বামে",tc:"উপরে মাঝে",tr:"উপরে ডানে",bl:"নিচে বামে",bc:"নিচে মাঝে",br:"নিচে ডানে",margin:"কিনারা থেকে দূরত্ব (Margin)",styleSec:"🎨 লেখার style",fontSize:"Font size",color:"রং (Color)",opacity:"স্বচ্ছতা (Transparency)",bold:"Bold (মোটা লেখা)",countSec:"🔢 গণনা",skip:"প্রথম কয় page বাদ (cover ইত্যাদি)",startNum:"কত নম্বর থেকে শুরু",gen:"⬇️ নম্বরসহ PDF Download করুন",hint:"Setting বদলালে preview-তে নম্বর সঙ্গে সঙ্গে বদলাবে",emptyText:"বাম দিক থেকে একটি PDF বা Excel বেছে নিন — page-এ নম্বর কেমন দেখাবে এখানে দেখতে পাবেন।",prev:"⬅ আগের",next:"পরের ➡",thumbsHide:"Thumbnails লুকান",thumbsShow:"Thumbnails দেখান",rights:"সর্বস্বত্ব সংরক্ষিত",installTitle:"📲 Page Number install করুন",installIos:"iPhone (Safari): Share ⬆️ → Add to Home Screen → Add",installAndroid:"Android / Chrome: ⋮ menu → Install app বা Add to Home screen",installNote:"Install হলে home screen থেকে app-এর মতো খুলবে, offline-ও চলবে।",close:"বন্ধ করুন",title:"Page Number — PDF-এ page নম্বর বসান | TAMIM 528 World",pages:"পেজ",pageOf:function(a,b){return "Page "+bnNum(a)+" of "+bnNum(b)},preview:"Preview",reading:"File পড়া হচ্ছে…",ready:"✅ তৈরি — setting ঠিক করে Download করুন",fail:"❌ এই file-টা পড়া যায়নি। অন্য file দিয়ে চেষ্টা করুন।",onlyPdf:"❌ শুধু PDF, Excel (.xlsx/.xls) বা CSV file দেওয়া যাবে।",making:"নম্বর বসানো হচ্ছে…",done:"✅ Download হয়ে গেছে!",genFail:"❌ PDF বানানো যায়নি — file-টা হয়তো password দেওয়া।",installed:"✅ Install হয়ে গেছে!"},
-en:{slogan:"Technology, information and life stories",home:"Home",sub:"Add page numbers to every page of a PDF or Excel file — pattern, position and color your way.",dropText:"Drop a PDF / Excel file here",dropOr:"or",choose:"Choose file",a4note:"📊 Excel/CSV input always produces an A4 size PDF (landscape when there are many columns).",privacy:"🔒 Your file stays in your browser — never uploaded. One file at a time.",patternSec:"✏️ Number pattern",pattern:"Pattern",customOpt:"Custom text…",customHint:"{n} = page number, {total} = total pages",bnDigits:"Bengali numerals (১২৩)",posSec:"📍 Position",tl:"Top left",tc:"Top center",tr:"Top right",bl:"Bottom left",bc:"Bottom center",br:"Bottom right",margin:"Margin from edge",styleSec:"🎨 Text style",fontSize:"Font size",color:"Color",opacity:"Transparency",bold:"Bold",countSec:"🔢 Counting",skip:"Skip first pages (cover etc.)",startNum:"Start counting at",gen:"⬇️ Download PDF with numbers",hint:"Changing settings updates the number in the preview instantly",emptyText:"Choose a PDF or Excel file from the left panel — you will see how the number looks on the page here.",prev:"⬅ Prev",next:"Next ➡",thumbsHide:"Hide thumbnails",thumbsShow:"Show thumbnails",rights:"All rights reserved",installTitle:"📲 Install Page Number",installIos:"iPhone (Safari): Share ⬆️ → Add to Home Screen → Add",installAndroid:"Android / Chrome: ⋮ menu → Install app or Add to Home screen",installNote:"Once installed it opens like an app from your home screen and works offline.",close:"Close",title:"Page Number — Add page numbers to PDF | TAMIM 528 World",pages:"pages",pageOf:function(a,b){return "Page "+a+" of "+b},preview:"Preview",reading:"Reading file…",ready:"✅ Ready — adjust settings and Download",fail:"❌ Could not read this file. Try another file.",onlyPdf:"❌ Only PDF, Excel (.xlsx/.xls) or CSV files are supported.",making:"Adding numbers…",done:"✅ Downloaded!",genFail:"❌ Could not create the PDF — it may be password protected.",installed:"✅ Installed!"}
+bn:{slogan:"প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প",home:"মূল পেজ",sub:"PDF বা Excel-এর প্রতিটা page-এ নম্বর বসান — pattern, position, রং নিজের মতো করে।",dropText:"PDF / Excel file এখানে ছেড়ে দিন",dropOr:"অথবা",choose:"File বেছে নিন",a4note:"📊 Excel দিলে আসল formatting (রং, font, border, merge) রেখে A4 size PDF হবে।",privacy:"🔒 File আপনার browser-এর ভিতরেই থাকে — কোথাও upload হয় না। একবারে একটি file।",patternSec:"✏️ নম্বরের ধরন (Pattern)",pattern:"Pattern",customOpt:"নিজের লেখা…",customHint:"{n} = page নম্বর, {total} = মোট page",bnDigits:"বাংলা সংখ্যা (১২৩)",posSec:"📍 Position",tl:"উপরে বামে",tc:"উপরে মাঝে",tr:"উপরে ডানে",bl:"নিচে বামে",bc:"নিচে মাঝে",br:"নিচে ডানে",margin:"কিনারা থেকে দূরত্ব (Margin)",styleSec:"🎨 লেখার style",fontSize:"Font size",color:"রং (Color)",opacity:"স্বচ্ছতা (Transparency)",bold:"Bold (মোটা লেখা)",countSec:"🔢 গণনা",skip:"প্রথম কয় page বাদ (cover ইত্যাদি)",startNum:"কত নম্বর থেকে শুরু",gen:"⬇️ নম্বরসহ PDF Download করুন",hint:"Setting বদলালে preview-তে নম্বর সঙ্গে সঙ্গে বদলাবে",emptyText:"বাম দিক থেকে একটি PDF বা Excel বেছে নিন — page-এ নম্বর কেমন দেখাবে এখানে দেখতে পাবেন।",prev:"⬅ আগের",next:"পরের ➡",thumbsHide:"Thumbnails লুকান",thumbsShow:"Thumbnails দেখান",rights:"সর্বস্বত্ব সংরক্ষিত",installTitle:"📲 Page Number install করুন",installIos:"iPhone (Safari): Share ⬆️ → Add to Home Screen → Add",installAndroid:"Android / Chrome: ⋮ menu → Install app বা Add to Home screen",installNote:"Install হলে home screen থেকে app-এর মতো খুলবে, offline-ও চলবে।",close:"বন্ধ করুন",title:"Page Number — PDF-এ page নম্বর বসান | TAMIM 528 World",pages:"পেজ",pageOf:function(a,b){return "Page "+bnNum(a)+" of "+bnNum(b)},preview:"Preview",reading:"File পড়া হচ্ছে…",ready:"✅ তৈরি — setting ঠিক করে Download করুন",fail:"❌ এই file-টা পড়া যায়নি। অন্য file দিয়ে চেষ্টা করুন।",onlyPdf:"❌ শুধু PDF, Excel (.xlsx/.xls) বা CSV file দেওয়া যাবে।",making:"নম্বর বসানো হচ্ছে…",done:"✅ Download হয়ে গেছে!",genFail:"❌ PDF বানানো যায়নি — file-টা হয়তো password দেওয়া।",installed:"✅ Install হয়ে গেছে!"},
+en:{slogan:"Technology, information and life stories",home:"Home",sub:"Add page numbers to every page of a PDF or Excel file — pattern, position and color your way.",dropText:"Drop a PDF / Excel file here",dropOr:"or",choose:"Choose file",a4note:"📊 Excel keeps its original formatting (colors, fonts, borders, merges) in an A4 size PDF.",privacy:"🔒 Your file stays in your browser — never uploaded. One file at a time.",patternSec:"✏️ Number pattern",pattern:"Pattern",customOpt:"Custom text…",customHint:"{n} = page number, {total} = total pages",bnDigits:"Bengali numerals (১২৩)",posSec:"📍 Position",tl:"Top left",tc:"Top center",tr:"Top right",bl:"Bottom left",bc:"Bottom center",br:"Bottom right",margin:"Margin from edge",styleSec:"🎨 Text style",fontSize:"Font size",color:"Color",opacity:"Transparency",bold:"Bold",countSec:"🔢 Counting",skip:"Skip first pages (cover etc.)",startNum:"Start counting at",gen:"⬇️ Download PDF with numbers",hint:"Changing settings updates the number in the preview instantly",emptyText:"Choose a PDF or Excel file from the left panel — you will see how the number looks on the page here.",prev:"⬅ Prev",next:"Next ➡",thumbsHide:"Hide thumbnails",thumbsShow:"Show thumbnails",rights:"All rights reserved",installTitle:"📲 Install Page Number",installIos:"iPhone (Safari): Share ⬆️ → Add to Home Screen → Add",installAndroid:"Android / Chrome: ⋮ menu → Install app or Add to Home screen",installNote:"Once installed it opens like an app from your home screen and works offline.",close:"Close",title:"Page Number — Add page numbers to PDF | TAMIM 528 World",pages:"pages",pageOf:function(a,b){return "Page "+a+" of "+b},preview:"Preview",reading:"Reading file…",ready:"✅ Ready — adjust settings and Download",fail:"❌ Could not read this file. Try another file.",onlyPdf:"❌ Only PDF, Excel (.xlsx/.xls) or CSV files are supported.",making:"Adding numbers…",done:"✅ Downloaded!",genFail:"❌ Could not create the PDF — it may be password protected.",installed:"✅ Installed!"}
 };
 var lang="bn";try{lang=localStorage.getItem("pagenumber-lang")||"bn"}catch(e){}
 if(lang!=="en")lang="bn";
@@ -266,7 +267,7 @@ function loadFile(f){
  if(!isPdf&&!isExcel){setStatus(t("onlyPdf"));return}
  fileName=f.name;fileSize=f.size;setStatus(t("reading"));
  f.arrayBuffer().then(function(buf){
-  if(isExcel)return loadExcel(buf);
+  if(isExcel)return loadExcel(buf,f.name);
   mode="pdf";excelPages=[];pdfBytes=new Uint8Array(buf);
   return pdfjsLib.getDocument({data:pdfBytes.slice()}).promise.then(function(doc){
    pdfDoc=doc;totalPages=doc.numPages;curPage=1;showLoaded();
@@ -283,7 +284,11 @@ function showLoaded(){
  renderPage();renderThumbs();
 }
 /* ---------- Excel -> A4 pages ---------- */
-function loadExcel(buf){
+function loadExcel(buf,name){
+ if(/\.xlsx$/i.test(name||"")&&window.ExcelJS)return loadExcelStyled(buf).catch(function(){return loadExcelPlain(buf)});
+ return loadExcelPlain(buf);
+}
+function loadExcelPlain(buf){
  if(!window.XLSX)throw new Error("xlsx");
  var wb=XLSX.read(new Uint8Array(buf),{type:"array",cellDates:true});
  excelPages=[];
@@ -312,6 +317,228 @@ function loadExcel(buf){
  if(!excelPages.length)throw new Error("empty");
  mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
 }
+/* ---------- Excel styled (ExcelJS): original formatting ---------- */
+function argb(c){if(!c)return null;var a=c.argb||c;if(typeof a!=="string")return null;a=a.replace(/^#/, "");if(a.length===8)a=a.slice(2);if(a.length!==6)return null;return "#"+a.toLowerCase()}
+function colLetterToNum(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n}
+function parseRef(ref){var m=/^([A-Z]+)(\d+)$/.exec(ref);return m?{c:colLetterToNum(m[1]),r:+m[2]}:null}
+function fmtValue(cell){
+ var v=cell.value;
+ if(v==null)return "";
+ if(v instanceof Date)return fmtDate(v,cell.numFmt);
+ if(typeof v==="object"){
+  if(v.richText)return v.richText.map(function(p){return p.text||""}).join("");
+  if(v.formula!==undefined||v.sharedFormula!==undefined){v=v.result;if(v==null)return "";if(v instanceof Date)return fmtDate(v,cell.numFmt)}
+  else if(v.text!==undefined)return String(v.text);
+  else if(v.error)return String(v.error);
+  else return "";
+ }
+ if(typeof v==="number")return fmtNumFmt(v,cell.numFmt);
+ if(typeof v==="boolean")return v?"TRUE":"FALSE";
+ return String(v);
+}
+function fmtDate(d,fmt){
+ if(!fmt||fmt==="General")return d.toLocaleDateString("en-GB");
+ var p=function(n){return (n<10?"0":"")+n};
+ var map={yyyy:d.getFullYear(),yy:String(d.getFullYear()).slice(2),mm:p(d.getMonth()+1),m:d.getMonth()+1,dd:p(d.getDate()),d:d.getDate(),hh:p(d.getHours()),h:d.getHours(),ss:p(d.getSeconds())};
+ var out=fmt.replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,"");
+ out=out.replace(/yyyy|yy|dd|d|hh|h|ss|mm|m/g,function(tok){
+   if(tok==="mm"||tok==="m"){ /* minutes if after h: */ return map[tok]}
+   return map[tok]});
+ return out.replace(/AM\/PM/gi,d.getHours()<12?"AM":"PM");
+}
+function fmtNumFmt(v,fmt){
+ if(!fmt||fmt==="General")return String(Math.round(v*1e10)/1e10);
+ var f=fmt.split(";")[0];
+ if(/%/.test(f)){var dec=(f.split(".")[1]||"").replace(/[^0#]/g,"").length;return (v*100).toFixed(dec)+"%"}
+ if(/[ymdhs]/i.test(f)&&!/0\.0/.test(f)&&v>20000&&v<80000){var d=new Date(Math.round((v-25569)*864e5));return fmtDate(d,f)}
+ var decM=/\.(0+|#+)/.exec(f),dec=decM?decM[1].length:0;
+ var comma=/,/.test(f);
+ var s=Math.abs(v).toFixed(dec);
+ if(comma)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ var cur=/["]([^"]+)["]/.exec(f);var sym=cur?cur[1]:(/[$£€৳]/.exec(f)||[""])[0];
+ return (v<0?"-":"")+sym+s;
+}
+function cellStyle(cell){
+ var st={};
+ var f=cell.font||{};
+ st.font={name:f.name||"Calibri",size:f.size||11,bold:!!f.bold,italic:!!f.italic,underline:!!f.underline,strike:!!f.strike,color:argb(f.color)||"#000000"};
+ var fill=cell.fill||{};
+ if(fill.type==="pattern"&&fill.pattern&&fill.pattern!=="none")st.fill=argb(fill.fgColor)||argb(fill.bgColor);
+ else if(fill.fgColor)st.fill=argb(fill.fgColor);
+ var al=cell.alignment||{};
+ st.align={h:al.horizontal||"",v:al.vertical||"bottom",wrap:!!al.wrapText,indent:al.indent||0,rot:al.textRotation||0};
+ st.border=cell.border||{};
+ return st;
+}
+function loadExcelStyled(buf){
+ var wb=new ExcelJS.Workbook();
+ return wb.xlsx.load(buf).then(function(){
+  excelPages=[];
+  wb.eachSheet(function(ws){
+   if(ws.state==="hidden"||ws.state==="veryHidden")return;
+   var ps=ws.pageSetup||{};
+   var landscape=ps.orientation==="landscape";
+   var W=landscape?841.89:595.28,H=landscape?595.28:841.89;
+   var mg=ws.pageMargins||{};
+   var mL=(mg.left!=null?mg.left:0.4)*72,mR=(mg.right!=null?mg.right:0.4)*72,
+       mT=(mg.top!=null?mg.top:0.5)*72,mB=(mg.bottom!=null?mg.bottom:0.5)*72;
+   mL=Math.min(Math.max(mL,18),90);mR=Math.min(Math.max(mR,18),90);
+   mT=Math.min(Math.max(mT,18),90);mB=Math.min(Math.max(mB,18),90);
+   /* print area */
+   var r1=1,r2=ws.rowCount||1,c1=1,c2=ws.columnCount||1;
+   if(ps.printArea){var pa=String(ps.printArea).split(",")[0].replace(/'/g,"").split("!").pop();
+     var mm=/([A-Z]+)(\d+):([A-Z]+)(\d+)/.exec(pa.replace(/\$/g,""));
+     if(mm){c1=colLetterToNum(mm[1]);r1=+mm[2];c2=colLetterToNum(mm[3]);r2=+mm[4]}}
+   /* trim empty trailing rows/cols (outside print area) */
+   if(!ps.printArea){
+     while(r2>r1){var empty=true;ws.getRow(r2).eachCell({includeEmpty:false},function(){empty=false});if(empty)r2--;else break}
+     while(c2>c1){var e2=true;for(var rr=r1;rr<=r2;rr++){var cv=ws.getRow(rr).getCell(c2).value;if(cv!=null&&cv!==""){e2=false;break}}if(e2)c2--;else break}
+   }
+   if(c2<c1)c2=c1;if(r2<r1)r2=r1;
+   /* title rows */
+   var titleRows=[];
+   if(ps.printTitleRows){var tm=/(\d+):(\d+)/.exec(String(ps.printTitleRows));
+     if(tm)for(var tr=+tm[1];tr<=+tm[2];tr++)titleRows.push(tr)}
+   /* column widths pt */
+   var colW=[];
+   for(var c=c1;c<=c2;c++){var col=ws.getColumn(c);
+     if(col.hidden){colW.push(0);continue}
+     var w=col.width!=null?col.width:8.43;
+     colW.push(Math.max(2,w*7+5));}
+   var totalW=colW.reduce(function(a,b){return a+b},0)||1;
+   var availW=W-mL-mR,availH=H-mT-mB-22;
+   var scale=Math.min(1,availW/totalW);
+   if(ps.fitToPage&&ps.fitToWidth===1)scale=availW/totalW;
+   if(ps.scale)scale=Math.min(scale,ps.scale/100);
+   if(!landscape&&!ps.orientation&&totalW>availW*1.35){landscape=true;W=841.89;H=595.28;availW=W-mL-mR;availH=H-mT-mB-22;scale=Math.min(1,availW/totalW)}
+   colW=colW.map(function(w){return w*scale});
+   /* merges */
+   var merges=(ws.model.merges||[]).map(function(m){
+     var p=String(m).replace(/\$/g,"").split(":");if(p.length!==2)return null;
+     var a=parseRef(p[0]),b=parseRef(p[1]);if(!a||!b)return null;
+     return{r1:a.r,c1:a.c,r2:b.r,c2:b.c}}).filter(Boolean);
+   var mergeMap={};
+   merges.forEach(function(m){mergeMap[m.r1+","+m.c1]=m});
+   function rowData(r){
+     var row=ws.getRow(r);
+     var h=row.hidden?0:(row.height!=null?row.height:15)*scale;
+     var cells=[];
+     for(var c=c1;c<=c2;c++){
+       var cell=row.getCell(c);
+       var rich=null;
+       if(cell.value&&cell.value.richText)rich=cell.value.richText.map(function(p){return{text:p.text||"",font:p.font||{}}});
+       cells.push({r:r,c:c,text:fmtValue(cell),rich:rich,st:cellStyle(cell),
+         num:typeof cell.value==="number"||(cell.value&&typeof cell.value.result==="number")});
+     }
+     return{r:r,h:Math.max(h,0),cells:cells};
+   }
+   var titleData=titleRows.filter(function(r){return r>=r1&&r<=r2}).map(rowData);
+   var titleH=titleData.reduce(function(a,x){return a+x.h},0);
+   var rowsAll=[];for(var r=r1;r<=r2;r++)if(titleRows.indexOf(r)<0)rowsAll.push(rowData(r));
+   /* images */
+   var images=[];
+   try{(ws.getImages?ws.getImages():[]).forEach(function(im){
+     var media=wb.model.media&&wb.model.media[im.imageId];
+     if(media&&media.buffer){var bytes=new Uint8Array(media.buffer);
+       var bin="";for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+       var img=new Image();img.src="data:image/"+(media.extension||"png")+";base64,"+btoa(bin);
+       images.push({img:img,tl:im.range&&im.range.tl,ext:im.range&&im.range.ext});}
+   })}catch(e){}
+   /* paginate */
+   var cur=[],used=titleH;
+   function pushPage(){excelPages.push({styled:true,sheet:ws.name,rows:cur,titleRows:titleData,
+     colW:colW,c1:c1,merges:merges,mergeMap:mergeMap,images:images,scale:scale,
+     landscape:landscape,w:W,h:H,mL:mL,mR:mR,mT:mT,mB:mB});cur=[];used=titleH}
+   if(!rowsAll.length)pushPage();
+   rowsAll.forEach(function(rd){
+     if(used+rd.h>availH&&cur.length)pushPage();
+     cur.push(rd);used+=rd.h;
+   });
+   if(cur.length)pushPage();
+  });
+  if(!excelPages.length)throw new Error("empty");
+  mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
+ });
+}
+function fontCss(f,scale){
+ return (f.italic?"italic ":"")+(f.bold?"700 ":"400 ")+Math.max(4,f.size*scale)+"px '"+
+   String(f.name).replace(/'/g,"")+"','Hind Siliguri',Calibri,Arial,sans-serif";
+}
+function drawStyledPage(canvas,pg,scale){
+ canvas.width=Math.round(pg.w*scale);canvas.height=Math.round(pg.h*scale);
+ var ctx=canvas.getContext("2d");ctx.scale(scale,scale);
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,pg.w,pg.h);
+ var x0=pg.mL,y=pg.mT;
+ ctx.fillStyle="#0b6e4f";ctx.font="700 11px 'Hind Siliguri',sans-serif";ctx.textBaseline="top";
+ ctx.fillText(pg.sheet,x0,y-14>2?y-14:2);
+ var allRows=pg.titleRows.concat(pg.rows);
+ var xPos=[x0];pg.colW.forEach(function(w){xPos.push(xPos[xPos.length-1]+w)});
+ var yPos={};var yy=y;
+ allRows.forEach(function(rd){yPos[rd.r]=yy;yy+=rd.h});
+ function mergeOf(cell){return pg.mergeMap[cell.r+","+cell.c]}
+ function inMerge(cell){
+   for(var i=0;i<pg.merges.length;i++){var m=pg.merges[i];
+     if(cell.r>=m.r1&&cell.r<=m.r2&&cell.c>=m.c1&&cell.c<=m.c2&&!(cell.r===m.r1&&cell.c===m.c1))return m}
+   return null}
+ allRows.forEach(function(rd){
+  if(rd.h<=0)return;
+  rd.cells.forEach(function(cell,ci){
+   var m=mergeOf(cell),covered=inMerge(cell);
+   var x=xPos[ci],w=pg.colW[ci],h=rd.h,ry=yPos[rd.r];
+   if(m){w=0;for(var c=m.c1;c<=m.c2;c++)w+=pg.colW[c-pg.c1]||0;
+     h=0;allRows.forEach(function(x2){if(x2.r>=m.r1&&x2.r<=m.r2)h+=x2.h});
+     if(h<=0)h=rd.h;}
+   if(covered&&!m){ /* still paint fill/border of covered cell */
+     if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,pg.colW[ci],rd.h)}
+     drawBorders(ctx,cell,x,ry,pg.colW[ci],rd.h);return}
+   if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,w,h)}
+   drawBorders(ctx,cell,x,ry,w,h);
+   if(!cell.text&&!cell.rich)return;
+   var f=cell.st.font;ctx.font=fontCss(f,pg.scale);
+   ctx.fillStyle=f.color;ctx.textBaseline="top";
+   var pad=3*pg.scale+1,avail=w-pad*2;
+   var lines;
+   if(cell.st.align.wrap)lines=wrapLines(ctx,cell.text,avail);
+   else lines=String(cell.text).split("\n");
+   var lh=f.size*pg.scale*1.25;
+   var blockH=lines.length*lh;
+   var ty=cell.st.align.v==="top"?ry+2:cell.st.align.v==="middle"||cell.st.align.v==="center"?ry+Math.max(0,(h-blockH)/2):ry+Math.max(0,h-blockH-2);
+   ctx.save();ctx.beginPath();ctx.rect(x+1,ry+1,w-2,h-2);ctx.clip();
+   lines.forEach(function(ln,li){
+     var tw=ctx.measureText(ln).width;
+     var ha=cell.st.align.h||(cell.num?"right":"left");
+     var tx=ha==="center"?x+(w-tw)/2:ha==="right"?x+w-pad-tw:x+pad+(cell.st.align.indent||0)*8*pg.scale;
+     ctx.fillText(ln,tx,ty+li*lh);
+     if(f.underline){ctx.strokeStyle=f.color;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(tx,ty+li*lh+lh-2);ctx.lineTo(tx+tw,ty+li*lh+lh-2);ctx.stroke()}
+     if(f.strike){ctx.strokeStyle=f.color;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(tx,ty+li*lh+lh/2);ctx.lineTo(tx+tw,ty+li*lh+lh/2);ctx.stroke()}
+   });
+   ctx.restore();
+  });
+ });
+ /* images anchored */
+ (pg.images||[]).forEach(function(im){
+   if(!im.img.complete||!im.tl)return;
+   var col=Math.floor(im.tl.col)+1,row=Math.floor(im.tl.row)+1;
+   if(yPos[row]==null)return;
+   var ix=xPos[col-pg.c1]||x0,iy=yPos[row];
+   var iw=(im.ext&&im.ext.width?im.ext.width*0.75:120)*pg.scale;
+   var ih=(im.ext&&im.ext.height?im.ext.height*0.75:80)*pg.scale;
+   try{ctx.drawImage(im.img,ix,iy,iw,ih)}catch(e){}
+ });
+}
+function drawBorders(ctx,cell,x,y,w,h){
+ var b=cell.st.border||{};
+ [["top",x,y,x+w,y],["bottom",x,y+h,x+w,y+h],["left",x,y,x,y+h],["right",x+w,y,x+w,y+h]].forEach(function(s){
+   var side=b[s[0]];if(!side||!side.style)return;
+   ctx.strokeStyle=argb(side.color)||"#000000";
+   ctx.lineWidth=side.style==="thick"?2.4:side.style==="medium"?1.6:0.7;
+   ctx.setLineDash(side.style==="dashed"?[4,3]:side.style==="dotted"?[1.5,2.5]:[]);
+   ctx.beginPath();ctx.moveTo(s[1],s[2]);ctx.lineTo(s[3],s[4]);ctx.stroke();ctx.setLineDash([]);
+   if(side.style==="double"){ctx.beginPath();
+     var dx=s[0]==="left"?2:s[0]==="right"?-2:0,dy=s[0]==="top"?2:s[0]==="bottom"?-2:0;
+     ctx.moveTo(s[1]+dx,s[2]+dy);ctx.lineTo(s[3]+dx,s[4]+dy);ctx.stroke()}
+ });
+}
 function wrapLines(ctx,text,maxW){
  var words=String(text).split(/\s+/),lines=[],line="";
  words.forEach(function(w){
@@ -321,7 +548,7 @@ function wrapLines(ctx,text,maxW){
  });
  if(line||!lines.length)lines.push(line);return lines;
 }
-function drawExcelPage(canvas,pg,scale){
+function drawExcelPage(canvas,pg,scale){if(pg.styled)return drawStyledPage(canvas,pg,scale);
  canvas.width=Math.round(pg.w*scale);canvas.height=Math.round(pg.h*scale);
  var ctx=canvas.getContext("2d");ctx.scale(scale,scale);
  ctx.fillStyle="#fff";ctx.fillRect(0,0,pg.w,pg.h);

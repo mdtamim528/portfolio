@@ -1,11 +1,12 @@
 /* pagenumber-app-20270102 */
-var CACHE = "pagenumber-v2-excel-20270102";
+var CACHE = "pagenumber-v3-excel-original-20270102";
 var CORE = ["/pagenumber", "/pagenumber.webmanifest", "/theme.js",
   "/icons/pagenumber-192.png", "/icons/pagenumber-512.png", "/favicon.svg",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",
   "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
