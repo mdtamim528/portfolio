@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন | TAMIM 528 World</title>
+<meta name="description" content="PDF বা ছবি upload করে browser-এর ভিতরেই scan করা কাগজের মতো effect দিন — বাঁক, noise, blur, কাগজের রং। File কোথাও upload হয় না। TAMIM 528 World-এর ফ্রি tool।">
+<link rel="canonical" href="https://mdtamim528.dpdns.org/scan">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন">
+<meta property="og:description" content="Browser-এর ভিতরেই PDF/ছবিতে scan effect — file upload হয় না, সম্পূর্ণ ফ্রি।">
+<meta property="og:url" content="https://mdtamim528.dpdns.org/scan">
+<meta property="og:image" content="https://mdtamim528.dpdns.org/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--text:#14201a;--muted:#5a6b62;--border:#d8e2dc;--accent:#0b6e4f;--accent2:#0a5c42;--soft:#e7f2ec}
+html[data-theme="dark"]{--bg:#0e1512;--card:#16211c;--text:#e8f0eb;--muted:#9db3a8;--border:#2a3a32;--accent:#1fae7d;--accent2:#25c48d;--soft:#1b2b23}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:5}
+header img{width:42px;height:42px;border-radius:50%}
+header .brand{font-weight:700;font-size:1.05rem;line-height:1.15}
+header .slogan{color:var(--muted);font-size:.82rem}
+header nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+header nav a{color:var(--accent);text-decoration:none;font-weight:600;padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:var(--soft)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:.2em 0 .15em}
+.sub{color:var(--muted);margin:0 0 18px}
+.privacy{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+#drop{border:2.5px dashed var(--accent);border-radius:18px;background:var(--card);padding:42px 18px;text-align:center;cursor:pointer;transition:.15s}
+#drop.over{background:var(--soft);transform:scale(1.005)}
+#drop .big{font-size:2.6rem}
+#drop p{margin:6px 0;color:var(--muted)}
+#drop .btn{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;font-weight:700;padding:11px 26px;border-radius:999px}
+#work{display:none;margin-top:20px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.panel h2{font-size:1.05rem;margin:0 0 12px}
+.preset{display:flex;gap:8px;margin-bottom:14px}
+.preset button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-family:inherit;font-weight:600;cursor:pointer}
+.preset button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ctl{margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
+.ctl label span{color:var(--muted);font-weight:500}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.toggles{display:grid;gap:8px;margin:14px 0}
+.toggles label{display:flex;gap:9px;align-items:center;font-weight:600;cursor:pointer}
+.toggles input{width:19px;height:19px;accent-color:var(--accent)}
+.actions{display:grid;gap:9px;margin-top:16px}
+.actions button{padding:12px;border-radius:12px;border:0;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+#dlPdf{background:var(--accent);color:#fff}
+#dlJpg{background:var(--soft);color:var(--text);border:1px solid var(--border)}
+#rand{background:transparent;color:var(--accent);border:1.5px dashed var(--accent)}
+#newFile{background:transparent;color:var(--muted);font-weight:600}
+.viewbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.viewbar button{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-weight:600;cursor:pointer}
+.viewbar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.viewbar .pginfo{margin-left:auto;color:var(--muted);font-weight:600}
+.previews{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.previews.single{grid-template-columns:1fr}
+figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
+figcaption{font-weight:700;margin-bottom:8px;color:var(--muted)}
+figure canvas{width:100%;height:auto;display:block;border-radius:6px;background:#8883}
+#thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px}
+#thumbs button{flex:0 0 auto;border:2.5px solid var(--border);border-radius:10px;padding:3px;background:var(--card);cursor:pointer}
+#thumbs button.on{border-color:var(--accent)}
+#thumbs canvas{width:64px;height:auto;display:block;border-radius:6px}
+#thumbs small{display:block;text-align:center;color:var(--muted);font-weight:600}
+#status{margin-top:14px;color:var(--muted);font-weight:600;min-height:1.4em}
+footer{text-align:center;color:var(--muted);padding:22px;border-top:1px solid var(--border)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.previews{grid-template-columns:1fr}h1{font-size:1.4rem}#drop{padding:30px 14px}}
+</style>
+</head>
+<body>
+<!-- scan-tool-20270102 -->
+<header>
+  <a href="blog" aria-label="Blog"><img src="icons/icon-192.png" alt="TAMIM 528 World"></a>
+  <div><div class="brand">TAMIM 528 World</div><div class="slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div></div>
+  <nav><a href="blog">📝 Blog</a><a href="./">🏠 মূল পেজ</a></nav>
+</header>
+<main>
+  <h1>🖨️ Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন</h1>
+  <p class="sub">PDF বা ছবি দিন, হালকা বাঁক, noise, blur আর কাগজের রং দিয়ে সত্যিকারের scan-এর মতো বানিয়ে PDF/JPG download করুন।</p>
+  <div class="privacy">🔒 <b>আপনার file আপনার browser-এর ভিতরেই থাকে</b> — কোথাও upload হয় না, server-এ যায় না। Internet ছাড়া effect-এর হিসাবও আপনার ফোন/কম্পিউটারেই হয়।</div>
+
+  <div id="drop" role="button" tabindex="0" aria-label="PDF বা ছবি বেছে নিন">
+    <div class="big">📄</div>
+    <p><b>এখানে PDF বা ছবি টেনে ছাড়ুন</b></p>
+    <p>অথবা click করে বেছে নিন (PDF, JPG, PNG, WebP)</p>
+    <span class="btn">File বেছে নিন</span>
+    <input type="file" id="file" accept="application/pdf,image/*" hidden>
+  </div>
+  <div id="status"></div>
+
+  <section id="work">
+    <div class="layout">
+      <aside class="panel">
+        <h2>🎚️ Scan effect</h2>
+        <div class="preset">
+          <button data-preset="light">হালকা</button>
+          <button data-preset="medium" class="on">মাঝারি</button>
+          <button data-preset="strong">বেশি</button>
+        </div>
+        <div class="ctl"><label>বাঁক (rotation) <span id="vRot"></span></label><input type="range" id="rot" min="0" max="30" value="10"></div>
+        <div class="ctl"><label>Noise / দানা <span id="vNoise"></span></label><input type="range" id="noise" min="0" max="100" value="35"></div>
+        <div class="ctl"><label>Blur / ঝাপসা <span id="vBlur"></span></label><input type="range" id="blur" min="0" max="30" value="7"></div>
+        <div class="ctl"><label>উজ্জ্বলতা <span id="vBri"></span></label><input type="range" id="bri" min="70" max="130" value="103"></div>
+        <div class="ctl"><label>Contrast <span id="vCon"></span></label><input type="range" id="con" min="70" max="140" value="108"></div>
+        <div class="ctl"><label>কাগজের হলদে রং <span id="vTint"></span></label><input type="range" id="tint" min="0" max="100" value="30"></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="gray"> সাদা-কালো (grayscale)</label>
+          <label><input type="checkbox" id="shadow" checked> ধারের ছায়া (edge shadow)</label>
+        </div>
+        <div class="actions">
+          <button id="dlPdf">⬇️ Scanned PDF download</button>
+          <button id="dlJpg">⬇️ এই পেজের JPG download</button>
+          <button id="rand">🎲 আবার নতুন করে বাঁক দিন</button>
+          <button id="newFile">↩️ অন্য file নিন</button>
+        </div>
+      </aside>
+      <div>
+        <div class="viewbar">
+          <button data-view="both" class="on">পাশাপাশি</button>
+          <button data-view="scan">শুধু scan</button>
+          <button data-view="orig">শুধু আসল</button>
+          <span class="pginfo" id="pgInfo"></span>
+        </div>
+        <div class="previews" id="previews">
+          <figure id="figOrig"><figcaption>আসল</figcaption><canvas id="cvOrig"></canvas></figure>
+          <figure id="figScan"><figcaption>Scan করা</figcaption><canvas id="cvScan"></canvas></figure>
+        </div>
+        <div id="thumbs"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>© <span id="yr"></span> TAMIM 528 World। সর্বস্বত্ব সংরক্ষিত।</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+var bn=function(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
+document.getElementById('yr').textContent=bn(new Date().getFullYear());
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+var $=function(id){return document.getElementById(id);};
+var pages=[],cur=0,fileName='scanned';
+var PRESETS={light:{rot:5,noise:15,blur:3,bri:101,con:103,tint:15},
+             medium:{rot:10,noise:35,blur:7,bri:103,con:108,tint:30},
+             strong:{rot:20,noise:65,blur:14,bri:106,con:115,tint:55}};
+function settings(){return{rot:+$('rot').value/10,noise:+$('noise').value,blur:+$('blur').value/10,
+  bri:+$('bri').value,con:+$('con').value,tint:+$('tint').value,gray:$('gray').checked,shadow:$('shadow').checked};}
+function labels(){var s=settings();$('vRot').textContent=bn(s.rot.toFixed(1))+'°';$('vNoise').textContent=bn(s.noise);
+  $('vBlur').textContent=bn(s.blur.toFixed(1));$('vBri').textContent=bn(s.bri)+'%';$('vCon').textContent=bn(s.con)+'%';$('vTint').textContent=bn(s.tint);}
+function status(t){$('status').textContent=t||'';}
+/* seeded random so a page keeps its tilt until re-randomized */
+function rng(seed){var x=seed||1;return function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};}
+var noiseTile=null;
+function makeNoise(){var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d');
+  var d=x.createImageData(256,256);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255|0;
+  d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);return c;}
+function renderEffect(page,s,out){
+  var src=page.canvas,W=src.width,H=src.height;
+  out.width=W;out.height=H;var x=out.getContext('2d');
+  var r=rng(page.seed);
+  var angle=(r()*2-1)*s.rot*Math.PI/180;
+  var jx=(r()*2-1)*W*0.004,jy=(r()*2-1)*H*0.004;
+  /* paper */
+  var t=s.tint/100;
+  x.fillStyle='rgb('+Math.round(255-14*t)+','+Math.round(255-24*t)+','+Math.round(255-58*t)+')';
+  x.fillRect(0,0,W,H);
+  x.save();
+  x.translate(W/2+jx,H/2+jy);x.rotate(angle);
+  var scale=1.015; /* hide rotated corners a little, like a real scan crop */
+  try{x.filter='blur('+s.blur+'px) brightness('+s.bri+'%) contrast('+s.con+'%)'+(s.gray?' grayscale(100%)':'');}catch(e){}
+  x.drawImage(src,-W*scale/2,-H*scale/2,W*scale,H*scale);
+  x.restore();
+  try{x.filter='none';}catch(e){}
+  /* paper tint wash */
+  if(t>0){x.globalCompositeOperation='multiply';
+    x.fillStyle='rgba(255,'+Math.round(244-30*t)+','+Math.round(214-70*t)+','+(0.35*t)+')';
+    x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';}
+  /* grain */
+  if(s.noise>0){if(!noiseTile)noiseTile=makeNoise();
+    x.save();x.globalAlpha=s.noise/100*0.16;x.globalCompositeOperation='overlay';
+    var pat=x.createPattern(noiseTile,'repeat');x.fillStyle=pat;x.fillRect(0,0,W,H);x.restore();}
+  /* vignette + edge shadow */
+  if(s.shadow){var g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,25,15,0.28)');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    var eg=x.createLinearGradient(0,0,W*0.035,0);
+    eg.addColorStop(0,'rgba(0,0,0,0.20)');eg.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=eg;x.fillRect(0,0,W*0.035,H);}
+  return out;
+}
+function showPage(){
+  if(!pages.length)return;
+  var p=pages[cur],o=$('cvOrig');
+  o.width=p.canvas.width;o.height=p.canvas.height;
+  o.getContext('2d').drawImage(p.canvas,0,0);
+  renderEffect(p,settings(),$('cvScan'));
+  $('pgInfo').textContent='পেজ '+bn(cur+1)+' / '+bn(pages.length);
+  var th=$('thumbs').children;
+  for(var i=0;i<th.length;i++)th[i].classList.toggle('on',i===cur);
+}
+function buildThumbs(){
+  var box=$('thumbs');box.innerHTML='';
+  if(pages.length<2)return;
+  pages.forEach(function(p,i){
+    var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','পেজ '+(i+1));
+    var c=document.createElement('canvas');
+    var sc=128/p.canvas.width;c.width=128;c.height=Math.max(1,Math.round(p.canvas.height*sc));
+    c.getContext('2d').drawImage(p.canvas,0,0,c.width,c.height);
+    var s=document.createElement('small');s.textContent=bn(i+1);
+    b.appendChild(c);b.appendChild(s);
+    b.onclick=function(){cur=i;showPage();};
+    box.appendChild(b);
+  });
+}
+function ready(name){
+  fileName=(name||'scanned').replace(/\.[^.]+$/,'')||'scanned';
+  cur=0;$('work').style.display='block';buildThumbs();showPage();
+  status('✅ '+bn(pages.length)+' পেজ তৈরি — effect বদলে দেখুন, তারপর download করুন।');
+  $('work').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function loadImage(file){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var max=1700,sc=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    pages=[{canvas:c,seed:(Math.random()*1e9)|0}];ready(file.name);
+  };
+  img.onerror=function(){status('❌ ছবিটা খোলা গেল না। অন্য file দিয়ে চেষ্টা করুন।');};
+  img.src=url;
+}
+function loadPdf(file){
+  if(!window.pdfjsLib){status('❌ PDF reader load হয়নি — internet check করে page reload করুন।');return;}
+  status('⏳ PDF পড়া হচ্ছে…');
+  file.arrayBuffer().then(function(buf){
+    return pdfjsLib.getDocument({data:buf}).promise;
+  }).then(function(pdf){
+    pages=[];var chain=Promise.resolve();
+    for(var n=1;n<=pdf.numPages;n++)(function(n){
+      chain=chain.then(function(){return pdf.getPage(n);}).then(function(pg){
+        var vp0=pg.getViewport({scale:1});
+        var scale=Math.min(2.2,1500/vp0.width);
+        var vp=pg.getViewport({scale:scale});
+        var c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+        return pg.render({canvasContext:x,viewport:vp}).promise.then(function(){
+          pages.push({canvas:c,seed:(Math.random()*1e9)|0});
+          status('⏳ পেজ '+bn(n)+' / '+bn(pdf.numPages)+' তৈরি হচ্ছে…');
+        });
+      });
+    })(n);
+    return chain;
+  }).then(function(){ready(file.name);})
+  .catch(function(){status('❌ PDF-টা খোলা গেল না। Password দেওয়া PDF হলে আগে password খুলে নিন।');});
+}
+function handle(file){
+  if(!file)return;
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))loadPdf(file);
+  else if(/^image\//.test(file.type))loadImage(file);
+  else status('❌ শুধু PDF বা ছবি (JPG/PNG/WebP) দেওয়া যাবে।');
+}
+var drop=$('drop');
+drop.onclick=function(){$('file').click();};
+drop.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};
+$('file').onchange=function(){handle(this.files[0]);this.value='';};
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+drop.addEventListener('drop',function(e){handle(e.dataTransfer.files[0]);});
+document.addEventListener('paste',function(e){
+  var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];
+  if(f)handle(f);
+});
+var deb=null;
+function changed(){labels();clearTimeout(deb);deb=setTimeout(showPage,60);}
+['rot','noise','blur','bri','con','tint'].forEach(function(id){$(id).addEventListener('input',function(){
+  document.querySelectorAll('.preset button').forEach(function(b){b.classList.remove('on');});changed();});});
+['gray','shadow'].forEach(function(id){$(id).addEventListener('change',changed);});
+document.querySelectorAll('.preset button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.preset button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');var p=PRESETS[b.dataset.preset];
+    $('rot').value=p.rot;$('noise').value=p.noise;$('blur').value=p.blur;
+    $('bri').value=p.bri;$('con').value=p.con;$('tint').value=p.tint;changed();
+  };
+});
+document.querySelectorAll('.viewbar button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.viewbar button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');var v=b.dataset.view;
+    $('figOrig').style.display=v==='scan'?'none':'';
+    $('figScan').style.display=v==='orig'?'none':'';
+    $('previews').classList.toggle('single',v!=='both');
+  };
+});
+$('rand').onclick=function(){pages.forEach(function(p){p.seed=(Math.random()*1e9)|0;});noiseTile=null;showPage();};
+$('newFile').onclick=function(){$('file').click();};
+function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
+$('dlJpg').onclick=function(){
+  if(!pages.length)return;
+  var out=renderEffect(pages[cur],settings(),document.createElement('canvas'));
+  out.toBlob(function(b){saveBlob(b,fileName+'-scanned-page'+(cur+1)+'.jpg');},'image/jpeg',0.88);
+};
+$('dlPdf').onclick=function(){
+  if(!pages.length)return;
+  if(!window.jspdf){status('❌ PDF বানানোর library load হয়নি — page reload করুন।');return;}
+  status('⏳ Scanned PDF বানানো হচ্ছে…');
+  setTimeout(function(){
+    var s=settings(),doc=null;
+    pages.forEach(function(p,i){
+      var out=renderEffect(p,s,document.createElement('canvas'));
+      var land=out.width>out.height;
+      if(!doc)doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'landscape':'portrait'});
+      else doc.addPage('a4',land?'landscape':'portrait');
+      var pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+      var sc=Math.min(pw/out.width,ph/out.height);
+      var w=out.width*sc,h=out.height*sc;
+      doc.addImage(out.toDataURL('image/jpeg',0.85),'JPEG',(pw-w)/2,(ph-h)/2,w,h);
+    });
+    doc.save(fileName+'-scanned.pdf');
+    status('✅ Scanned PDF download হয়েছে ('+bn(pages.length)+' পেজ)।');
+  },30);
+};
+labels();
+})();
+</script>
+</body>
+</html>
