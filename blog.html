@@ -1375,6 +1375,14 @@ html.splash-show #splash528{display:flex}
 .cat-drawer-foot a,.cat-drawer-foot button.tsp-drawer-btn{flex:1 1 0!important;min-width:0!important;padding:9px 1px!important;font-size:clamp(9px,2.7vw,10px)!important;letter-spacing:-.03em;overflow:hidden}
 .cat-drawer-foot a span,.cat-drawer-foot button.tsp-drawer-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .cat-drawer-foot a i{font-size:1.05rem}
+/* my-app-drawer-20270102 */
+.cat-drawer .myapp-head{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-weight:800;font-size:1.02rem}
+.cat-drawer .myapp-head .cat-count{margin-left:auto;min-width:26px;text-align:center;font-size:.78rem;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:var(--brand-soft,rgba(11,110,79,.12));color:var(--brand)}
+.cat-drawer .myapp-btn{font-family:inherit;text-align:left;cursor:pointer;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);display:flex;flex-direction:row;align-items:center;gap:12px;transition:border-color .25s ease;-webkit-user-select:none;user-select:none}
+.cat-drawer .myapp-btn:hover{border-color:var(--brand)}
+.cat-drawer .myapp-btn i{font-size:1.25rem;margin:0;width:26px;text-align:center;flex:0 0 auto;color:var(--brand)}
+.cat-drawer .myapp-btn strong{display:block;line-height:1.25}
+.cat-drawer .myapp-btn small{display:block;color:var(--muted)}
 @media(max-width:360px){.cat-drawer-foot{gap:4px!important;padding-left:8px!important;padding-right:8px!important}.cat-drawer-foot a,.cat-drawer-foot button.tsp-drawer-btn{font-size:9px!important}}
 </style>
 </head>
@@ -1602,7 +1610,11 @@ html.splash-show #splash528{display:flex}
       <button type="button" class="folder" data-filter="কাজের অভিজ্ঞতা"><i class="fas fa-briefcase"></i><strong>কাজের অভিজ্ঞতা</strong><small>কাজের মাঠের অভিজ্ঞতা</small></button>
       <button type="button" class="folder" data-filter="গল্পের আসর"><i class="fas fa-feather-pointed"></i><strong>গল্পের আসর</strong><small>গল্পে জীবনের শিক্ষা</small></button>
       <button type="button" class="folder" data-filter="অন্যান্য"><i class="fas fa-list"></i><strong>অন্যান্য</strong><small>আরও নানা বিষয়</small></button>
+      <div class="myapp-head"><span>📱 My App</span><span class="cat-count" aria-label="২টি app">২</span></div>
+      <button type="button" class="myapp-btn" id="myApp528Btn"><i class="fas fa-toolbox"></i><span><strong>528 Tools</strong><small>পাঁচশো আঠাশ টুলস</small></span></button>
+      <a class="myapp-btn" href="scan"><i class="fas fa-print"></i><span><strong>Scan Look</strong><small>PDF/image scan-এর মতো করুন</small></span></a>
     </div>
+    <script>/* my-app-drawer-20270102 */(function(){var b=document.getElementById('myApp528Btn');if(b)b.addEventListener('click',function(){try{sessionStorage.setItem('tamim528-unlock',String(Date.now()));}catch(e){}window.location.href='528';});})();</script>
     <div class="cat-drawer-foot" aria-label="যোগাযোগ">
       <a class="cdf-wa" href="https://wa.me/966534317989" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a>
       <a class="cdf-mail" href="mailto:tamimtalukdar663@gmail.com"><i class="fas fa-envelope"></i><span>Email</span></a>
