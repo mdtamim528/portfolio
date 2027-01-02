@@ -332,7 +332,17 @@ function loadExcelPlain(buf){
  mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
 }
 /* ---------- Excel styled (ExcelJS): original formatting ---------- */
-var THEME_COLORS=["#ffffff","#000000","#eeece1","#1f497d","#4f81bd","#c0504d","#9bbb59","#8064a2","#4bacc6","#f79646","#0000ff","#800080"];
+var THEME_COLORS=["#ffffff","#000000","#e7e6e6","#44546a","#5b9bd5","#ed7d31","#a5a5a5","#ffc000","#4472c4","#70ad47","#0563c1","#954f72"];
+function parseTheme(wb){
+ try{var themes=wb.model&&wb.model.themes;if(!themes)return;
+  var xml=themes.theme1||themes[Object.keys(themes)[0]];if(!xml)return;
+  var order=["lt1","dk1","lt2","dk2","accent1","accent2","accent3","accent4","accent5","accent6","hlink","folHlink"];
+  order.forEach(function(name,i){
+   var m=new RegExp("<a:"+name+">([\\s\\S]*?)</a:"+name+">").exec(xml);if(!m)return;
+   var c=/(?:srgbClr val|lastClr)="([0-9A-Fa-f]{6})"/.exec(m[1]);
+   if(c)THEME_COLORS[i]="#"+c[1].toLowerCase();
+  });}catch(e){}
+}
 var INDEXED_COLORS=["#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#800000","#008000","#000080","#808000","#800080","#008080","#c0c0c0","#808080","#9999ff","#993366","#ffffcc","#ccffff","#660066","#ff8080","#0066cc","#ccccff","#000080","#ff00ff","#ffff00","#00ffff","#800080","#800000","#008080","#0000ff","#00ccff","#ccffff","#ccffcc","#ffff99","#99ccff","#ff99cc","#ffcc99","#3366ff","#33cccc","#99cc00","#ffcc00","#ff9900","#ff6600","#666699","#969696","#003366","#339966","#003300","#333300","#993300","#993366","#333399","#333333"];
 function applyTint(hex,tint){
  if(!hex||!tint)return hex;
@@ -405,9 +415,14 @@ function fmtDate(d,fmt){
  var p=function(n){return (n<10?"0":"")+n};
  var map={yyyy:d.getFullYear(),yy:String(d.getFullYear()).slice(2),mm:p(d.getMonth()+1),m:d.getMonth()+1,dd:p(d.getDate()),d:d.getDate(),hh:p(d.getHours()),h:d.getHours(),ss:p(d.getSeconds())};
  var out=fmt.replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,"");
+ var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+ var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ out=out.replace(/dddd/g,"\u0001").replace(/ddd/g,"\u0002").replace(/mmmm/g,"\u0003").replace(/mmm/g,"\u0004");
  out=out.replace(/yyyy|yy|dd|d|hh|h|ss|mm|m/g,function(tok){
    if(tok==="mm"||tok==="m"){ /* minutes if after h: */ return map[tok]}
    return map[tok]});
+ out=out.replace(/\u0001/g,days[d.getDay()]).replace(/\u0002/g,days[d.getDay()].slice(0,3))
+        .replace(/\u0003/g,months[d.getMonth()]).replace(/\u0004/g,months[d.getMonth()].slice(0,3));
  return out.replace(/AM\/PM/gi,d.getHours()<12?"AM":"PM");
 }
 function fmtNumFmt(v,fmt){
@@ -436,7 +451,7 @@ function cellStyle(cell){
 }
 function loadExcelStyled(buf){
  var wb=new ExcelJS.Workbook();
- return wb.xlsx.load(buf).then(function(){
+ return wb.xlsx.load(buf).then(function(){parseTheme(wb);
   excelPages=[];
   wb.eachSheet(function(ws){
    if(ws.state==="hidden"||ws.state==="veryHidden")return;
@@ -446,8 +461,8 @@ function loadExcelStyled(buf){
    var mg=ws.pageMargins||ps.margins||{};curWs=ws;
    var mL=(mg.left!=null?mg.left:0.4)*72,mR=(mg.right!=null?mg.right:0.4)*72,
        mT=(mg.top!=null?mg.top:0.5)*72,mB=(mg.bottom!=null?mg.bottom:0.5)*72;
-   mL=Math.min(Math.max(mL,18),90);mR=Math.min(Math.max(mR,18),90);
-   mT=Math.min(Math.max(mT,18),90);mB=Math.min(Math.max(mB,18),90);
+   mL=Math.min(Math.max(mL,0),90);mR=Math.min(Math.max(mR,0),90);
+   mT=Math.min(Math.max(mT,0),90);mB=Math.min(Math.max(mB,0),90);
    /* print area */
    var r1=1,r2=ws.rowCount||1,c1=1,c2=ws.columnCount||1;
    if(ps.printArea){var pa=String(ps.printArea).split(",")[0].replace(/'/g,"").split("!").pop();
@@ -501,12 +516,13 @@ function loadExcelStyled(buf){
    var titleH=titleData.reduce(function(a,x){return a+x.h},0);
    var rowsAll=[];for(var r=r1;r<=r2;r++)if(titleRows.indexOf(r)<0)rowsAll.push(rowData(r));
    /* images */
-   var images=[];
+   var images=[];var imgPromises=wb._imgPromises||(wb._imgPromises=[]);
    try{(ws.getImages?ws.getImages():[]).forEach(function(im){
      var media=wb.model.media&&wb.model.media[im.imageId];
      if(media&&media.buffer){var bytes=new Uint8Array(media.buffer);
        var bin="";for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-       var img=new Image();img.src="data:image/"+(media.extension||"png")+";base64,"+btoa(bin);
+       var img=new Image();imgPromises.push(new Promise(function(res){img.onload=res;img.onerror=res}));
+       img.src="data:image/"+(media.extension||"png")+";base64,"+btoa(bin);
        images.push({img:img,tl:im.range&&im.range.tl,ext:im.range&&im.range.ext});}
    })}catch(e){}
    /* paginate */
@@ -522,7 +538,9 @@ function loadExcelStyled(buf){
    if(cur.length)pushPage();
   });
   if(!excelPages.length)throw new Error("empty");
-  mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
+  return Promise.all(wb._imgPromises||[]).then(function(){
+   mode="excel";pdfDoc=null;pdfBytes=null;totalPages=excelPages.length;curPage=1;showLoaded();
+  });
  });
 }
 function fontCss(f,scale){
@@ -534,8 +552,6 @@ function drawStyledPage(canvas,pg,scale){
  var ctx=canvas.getContext("2d");ctx.scale(scale,scale);
  ctx.fillStyle="#fff";ctx.fillRect(0,0,pg.w,pg.h);
  var x0=pg.mL,y=pg.mT;
- ctx.fillStyle="#0b6e4f";ctx.font="700 11px 'Hind Siliguri',sans-serif";ctx.textBaseline="top";
- ctx.fillText(pg.sheet,x0,y-14>2?y-14:2);
  var allRows=pg.titleRows.concat(pg.rows);
  var xPos=[x0];pg.colW.forEach(function(w){xPos.push(xPos[xPos.length-1]+w)});
  var yPos={};var yy=y;
@@ -545,7 +561,7 @@ function drawStyledPage(canvas,pg,scale){
    for(var i=0;i<pg.merges.length;i++){var m=pg.merges[i];
      if(cell.r>=m.r1&&cell.r<=m.r2&&cell.c>=m.c1&&cell.c<=m.c2&&!(cell.r===m.r1&&cell.c===m.c1))return m}
    return null}
- allRows.forEach(function(rd){
+ [0,1].forEach(function(phase){allRows.forEach(function(rd){
   if(rd.h<=0)return;
   rd.cells.forEach(function(cell,ci){
    var m=mergeOf(cell),covered=inMerge(cell);
@@ -554,8 +570,8 @@ function drawStyledPage(canvas,pg,scale){
      h=0;allRows.forEach(function(x2){if(x2.r>=m.r1&&x2.r<=m.r2)h+=x2.h});
      if(h<=0)h=rd.h;}
    if(covered&&!m){return} /* master draws fill/border/text once across span */
-   if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,w,h)}
-   drawBorders(ctx,cell,x,ry,w,h);
+   if(phase===0){if(cell.st.fill){ctx.fillStyle=cell.st.fill;ctx.fillRect(x,ry,w,h)}
+   drawBorders(ctx,cell,x,ry,w,h);return}
    if(!cell.text&&!cell.rich)return;
    var f=cell.st.font;ctx.font=fontCss(f,pg.scale);
    if(cell.rich&&cell.rich.length&&cell.st.align.h!=="center"&&!cell.st.align.wrap){
@@ -569,13 +585,20 @@ function drawStyledPage(canvas,pg,scale){
    }
    ctx.fillStyle=f.color;ctx.textBaseline="top";
    var pad=3*pg.scale+1,avail=w-pad*2;
+   if(!cell.st.align.wrap&&(cell.st.align.h===""||cell.st.align.h==="left")){
+     for(var oc=ci+1;oc<rd.cells.length;oc++){var occ=rd.cells[oc];
+       if(occ.text||inMerge(occ))break;avail+=pg.colW[oc];}
+   }
    var lines;
    if(cell.st.align.wrap)lines=wrapLines(ctx,cell.text,avail);
-   else lines=String(cell.text).split("\n");
+   else{lines=String(cell.text).split("\n");
+     var longest=Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width}).concat([0]));
+     if(longest>avail&&avail>10){var shrink=Math.max(0.55,avail/longest);
+       ctx.font=fontCss({name:f.name,size:f.size*shrink,bold:f.bold,italic:f.italic},pg.scale);}}
    var lh=f.size*pg.scale*1.25;
    var blockH=lines.length*lh;
    var ty=cell.st.align.v==="top"?ry+2:cell.st.align.v==="middle"||cell.st.align.v==="center"?ry+Math.max(0,(h-blockH)/2):ry+Math.max(0,h-blockH-2);
-   ctx.save();ctx.beginPath();ctx.rect(x+1,ry+1,w-2,h-2);ctx.clip();
+   ctx.save();ctx.beginPath();ctx.rect(x+1,ry+1,Math.max(w,avail+pad*2)-2,h-2);ctx.clip();
    lines.forEach(function(ln,li){
      var tw=ctx.measureText(ln).width;
      var ha=cell.st.align.h||(cell.num?"right":"left");
@@ -586,7 +609,7 @@ function drawStyledPage(canvas,pg,scale){
    });
    ctx.restore();
   });
- });
+ });});
  /* images anchored */
  (pg.images||[]).forEach(function(im){
    if(!im.img.complete||!im.tl)return;
@@ -595,7 +618,11 @@ function drawStyledPage(canvas,pg,scale){
    var ix=xPos[col-pg.c1]||x0,iy=yPos[row];
    var iw=(im.ext&&im.ext.width?im.ext.width*0.75:120)*pg.scale;
    var ih=(im.ext&&im.ext.height?im.ext.height*0.75:80)*pg.scale;
-   try{ctx.drawImage(im.img,ix,iy,iw,ih)}catch(e){}
+   try{var nw=im.img.naturalWidth,nh=im.img.naturalHeight;
+     if(nw&&nh){var boxA=iw/ih,imgA=nw/nh,sx=0,sy=0,sw=nw,sh=nh;
+       if(imgA>boxA){sw=nh*boxA;sx=(nw-sw)/2}else{sh=nw/boxA;sy=(nh-sh)/2}
+       ctx.drawImage(im.img,sx,sy,sw,sh,ix,iy,iw,ih);}
+     else ctx.drawImage(im.img,ix,iy,iw,ih);}catch(e){}
  });
 }
 function drawBorders(ctx,cell,x,y,w,h){
