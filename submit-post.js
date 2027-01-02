@@ -18,7 +18,7 @@
   var ADMIN_EMAIL = 'tamimtalukdar663@gmail.com';
   /* member-post-features-20270101 : স্বাস্থ্য + অন্যান্য category যোগ */
   var CATEGORIES = ['প্রযুক্তি টিপস', 'Excel টিপস', 'ব্যাংক', 'সরকারি সেবা', 'কাজের অভিজ্ঞতা',
-    'প্রবাস জীবন', 'বাংলাদেশ', 'শিক্ষা', 'ইসলামি', 'ইসলামি গল্প', 'স্বাস্থ্য', 'অন্যান্য'];
+    'প্রবাস জীবন', 'বাংলাদেশ', 'শিক্ষা', 'ইসলামি', 'ইসলামি গল্প', 'স্বাস্থ্য', 'গল্পের আসর', 'অন্যান্য'];
   var user = null, db = null, auth = null, coverDataUrl = '';
 
   function el(tag, cls, text) {
