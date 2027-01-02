@@ -27,6 +27,9 @@ header img{width:40px;height:40px;border-radius:50%}
 .brand{font-weight:700;line-height:1.15}.slogan{color:var(--muted);font-size:.8rem}
 header nav{margin-left:auto;display:flex;gap:8px}
 header nav a{color:var(--accent);text-decoration:none;font-weight:600;padding:7px 13px;border:1px solid var(--border);border-radius:999px;background:var(--soft)}
+#langToggle{display:flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--card)}
+#langToggle button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-weight:800;font-size:.95rem;padding:8px 16px;cursor:pointer}
+#langToggle button.on{background:var(--accent);color:#fff}
 .app{display:grid;grid-template-columns:348px 1fr;min-height:calc(100vh - 61px)}
 /* ---------- left panel ---------- */
 .panel{background:var(--card);border-right:1px solid var(--border);padding:16px;overflow-y:auto;max-height:calc(100vh - 61px);position:sticky;top:61px}
@@ -104,99 +107,99 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
 </style>
 </head>
 <body>
-<!-- scan-tool-20270102 scan-layout-v2-20270102 -->
+<!-- scan-tool-20270102 scan-layout-v2-20270102 scan-lang-toggle-20270102 -->
 <header>
   <a href="blog" aria-label="Blog"><img src="icons/icon-192.png" alt="TAMIM 528 World"></a>
-  <div><div class="brand">TAMIM 528 World</div><div class="slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div></div>
-  <nav><a href="blog">📝 Blog</a><a href="./">🏠 মূল পেজ</a></nav>
+  <div><div class="brand">TAMIM 528 World</div><div class="slogan" data-i18n="slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div></div>
+  <nav><div id="langToggle" role="group" aria-label="Language / ভাষা"><button type="button" data-lang="bn" class="on">বাংলা</button><button type="button" data-lang="en">English</button></div><a href="blog">📝 Blog</a><a href="./" data-i18n="home">🏠 মূল পেজ</a></nav>
 </header>
 
 <div class="app">
   <!-- ================= LEFT PANEL ================= -->
   <aside class="panel">
     <h1>🖨️ Scan Look</h1>
-    <p class="sub">PDF/ছবিকে scan করা কাগজের মতো করুন — signature ও watermark সহ, সম্পূর্ণ ফ্রি।</p>
+    <p class="sub" data-i18n="sub">PDF/ছবিকে scan করা কাগজের মতো করুন — signature ও watermark সহ, সম্পূর্ণ ফ্রি।</p>
 
     <section class="sec">
-      <h2>📂 Select / drop file</h2>
-      <div id="drop" role="button" tabindex="0" aria-label="PDF বা ছবি বেছে নিন">
+      <h2 data-i18n="selectFile">📂 Select / drop file</h2>
+      <div id="drop" role="button" tabindex="0" data-i18n-aria="dropAria" aria-label="PDF বা ছবি বেছে নিন">
         <div class="big">📄</div>
-        <p><b>PDF বা ছবি এখানে টেনে ছাড়ুন</b></p>
-        <p>Supports PDF &amp; images (JPG, PNG, WebP) · paste-ও করা যাবে</p>
-        <span class="btn">Select file</span>
+        <p><b data-i18n="dropHere">PDF বা ছবি এখানে টেনে ছাড়ুন</b></p>
+        <p data-i18n="supports">Supports PDF &amp; images (JPG, PNG, WebP) · paste-ও করা যাবে</p>
+        <span class="btn" data-i18n="selectBtn">Select file</span>
         <input type="file" id="file" accept="application/pdf,image/*" hidden>
       </div>
       <div id="fileInfo"><b id="fiName"></b><span id="fiMeta"></span></div>
-      <p class="privacy">🔒 Processed locally in your browser — <b>file কখনো upload হয় না</b>, server-এ যায় না।</p>
+      <p class="privacy" data-i18n-html="privacy">🔒 Processed locally in your browser — <b>file কখনো upload হয় না</b>, server-এ যায় না।</p>
     </section>
 
     <section class="sec">
-      <h2>🎚️ Scan Settings</h2>
+      <h2 data-i18n="scanSettings">🎚️ Scan Settings</h2>
       <div class="preset">
-        <button data-preset="light">হালকা</button>
-        <button data-preset="medium" class="on">মাঝারি</button>
-        <button data-preset="strong">বেশি</button>
+        <button data-preset="light" data-i18n="light">হালকা</button>
+        <button data-preset="medium" class="on" data-i18n="medium">মাঝারি</button>
+        <button data-preset="strong" data-i18n="strong">বেশি</button>
       </div>
-      <div class="row"><label for="colorspace">Colorspace</label>
+      <div class="row"><label for="colorspace" data-i18n="colorspace">Colorspace</label>
         <select id="colorspace">
-          <option value="color" selected>Colorful</option>
-          <option value="gray">Grayscale</option>
+          <option value="color" selected data-i18n="colorful">Colorful</option>
+          <option value="gray" data-i18n="grayscale">Grayscale</option>
           <option value="bw">B&amp;W</option>
         </select></div>
-      <div class="row"><label>Border (ধারের কালো কিনারা)</label>
+      <div class="row"><label data-i18n="border">Border (ধারের কালো কিনারা)</label>
         <span class="switch"><input type="checkbox" id="border" checked><i></i></span></div>
-      <div class="ctl"><label>Rotate <span id="vRot"></span></label><input type="range" id="rot" min="-50" max="50" value="0"></div>
-      <div class="ctl"><label>Rotate Variance <span id="vVar"></span></label><input type="range" id="variance" min="0" max="30" value="10"></div>
-      <div class="ctl"><label>Brightness <span id="vBri"></span></label><input type="range" id="bri" min="70" max="130" value="103"></div>
-      <div class="ctl"><label>Contrast <span id="vCon"></span></label><input type="range" id="con" min="70" max="140" value="108"></div>
-      <div class="ctl"><label>Blur <span id="vBlur"></span></label><input type="range" id="blur" min="0" max="100" value="18"></div>
-      <div class="ctl"><label>Noise <span id="vNoise"></span></label><input type="range" id="noise" min="0" max="100" value="35"></div>
-      <div class="ctl"><label>Yellowish <span id="vYel"></span></label><input type="range" id="yellow" min="0" max="100" value="30"></div>
-      <div class="ctl"><label>Resolution <span id="vPpi"></span></label><input type="range" id="ppi" min="72" max="300" step="1" value="150"></div>
+      <div class="ctl"><label><span data-i18n="rotate">Rotate</span> <span id="vRot"></span></label><input type="range" id="rot" min="-50" max="50" value="0"></div>
+      <div class="ctl"><label><span data-i18n="rotVar">Rotate Variance</span> <span id="vVar"></span></label><input type="range" id="variance" min="0" max="30" value="10"></div>
+      <div class="ctl"><label><span data-i18n="brightness">Brightness</span> <span id="vBri"></span></label><input type="range" id="bri" min="70" max="130" value="103"></div>
+      <div class="ctl"><label><span data-i18n="contrast">Contrast</span> <span id="vCon"></span></label><input type="range" id="con" min="70" max="140" value="108"></div>
+      <div class="ctl"><label><span data-i18n="blur">Blur</span> <span id="vBlur"></span></label><input type="range" id="blur" min="0" max="100" value="18"></div>
+      <div class="ctl"><label><span data-i18n="noise">Noise</span> <span id="vNoise"></span></label><input type="range" id="noise" min="0" max="100" value="35"></div>
+      <div class="ctl"><label><span data-i18n="yellowish">Yellowish</span> <span id="vYel"></span></label><input type="range" id="yellow" min="0" max="100" value="30"></div>
+      <div class="ctl"><label><span data-i18n="resolution">Resolution</span> <span id="vPpi"></span></label><input type="range" id="ppi" min="72" max="300" step="1" value="150"></div>
     </section>
 
     <section class="sec">
-      <h2>📐 Paper Settings</h2>
-      <div class="row"><label for="paper">Paper Size</label>
+      <h2 data-i18n="paperSettings">📐 Paper Settings</h2>
+      <div class="row"><label for="paper" data-i18n="paperSize">Paper Size</label>
         <select id="paper">
           <option value="a4" selected>A4</option><option value="a5">A5</option><option value="a3">A3</option>
           <option value="b4">B4</option><option value="b5">B5</option><option value="a6">A6</option>
           <option value="executive">Executive</option>
         </select></div>
-      <div class="row"><label for="orient">Orientation</label>
+      <div class="row"><label for="orient" data-i18n="orientation">Orientation</label>
         <select id="orient">
-          <option value="auto" selected>Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option>
+          <option value="auto" selected data-i18n="auto">Auto</option><option value="portrait" data-i18n="portrait">Portrait</option><option value="landscape" data-i18n="landscape">Landscape</option>
         </select></div>
-      <div class="row"><label for="place">Placement</label>
-        <select id="place"><option value="fit" selected>Fit</option><option value="fill">Fill</option></select></div>
+      <div class="row"><label for="place" data-i18n="placement">Placement</label>
+        <select id="place"><option value="fit" selected data-i18n="fit">Fit</option><option value="fill" data-i18n="fill">Fill</option></select></div>
     </section>
 
     <section class="sec">
-      <h2>✍️ Signatures &amp; Stamps <span class="free">FREE</span></h2>
-      <div class="row"><label>Signature / stamp বসান</label>
+      <h2><span data-i18n="sigStamp">✍️ Signatures &amp; Stamps</span> <span class="free" data-i18n="free">FREE</span></h2>
+      <div class="row"><label data-i18n="sigOn">Signature / stamp বসান</label>
         <span class="switch"><input type="checkbox" id="sigOn"><i></i></span></div>
-      <input type="text" id="sigText" placeholder="Signature লেখা (যেমন: MD Tamim)" maxlength="60">
-      <label class="sigbtn">🖼️ Signature ছবি দিন<input type="file" id="sigFile" accept="image/*" hidden></label>
+      <input type="text" id="sigText" data-i18n-ph="sigPh" placeholder="Signature লেখা (যেমন: MD Tamim)" maxlength="60">
+      <label class="sigbtn"><span data-i18n="sigImg">🖼️ Signature ছবি দিন</span><input type="file" id="sigFile" accept="image/*" hidden></label>
       <span class="mini" id="sigImgName"></span>
-      <div class="row"><label for="sigPos">Position</label>
+      <div class="row"><label for="sigPos" data-i18n="position">Position</label>
         <select id="sigPos">
-          <option value="br" selected>নিচে ডানে</option><option value="bl">নিচে বামে</option>
-          <option value="tr">উপরে ডানে</option><option value="tl">উপরে বামে</option>
+          <option value="br" selected data-i18n="br">নিচে ডানে</option><option value="bl" data-i18n="bl">নিচে বামে</option>
+          <option value="tr" data-i18n="tr">উপরে ডানে</option><option value="tl" data-i18n="tl">উপরে বামে</option>
         </select></div>
     </section>
 
     <section class="sec">
-      <h2>💧 Watermark Settings <span class="free">FREE</span></h2>
-      <div class="row"><label>Watermark বসান</label>
+      <h2><span data-i18n="wmSettings">💧 Watermark Settings</span> <span class="free" data-i18n="free">FREE</span></h2>
+      <div class="row"><label data-i18n="wmOn">Watermark বসান</label>
         <span class="switch"><input type="checkbox" id="wmOn"><i></i></span></div>
-      <input type="text" id="wmText" placeholder="Watermark লেখা (যেমন: TAMIM 528 World)" maxlength="60">
-      <div class="ctl"><label>Watermark হালকা-গাঢ় <span id="vWm"></span></label><input type="range" id="wmAlpha" min="5" max="60" value="18"></div>
+      <input type="text" id="wmText" data-i18n-ph="wmPh" placeholder="Watermark লেখা (যেমন: TAMIM 528 World)" maxlength="60">
+      <div class="ctl"><label><span data-i18n="wmAlpha">Watermark হালকা-গাঢ়</span> <span id="vWm"></span></label><input type="range" id="wmAlpha" min="5" max="60" value="18"></div>
     </section>
 
-    <button id="gen" disabled>⬇️ Generate / Download Scanned PDF</button>
+    <button id="gen" disabled data-i18n="gen">⬇️ Generate / Download Scanned PDF</button>
     <div class="subactions">
-      <button id="dlJpg">⬇️ এই পেজের JPG</button>
-      <button id="rand">🎲 নতুন বাঁক</button>
+      <button id="dlJpg" data-i18n="dlJpg">⬇️ এই পেজের JPG</button>
+      <button id="rand" data-i18n="rand">🎲 নতুন বাঁক</button>
     </div>
     <div id="status"></div>
   </aside>
@@ -204,35 +207,35 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
   <!-- ================= RIGHT STAGE ================= -->
   <main class="stage">
     <div class="toolbar">
-      <button data-view="both" class="on">পাশাপাশি</button>
-      <button data-view="scan">শুধু scan</button>
-      <button data-view="orig">শুধু আসল</button>
-      <span class="hint">Preview-তে click করলে বড় করে (zoom) দেখা যাবে · slider বদলালেই live update</span>
+      <button data-view="both" class="on" data-i18n="both">পাশাপাশি</button>
+      <button data-view="scan" data-i18n="onlyScan">শুধু scan</button>
+      <button data-view="orig" data-i18n="onlyOrig">শুধু আসল</button>
+      <span class="hint" data-i18n="hint">Preview-তে click করলে বড় করে (zoom) দেখা যাবে · slider বদলালেই live update</span>
     </div>
 
     <div class="empty" id="empty">
       <div class="big">🖨️</div>
-      <p><b>বাম পাশ থেকে PDF বা ছবি বেছে নিন</b></p>
-      <p>আসল আর scan করা — দুটোই পাশাপাশি এখানে দেখা যাবে।</p>
+      <p><b data-i18n="emptyTitle">বাম পাশ থেকে PDF বা ছবি বেছে নিন</b></p>
+      <p data-i18n="emptySub">আসল আর scan করা — দুটোই পাশাপাশি এখানে দেখা যাবে।</p>
     </div>
 
     <div class="previews" id="previews" style="display:none">
-      <figure id="figOrig"><figcaption><span>আসল (Original)</span><span>🔍</span></figcaption><canvas id="cvOrig" title="Click করে zoom"></canvas></figure>
-      <figure id="figScan"><figcaption><span>Scan করা (Scanned)</span><span>🔍</span></figcaption><canvas id="cvScan" title="Click করে zoom"></canvas></figure>
+      <figure id="figOrig"><figcaption><span data-i18n="original">আসল (Original)</span><span>🔍</span></figcaption><canvas id="cvOrig" data-i18n-title="zoomTitle" title="Click করে zoom"></canvas></figure>
+      <figure id="figScan"><figcaption><span data-i18n="scanned">Scan করা (Scanned)</span><span>🔍</span></figcaption><canvas id="cvScan" title="Click করে zoom"></canvas></figure>
     </div>
 
     <div class="bottombar" id="bottombar" style="display:none">
-      <button id="prevPg">⬅ আগের</button>
+      <button id="prevPg" data-i18n="prev">⬅ আগের</button>
       <span class="pg" id="pgInfo">Page ১ of ১</span>
-      <button id="nextPg">পরের ➡</button>
-      <button id="thumbToggle" style="margin-left:auto">🖼️ Thumbnails লুকান</button>
+      <button id="nextPg" data-i18n="next">পরের ➡</button>
+      <button id="thumbToggle" style="margin-left:auto" data-i18n="thumbHide">🖼️ Thumbnails লুকান</button>
       <div id="thumbs"></div>
     </div>
-    <footer>© <span id="yr"></span> TAMIM 528 World। সর্বস্বত্ব সংরক্ষিত।</footer>
+    <footer>© <span id="yr"></span> TAMIM 528 World<span data-i18n="rights">। সর্বস্বত্ব সংরক্ষিত।</span></footer>
   </main>
 </div>
 
-<div id="zoom"><button id="zoomClose" aria-label="বন্ধ করুন">✕</button><canvas id="cvZoom"></canvas></div>
+<div id="zoom"><button id="zoomClose" data-i18n-aria="close" aria-label="বন্ধ করুন">✕</button><canvas id="cvZoom"></canvas></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -243,7 +246,63 @@ var bn=function(n){return String(n).replace(/\d/g,function(d){return '০১২�
 document.getElementById('yr').textContent=bn(new Date().getFullYear());
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
 var $=function(id){return document.getElementById(id);};
-var pages=[],cur=0,fileName='scanned',sigImg=null;
+var pages=[],cur=0,fileName='scanned',sigImg=null,lastFileSize=0;
+var STR={
+bn:{title:'Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন | TAMIM 528 World',slogan:'প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প',home:'🏠 মূল পেজ',
+sub:'PDF/ছবিকে scan করা কাগজের মতো করুন — signature ও watermark সহ, সম্পূর্ণ ফ্রি।',selectFile:'📂 Select / drop file',dropAria:'PDF বা ছবি বেছে নিন',
+dropHere:'PDF বা ছবি এখানে টেনে ছাড়ুন',supports:'Supports PDF & images (JPG, PNG, WebP) · paste-ও করা যাবে',selectBtn:'Select file',
+privacy:'🔒 Processed locally in your browser — <b>file কখনো upload হয় না</b>, server-এ যায় না।',
+scanSettings:'🎚️ Scan Settings',light:'হালকা',medium:'মাঝারি',strong:'বেশি',colorspace:'Colorspace',colorful:'Colorful',grayscale:'Grayscale',
+border:'Border (ধারের কালো কিনারা)',rotate:'Rotate',rotVar:'Rotate Variance',brightness:'Brightness',contrast:'Contrast',blur:'Blur',noise:'Noise',yellowish:'Yellowish',resolution:'Resolution',
+paperSettings:'📐 Paper Settings',paperSize:'Paper Size',orientation:'Orientation',auto:'Auto',portrait:'Portrait',landscape:'Landscape',placement:'Placement',fit:'Fit',fill:'Fill',
+sigStamp:'✍️ Signatures & Stamps',free:'FREE',sigOn:'Signature / stamp বসান',sigPh:'Signature লেখা (যেমন: MD Tamim)',sigImg:'🖼️ Signature ছবি দিন',position:'Position',
+br:'নিচে ডানে',bl:'নিচে বামে',tr:'উপরে ডানে',tl:'উপরে বামে',
+wmSettings:'💧 Watermark Settings',wmOn:'Watermark বসান',wmPh:'Watermark লেখা (যেমন: TAMIM 528 World)',wmAlpha:'Watermark হালকা-গাঢ়',
+gen:'⬇️ Generate / Download Scanned PDF',dlJpg:'⬇️ এই পেজের JPG',rand:'🎲 নতুন বাঁক',
+both:'পাশাপাশি',onlyScan:'শুধু scan',onlyOrig:'শুধু আসল',hint:'Preview-তে click করলে বড় করে (zoom) দেখা যাবে · slider বদলালেই live update',
+emptyTitle:'বাম পাশ থেকে PDF বা ছবি বেছে নিন',emptySub:'আসল আর scan করা — দুটোই পাশাপাশি এখানে দেখা যাবে।',
+original:'আসল (Original)',scanned:'Scan করা (Scanned)',zoomTitle:'Click করে zoom',prev:'⬅ আগের',next:'পরের ➡',
+thumbHide:'🖼️ Thumbnails লুকান',thumbShow:'🖼️ Thumbnails দেখান',close:'বন্ধ করুন',rights:'। সর্বস্বত্ব সংরক্ষিত।',page:'Page',of:'of',pages:'পেজ',
+ready:'✅ তৈরি — slider বদলালে preview live বদলাবে।',imgFail:'❌ ছবিটা খোলা গেল না।',pdfLibFail:'❌ PDF reader load হয়নি — page reload করুন।',
+pdfReading:'⏳ PDF পড়া হচ্ছে…',pdfFail:'❌ PDF খোলা গেল না। Password দেওয়া হলে আগে খুলে নিন।',onlyPdfImg:'❌ শুধু PDF বা ছবি দেওয়া যাবে।',
+pickFirst:'আগে file বেছে নিন।',genLibFail:'❌ PDF library load হয়নি — page reload করুন।',making:'⏳ Scanned PDF বানানো হচ্ছে…'},
+en:{title:'Scan Look — Make PDFs/images look scanned | TAMIM 528 World',slogan:'Stories of technology, information & everyday life',home:'🏠 Home',
+sub:'Make a PDF/image look like a scanned paper — with signature & watermark, completely free.',selectFile:'📂 Select / drop file',dropAria:'Choose a PDF or image',
+dropHere:'Drag & drop a PDF or image here',supports:'Supports PDF & images (JPG, PNG, WebP) · paste works too',selectBtn:'Select file',
+privacy:'🔒 Processed locally in your browser — <b>your file is never uploaded</b> or sent to a server.',
+scanSettings:'🎚️ Scan Settings',light:'Light',medium:'Medium',strong:'Strong',colorspace:'Colorspace',colorful:'Colorful',grayscale:'Grayscale',
+border:'Border (dark edge)',rotate:'Rotate',rotVar:'Rotate Variance',brightness:'Brightness',contrast:'Contrast',blur:'Blur',noise:'Noise',yellowish:'Yellowish',resolution:'Resolution',
+paperSettings:'📐 Paper Settings',paperSize:'Paper Size',orientation:'Orientation',auto:'Auto',portrait:'Portrait',landscape:'Landscape',placement:'Placement',fit:'Fit',fill:'Fill',
+sigStamp:'✍️ Signatures & Stamps',free:'FREE',sigOn:'Add signature / stamp',sigPh:'Signature text (e.g. MD Tamim)',sigImg:'🖼️ Add signature image',position:'Position',
+br:'Bottom right',bl:'Bottom left',tr:'Top right',tl:'Top left',
+wmSettings:'💧 Watermark Settings',wmOn:'Add watermark',wmPh:'Watermark text (e.g. TAMIM 528 World)',wmAlpha:'Watermark opacity',
+gen:'⬇️ Generate / Download Scanned PDF',dlJpg:'⬇️ JPG of this page',rand:'🎲 New tilt',
+both:'Side by side',onlyScan:'Scanned only',onlyOrig:'Original only',hint:'Click a preview to zoom · sliders update live',
+emptyTitle:'Choose a PDF or image from the left panel',emptySub:'Original and scanned versions will appear here side by side.',
+original:'Original',scanned:'Scanned',zoomTitle:'Click to zoom',prev:'⬅ Previous',next:'Next ➡',
+thumbHide:'🖼️ Hide thumbnails',thumbShow:'🖼️ Show thumbnails',close:'Close',rights:'. All rights reserved.',page:'Page',of:'of',pages:'pages',
+ready:'✅ Ready — move a slider and the preview updates live.',imgFail:'❌ Could not open that image.',pdfLibFail:'❌ PDF reader did not load — reload the page.',
+pdfReading:'⏳ Reading PDF…',pdfFail:'❌ Could not open the PDF. If it has a password, unlock it first.',onlyPdfImg:'❌ Only a PDF or an image can be used.',
+pickFirst:'Choose a file first.',genLibFail:'❌ PDF library did not load — reload the page.',making:'⏳ Creating scanned PDF…'}};
+var LANG='bn';
+try{LANG=localStorage.getItem('scan-lang')==='en'?'en':'bn';}catch(e){}
+function t(k){return (STR[LANG]&&STR[LANG][k])||STR.bn[k]||k;}
+function num(n){return LANG==='bn'?bn(n):String(n);}
+function applyLang(lang){
+  LANG=lang==='en'?'en':'bn';
+  try{localStorage.setItem('scan-lang',LANG);}catch(e){}
+  document.documentElement.lang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){el.innerHTML=t(el.dataset.i18nHtml);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=t(el.dataset.i18nPh);});
+  document.querySelectorAll('[data-i18n-aria]').forEach(function(el){el.setAttribute('aria-label',t(el.dataset.i18nAria));});
+  document.querySelectorAll('[data-i18n-title]').forEach(function(el){el.title=t(el.dataset.i18nTitle);});
+  document.querySelectorAll('#langToggle button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===LANG);});
+  $('yr').textContent=num(new Date().getFullYear());
+  if(pages.length){$('fiMeta').textContent=fmtSize(lastFileSize)+' · '+num(pages.length)+' '+t('pages');showPage();buildThumbs();}
+  var tt=$('thumbToggle');tt.textContent=$('thumbs').style.display==='none'?t('thumbShow'):t('thumbHide');
+}
+
 var PAPER={a4:[210,297],a5:[148,210],a3:[297,420],b4:[250,353],b5:[176,250],a6:[105,148],executive:[184,267]};
 var PRESETS={light:{variance:5,bri:101,con:103,blur:8,noise:15,yellow:15},
              medium:{variance:10,bri:103,con:108,blur:18,noise:35,yellow:30},
@@ -333,7 +392,7 @@ function showPage(){
   o.width=p.canvas.width;o.height=p.canvas.height;
   o.getContext('2d').drawImage(p.canvas,0,0);
   renderEffect(p,settings(),$('cvScan'),false);
-  $('pgInfo').textContent='Page '+bn(cur+1)+' of '+bn(pages.length);
+  $('pgInfo').textContent=t('page')+' '+num(cur+1)+' '+t('of')+' '+num(pages.length);
   $('prevPg').disabled=cur===0;$('nextPg').disabled=cur===pages.length-1;
   var th=$('thumbs').children;
   for(var i=0;i<th.length;i++)th[i].classList.toggle('on',i===cur);
@@ -341,11 +400,11 @@ function showPage(){
 function buildThumbs(){
   var box=$('thumbs');box.innerHTML='';
   pages.forEach(function(p,i){
-    var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Page '+(i+1));
+    var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t('page')+' '+(i+1));
     var c=document.createElement('canvas');var sc=112/p.canvas.width;
     c.width=112;c.height=Math.max(1,Math.round(p.canvas.height*sc));
     c.getContext('2d').drawImage(p.canvas,0,0,c.width,c.height);
-    var s=document.createElement('small');s.textContent=bn(i+1);
+    var s=document.createElement('small');s.textContent=num(i+1);
     b.appendChild(c);b.appendChild(s);
     b.onclick=function(){cur=i;showPage();};
     box.appendChild(b);
@@ -355,12 +414,12 @@ function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Mat
 function ready(file){
   fileName=(file.name||'scanned').replace(/\.[^.]+$/,'')||'scanned';
   $('fiName').textContent=file.name;
-  $('fiMeta').textContent=fmtSize(file.size)+' · '+bn(pages.length)+' পেজ';
+  lastFileSize=file.size;$('fiMeta').textContent=fmtSize(file.size)+' · '+num(pages.length)+' '+t('pages');
   $('fileInfo').style.display='block';
   cur=0;$('empty').style.display='none';$('previews').style.display='';
   $('bottombar').style.display='flex';$('gen').disabled=false;
   buildThumbs();showPage();
-  status('✅ তৈরি — slider বদলালে preview live বদলাবে।');
+  status(t('ready'));
 }
 function loadImage(file){
   var img=new Image(),url=URL.createObjectURL(file);
@@ -372,12 +431,12 @@ function loadImage(file){
     x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
     pages=[{canvas:c,seed:(Math.random()*1e9)|0}];ready(file);
   };
-  img.onerror=function(){status('❌ ছবিটা খোলা গেল না।');};
+  img.onerror=function(){status(t('imgFail'));};
   img.src=url;
 }
 function loadPdf(file){
-  if(!window.pdfjsLib){status('❌ PDF reader load হয়নি — page reload করুন।');return;}
-  status('⏳ PDF পড়া হচ্ছে…');
+  if(!window.pdfjsLib){status(t('pdfLibFail'));return;}
+  status(t('pdfReading'));
   file.arrayBuffer().then(function(buf){return pdfjsLib.getDocument({data:buf}).promise;})
   .then(function(pdf){
     pages=[];var chain=Promise.resolve();
@@ -389,19 +448,19 @@ function loadPdf(file){
         var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
         return pg.render({canvasContext:x,viewport:vp}).promise.then(function(){
           pages.push({canvas:c,seed:(Math.random()*1e9)|0});
-          status('⏳ Page '+bn(n)+' of '+bn(pdf.numPages)+' তৈরি হচ্ছে…');
+          status('⏳ '+t('page')+' '+num(n)+' '+t('of')+' '+num(pdf.numPages)+'…');
         });
       });
     })(n);
     return chain;
   }).then(function(){ready(file);})
-  .catch(function(){status('❌ PDF খোলা গেল না। Password দেওয়া হলে আগে খুলে নিন।');});
+  .catch(function(){status(t('pdfFail'));});
 }
 function handle(file){
   if(!file)return;
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))loadPdf(file);
   else if(/^image\//.test(file.type))loadImage(file);
-  else status('❌ শুধু PDF বা ছবি দেওয়া যাবে।');
+  else status(t('onlyPdfImg'));
 }
 var drop=$('drop');
 drop.onclick=function(){$('file').click();};
@@ -448,7 +507,7 @@ $('nextPg').onclick=function(){if(cur<pages.length-1){cur++;showPage();}};
 $('thumbToggle').onclick=function(){
   var t=$('thumbs'),hide=t.style.display!=='none';
   t.style.display=hide?'none':'flex';
-  this.textContent=hide?'🖼️ Thumbnails দেখান':'🖼️ Thumbnails লুকান';
+  this.textContent=hide?t('thumbShow'):t('thumbHide');
 };
 function zoom(src){
   if(!pages.length)return;
@@ -466,14 +525,14 @@ function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.create
   a.download=name;document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
 $('dlJpg').onclick=function(){
-  if(!pages.length){status('আগে file বেছে নিন।');return;}
+  if(!pages.length){status(t('pickFirst'));return;}
   var out=renderEffect(pages[cur],settings(),document.createElement('canvas'),true);
   out.toBlob(function(b){saveBlob(b,fileName+'-scanned-page'+(cur+1)+'.jpg');},'image/jpeg',0.88);
 };
 $('gen').onclick=function(){
   if(!pages.length)return;
-  if(!window.jspdf){status('❌ PDF library load হয়নি — page reload করুন।');return;}
-  status('⏳ Scanned PDF বানানো হচ্ছে…');
+  if(!window.jspdf){status(t('genLibFail'));return;}
+  status(t('making'));
   setTimeout(function(){
     var s=settings(),doc=null,dim=PAPER[s.paper]||PAPER.a4;
     pages.forEach(function(p){
@@ -487,10 +546,12 @@ $('gen').onclick=function(){
       doc.addImage(out.toDataURL('image/jpeg',0.85),'JPEG',(pw-w)/2,(ph-h)/2,w,h);
     });
     doc.save(fileName+'-scanned.pdf');
-    status('✅ Scanned PDF download হয়েছে ('+bn(pages.length)+' পেজ, '+s.paper.toUpperCase()+', '+s.ppi+' PPI)।');
+    status(LANG==='bn'?('✅ Scanned PDF download হয়েছে ('+num(pages.length)+' পেজ, '+s.paper.toUpperCase()+', '+s.ppi+' PPI)।'):('✅ Scanned PDF downloaded ('+pages.length+' pages, '+s.paper.toUpperCase()+', '+s.ppi+' PPI).'));
   },30);
 };
-labels();
+document.querySelectorAll('#langToggle button').forEach(function(b){
+  b.onclick=function(){applyLang(b.dataset.lang);};});
+applyLang(LANG);labels();
 })();
 </script>
 </body>
