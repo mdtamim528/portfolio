@@ -94,6 +94,13 @@ input[type=text]{width:100%;max-width:none;margin-top:8px}
 figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px}
 figcaption{font-weight:700;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
 figure canvas{width:100%;height:auto;display:block;border-radius:5px;background:var(--stage);cursor:zoom-in}
+.scanwrap{position:relative;line-height:0}
+.dragbox{position:absolute;transform:translate(-50%,-50%);border:2px dashed #12a150;background:rgba(18,161,80,.08);border-radius:8px;cursor:move;touch-action:none;z-index:3;min-height:34px}
+.dragbox:focus{outline:3px solid #12a15088}
+.dragbox .tag{position:absolute;top:-24px;left:0;background:#12a150;color:#fff;font-size:.72rem;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.dragbox.stamp{border-color:#2563eb;background:rgba(37,99,235,.07)}
+.dragbox.stamp .tag{background:#2563eb}
+.draghint{font-size:.85rem;color:var(--accent);font-weight:600;margin:8px 0 0}
 .empty{border:2px dashed var(--border);border-radius:14px;padding:70px 20px;text-align:center;color:var(--muted);background:var(--card)}
 .empty .big{font-size:3rem}
 .bottombar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 14px;flex-wrap:wrap}
@@ -120,7 +127,7 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
 </style>
 </head>
 <body>
-<!-- scan-tool-20270102 scan-layout-v2-20270102 scan-lang-toggle-20270102 scan-pwa-install-20270102 -->
+<!-- scan-tool-20270102 scan-layout-v2-20270102 scan-lang-toggle-20270102 scan-pwa-install-20270102 scan-sig-drag-20270102 -->
 <header>
   <a href="blog" aria-label="Blog"><img src="icons/icon-192.png" alt="TAMIM 528 World"></a>
   <div><div class="brand">TAMIM 528 World</div><div class="slogan" data-i18n="slogan">প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প</div></div>
@@ -198,7 +205,26 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
         <select id="sigPos">
           <option value="br" selected data-i18n="br">নিচে ডানে</option><option value="bl" data-i18n="bl">নিচে বামে</option>
           <option value="tr" data-i18n="tr">উপরে ডানে</option><option value="tl" data-i18n="tl">উপরে বামে</option>
+          <option value="manual" data-i18n="manualPos">✋ নিজের পছন্দমতো (drag)</option>
         </select></div>
+      <div class="ctl"><label><span data-i18n="sigSize">Signature / stamp size</span> <span id="vSigSize"></span></label><input type="range" id="sigSize" min="10" max="60" value="30"></div>
+      <p class="draghint" data-i18n="dragHint">👆 Scan preview-তে সবুজ বাক্সটা drag করে signature ঠিক নিজের পছন্দমতো জায়গায় বসান।</p>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+      <div class="row"><label data-i18n="stampOn">Stamp বসান</label>
+        <span class="switch"><input type="checkbox" id="stampOn"><i></i></span></div>
+      <input type="text" id="stampText" data-i18n-ph="stampPh" placeholder="Stamp লেখা (যেমন: APPROVED)" maxlength="40">
+      <div class="row"><label for="stampShape" data-i18n="stampShape">Stamp আকার</label>
+        <select id="stampShape"><option value="rect" selected data-i18n="stampRect">চারকোনা</option><option value="round" data-i18n="stampRound">গোল</option></select></div>
+      <div class="row"><label for="stampColor" data-i18n="stampColor">Stamp রং</label>
+        <select id="stampColor"><option value="#1d4ed8" selected data-i18n="blue">নীল</option><option value="#dc2626" data-i18n="red">লাল</option><option value="#0b6e4f" data-i18n="green">সবুজ</option><option value="#111827" data-i18n="black">কালো</option></select></div>
+      <div class="row"><label for="stampPos" data-i18n="stampPosition">Stamp position</label>
+        <select id="stampPos">
+          <option value="bl" selected data-i18n="bl">নিচে বামে</option><option value="br" data-i18n="br">নিচে ডানে</option>
+          <option value="tl" data-i18n="tl">উপরে বামে</option><option value="tr" data-i18n="tr">উপরে ডানে</option>
+          <option value="manual" data-i18n="manualPos">✋ নিজের পছন্দমতো (drag)</option>
+        </select></div>
+      <div class="ctl"><label><span data-i18n="stampSize">Stamp size</span> <span id="vStampSize"></span></label><input type="range" id="stampSize" min="12" max="60" value="28"></div>
+      <p class="draghint" data-i18n="stampDragHint">👆 নীল বাক্সটা drag করে stamp-ও আলাদাভাবে যেকোনো জায়গায় বসান।</p>
     </section>
 
     <section class="sec">
@@ -234,7 +260,7 @@ footer{text-align:center;color:var(--muted);padding:16px;font-size:.88rem}
 
     <div class="previews" id="previews" style="display:none">
       <figure id="figOrig"><figcaption><span data-i18n="original">আসল (Original)</span><span>🔍</span></figcaption><canvas id="cvOrig" data-i18n-title="zoomTitle" title="Click করে zoom"></canvas></figure>
-      <figure id="figScan"><figcaption><span data-i18n="scanned">Scan করা (Scanned)</span><span>🔍</span></figcaption><canvas id="cvScan" title="Click করে zoom"></canvas></figure>
+      <figure id="figScan"><figcaption><span data-i18n="scanned">Scan করা (Scanned)</span><span>🔍</span></figcaption><div class="scanwrap" id="scanWrap"><canvas id="cvScan" title="Click করে zoom"></canvas><div class="dragbox" id="sigDrag" tabindex="0" style="display:none"><span class="tag" data-i18n="sigTag">✍️ Signature — drag করুন</span></div><div class="dragbox stamp" id="stampDrag" tabindex="0" style="display:none"><span class="tag" data-i18n="stampTag">🔏 Stamp — drag করুন</span></div></div></figure>
     </div>
 
     <div class="bottombar" id="bottombar" style="display:none">
@@ -267,6 +293,8 @@ document.getElementById('yr').textContent=bn(new Date().getFullYear());
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
 var $=function(id){return document.getElementById(id);};
 var pages=[],cur=0,fileName='scanned',sigImg=null,lastFileSize=0;
+var sigXY={x:80,y:90},stampXY={x:20,y:90};
+var PRESET_XY={br:{x:80,y:90},bl:{x:20,y:90},tr:{x:80,y:10},tl:{x:20,y:10}};
 var STR={
 bn:{title:'Scan Look — PDF/ছবিকে scan করা কাগজের মতো করুন | TAMIM 528 World',slogan:'প্রযুক্তি, তথ্য ও জীবনযাপনের গল্প',home:'🏠 মূল পেজ',install:'📲 Install',installTitle:'📲 Scan Look install করুন',installIos:'<b>iPhone (Safari):</b> নিচের Share ⬆️ button চাপুন → <b>Add to Home Screen</b> → Add।',installAndroid:'<b>Android / Chrome:</b> উপরের ⋮ menu → <b>Install app</b> বা <b>Add to Home screen</b>।',installNote:'Install হলে home screen থেকে Scan Look app-এর মতো খুলবে, offline-ও চলবে।',installed:'✅ Scan Look install হয়ে গেছে!',
 sub:'PDF/ছবিকে scan করা কাগজের মতো করুন — signature ও watermark সহ, সম্পূর্ণ ফ্রি।',selectFile:'📂 Select / drop file',dropAria:'PDF বা ছবি বেছে নিন',
@@ -276,7 +304,7 @@ scanSettings:'🎚️ Scan Settings',light:'হালকা',medium:'মাঝ�
 border:'Border (ধারের কালো কিনারা)',rotate:'Rotate',rotVar:'Rotate Variance',brightness:'Brightness',contrast:'Contrast',blur:'Blur',noise:'Noise',yellowish:'Yellowish',resolution:'Resolution',
 paperSettings:'📐 Paper Settings',paperSize:'Paper Size',orientation:'Orientation',auto:'Auto',portrait:'Portrait',landscape:'Landscape',placement:'Placement',fit:'Fit',fill:'Fill',
 sigStamp:'✍️ Signatures & Stamps',free:'FREE',sigOn:'Signature / stamp বসান',sigPh:'Signature লেখা (যেমন: MD Tamim)',sigImg:'🖼️ Signature ছবি দিন',position:'Position',
-br:'নিচে ডানে',bl:'নিচে বামে',tr:'উপরে ডানে',tl:'উপরে বামে',
+br:'নিচে ডানে',bl:'নিচে বামে',tr:'উপরে ডানে',tl:'উপরে বামে',manualPos:'✋ নিজের পছন্দমতো (drag)',sigSize:'Signature size',dragHint:'👆 Scan preview-তে সবুজ বাক্সটা drag করে signature ঠিক নিজের পছন্দমতো জায়গায় বসান।',stampOn:'Stamp বসান',stampPh:'Stamp লেখা (যেমন: APPROVED)',stampShape:'Stamp আকার',stampRect:'চারকোনা',stampRound:'গোল',stampColor:'Stamp রং',blue:'নীল',red:'লাল',green:'সবুজ',black:'কালো',stampPosition:'Stamp position',stampSize:'Stamp size',stampDragHint:'👆 নীল বাক্সটা drag করে stamp-ও আলাদাভাবে যেকোনো জায়গায় বসান।',sigTag:'✍️ Signature — drag করুন',stampTag:'🔏 Stamp — drag করুন',
 wmSettings:'💧 Watermark Settings',wmOn:'Watermark বসান',wmPh:'Watermark লেখা (যেমন: TAMIM 528 World)',wmAlpha:'Watermark হালকা-গাঢ়',
 gen:'⬇️ Generate / Download Scanned PDF',dlJpg:'⬇️ এই পেজের JPG',rand:'🎲 নতুন বাঁক',
 both:'পাশাপাশি',onlyScan:'শুধু scan',onlyOrig:'শুধু আসল',hint:'Preview-তে click করলে বড় করে (zoom) দেখা যাবে · slider বদলালেই live update',
@@ -294,7 +322,7 @@ scanSettings:'🎚️ Scan Settings',light:'Light',medium:'Medium',strong:'Stron
 border:'Border (dark edge)',rotate:'Rotate',rotVar:'Rotate Variance',brightness:'Brightness',contrast:'Contrast',blur:'Blur',noise:'Noise',yellowish:'Yellowish',resolution:'Resolution',
 paperSettings:'📐 Paper Settings',paperSize:'Paper Size',orientation:'Orientation',auto:'Auto',portrait:'Portrait',landscape:'Landscape',placement:'Placement',fit:'Fit',fill:'Fill',
 sigStamp:'✍️ Signatures & Stamps',free:'FREE',sigOn:'Add signature / stamp',sigPh:'Signature text (e.g. MD Tamim)',sigImg:'🖼️ Add signature image',position:'Position',
-br:'Bottom right',bl:'Bottom left',tr:'Top right',tl:'Top left',
+br:'Bottom right',bl:'Bottom left',tr:'Top right',tl:'Top left',manualPos:'✋ Manual (drag)',sigSize:'Signature size',dragHint:'👆 Drag the green box on the scan preview to place the signature exactly where you want.',stampOn:'Add stamp',stampPh:'Stamp text (e.g. APPROVED)',stampShape:'Stamp shape',stampRect:'Rectangle',stampRound:'Round',stampColor:'Stamp colour',blue:'Blue',red:'Red',green:'Green',black:'Black',stampPosition:'Stamp position',stampSize:'Stamp size',stampDragHint:'👆 Drag the blue box to place the stamp separately anywhere.',sigTag:'✍️ Signature — drag me',stampTag:'🔏 Stamp — drag me',
 wmSettings:'💧 Watermark Settings',wmOn:'Add watermark',wmPh:'Watermark text (e.g. TAMIM 528 World)',wmAlpha:'Watermark opacity',
 gen:'⬇️ Generate / Download Scanned PDF',dlJpg:'⬇️ JPG of this page',rand:'🎲 New tilt',
 both:'Side by side',onlyScan:'Scanned only',onlyOrig:'Original only',hint:'Click a preview to zoom · sliders update live',
@@ -331,13 +359,13 @@ function settings(){return{colorspace:$('colorspace').value,border:$('border').c
   rot:+$('rot').value/10,variance:+$('variance').value/10,bri:+$('bri').value,con:+$('con').value,
   blur:+$('blur').value/25,noise:+$('noise').value,yellow:+$('yellow').value,ppi:+$('ppi').value,
   paper:$('paper').value,orient:$('orient').value,place:$('place').value,
-  sigOn:$('sigOn').checked,sigText:$('sigText').value.trim(),sigPos:$('sigPos').value,
+  sigOn:$('sigOn').checked,sigText:$('sigText').value.trim(),sigPos:$('sigPos').value,sigX:sigXY.x,sigY:sigXY.y,sigSize:+$('sigSize').value,stampOn:$('stampOn').checked,stampText:$('stampText').value.trim(),stampShape:$('stampShape').value,stampColor:$('stampColor').value,stampX:stampXY.x,stampY:stampXY.y,stampSize:+$('stampSize').value,
   wmOn:$('wmOn').checked,wmText:$('wmText').value.trim(),wmAlpha:+$('wmAlpha').value};}
 function labels(){var s=settings();
   $('vRot').textContent=s.rot.toFixed(1)+'°';$('vVar').textContent='±'+s.variance.toFixed(1)+'°';
   $('vBri').textContent=s.bri+'%';$('vCon').textContent=s.con+'%';
   $('vBlur').textContent=Math.round(s.blur/2*25)+'%';$('vNoise').textContent=s.noise+'%';
-  $('vYel').textContent=s.yellow+'%';$('vPpi').textContent=s.ppi+' PPI';$('vWm').textContent=s.wmAlpha+'%';}
+  $('vYel').textContent=s.yellow+'%';$('vPpi').textContent=s.ppi+' PPI';$('vWm').textContent=s.wmAlpha+'%';$('vSigSize').textContent=s.sigSize+'%';$('vStampSize').textContent=s.stampSize+'%';}
 function status(t){$('status').textContent=t||'';}
 function rng(seed){var x=seed||1;return function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};}
 var noiseTile=null;
@@ -392,19 +420,68 @@ function renderEffect(page,s,out,forExport){
     var stepY=H*0.34;
     for(var yy=-stepY;yy<=stepY;yy+=stepY)x.fillText(s.wmText,0,yy);
     x.restore();}
-  /* signature / stamp */
+  /* signature (manual drag position, % of page) */
   if(s.sigOn&&(s.sigText||sigImg)){x.save();
-    var pad=W*0.045,sw=W*0.30;
-    var px=s.sigPos.charAt(1)==='r'?W-pad-sw:pad;
-    var py=s.sigPos.charAt(0)==='b'?H-pad-H*0.10:pad;
-    x.translate(px+sw/2,py+H*0.05);x.rotate(-0.03);
-    if(sigImg){var ih=sw*sigImg.height/sigImg.width;
+    var sw=W*s.sigSize/100;
+    x.translate(W*s.sigX/100,H*s.sigY/100);x.rotate(-0.03);
+    var ih=0;
+    if(sigImg){ih=sw*sigImg.height/sigImg.width;
       x.globalAlpha=0.92;x.drawImage(sigImg,-sw/2,-ih/2,sw,ih);x.globalAlpha=1;}
-    if(s.sigText){x.font='italic 700 '+Math.round(W*0.034)+'px "Hind Siliguri",cursive';
-      x.textAlign='center';x.fillStyle='rgba(18,32,90,0.88)';
-      x.fillText(s.sigText,0,sigImg?H*0.055:0);}
+    if(s.sigText){var fs=Math.max(10,sw*0.115);
+      x.font='italic 700 '+Math.round(fs)+'px "Hind Siliguri",cursive';
+      x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(18,32,90,0.88)';
+      x.fillText(s.sigText,0,sigImg?ih/2+fs*0.75:0,sw*1.15);}
+    x.restore();}
+  /* stamp text (independent manual drag position) */
+  if(s.stampOn&&s.stampText){x.save();
+    var tw=W*s.stampSize/100,th=tw*(s.stampShape==='round'?0.55:0.36);
+    x.translate(W*s.stampX/100,H*s.stampY/100);x.rotate(-0.06);
+    x.globalAlpha=0.88;x.strokeStyle=s.stampColor;x.fillStyle=s.stampColor;
+    x.lineWidth=Math.max(2,W*0.004);
+    x.beginPath();
+    if(s.stampShape==='round'){x.ellipse(0,0,tw/2,th/2,0,0,Math.PI*2);}
+    else if(x.roundRect){x.roundRect(-tw/2,-th/2,tw,th,Math.min(14,th*0.22));}
+    else{x.rect(-tw/2,-th/2,tw,th);}
+    x.stroke();
+    x.lineWidth=Math.max(1,W*0.0016);x.beginPath();
+    if(s.stampShape==='round'){x.ellipse(0,0,tw/2-W*0.008,th/2-W*0.008,0,0,Math.PI*2);}
+    else if(x.roundRect){x.roundRect(-tw/2+W*0.008,-th/2+W*0.008,tw-W*0.016,th-W*0.016,Math.min(10,th*0.18));}
+    else{x.rect(-tw/2+W*0.008,-th/2+W*0.008,tw-W*0.016,th-W*0.016);}
+    x.stroke();
+    var tfs=th*0.34;x.font='700 '+Math.round(tfs)+'px "Hind Siliguri",sans-serif';
+    while(x.measureText(s.stampText).width>tw*0.84&&tfs>8){tfs*=0.9;x.font='700 '+Math.round(tfs)+'px "Hind Siliguri",sans-serif';}
+    x.textAlign='center';x.textBaseline='middle';x.fillText(s.stampText,0,0);
     x.restore();}
   return out;
+}
+function sigBoxH(s,W,H){var sw=W*s.sigSize/100;var h=sigImg?sw*sigImg.height/sigImg.width:sw*0.16;if(sigImg&&s.sigText)h+=sw*0.16;return h/H*100;}
+function updateDragBoxes(){
+  var s=settings(),cv=$('cvScan'),has=pages.length&&$('figScan').style.display!=='none';
+  var sd=$('sigDrag'),td=$('stampDrag');
+  if(has&&s.sigOn&&(s.sigText||sigImg)){sd.style.display='block';sd.style.left=s.sigX+'%';sd.style.top=s.sigY+'%';sd.style.width=s.sigSize+'%';sd.style.height=Math.max(5,sigBoxH(s,cv.width||1000,cv.height||1400))+'%';}
+  else sd.style.display='none';
+  if(has&&s.stampOn&&s.stampText){td.style.display='block';td.style.left=s.stampX+'%';td.style.top=s.stampY+'%';td.style.width=s.stampSize+'%';td.style.height=Math.max(5,(s.stampSize*(s.stampShape==='round'?0.55:0.36)*(cv.width||1000)/(cv.height||1400)))+'%';td.style.borderRadius=s.stampShape==='round'?'50%':'8px';}
+  else td.style.display='none';
+}
+function makeDraggable(el,xy,posSelect){
+  var dragging=false;
+  function move(e){if(!dragging)return;var r=$('scanWrap').getBoundingClientRect();
+    xy.x=Math.min(98,Math.max(2,(e.clientX-r.left)/r.width*100));
+    xy.y=Math.min(98,Math.max(2,(e.clientY-r.top)/r.height*100));
+    $(posSelect).value='manual';labels();updateDragBoxes();
+    if(pages.length)renderEffect(pages[cur],settings(),$('cvScan'),false);updateDragBoxes();}
+  el.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();dragging=true;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}move(e);});
+  el.addEventListener('pointermove',move);
+  ['pointerup','pointercancel'].forEach(function(ev){el.addEventListener(ev,function(){dragging=false;});});
+  el.addEventListener('click',function(e){e.stopPropagation();});
+  el.addEventListener('keydown',function(e){var st=e.shiftKey?5:1,used=true;
+    if(e.key==='ArrowLeft')xy.x=Math.max(2,xy.x-st);
+    else if(e.key==='ArrowRight')xy.x=Math.min(98,xy.x+st);
+    else if(e.key==='ArrowUp')xy.y=Math.max(2,xy.y-st);
+    else if(e.key==='ArrowDown')xy.y=Math.min(98,xy.y+st);
+    else used=false;
+    if(used){e.preventDefault();$(posSelect).value='manual';showPage();}});
 }
 function showPage(){
   if(!pages.length)return;
@@ -416,6 +493,7 @@ function showPage(){
   $('prevPg').disabled=cur===0;$('nextPg').disabled=cur===pages.length-1;
   var th=$('thumbs').children;
   for(var i=0;i<th.length;i++)th[i].classList.toggle('on',i===cur);
+  updateDragBoxes();
 }
 function buildThumbs(){
   var box=$('thumbs');box.innerHTML='';
@@ -502,9 +580,12 @@ function changed(){labels();clearTimeout(deb);deb=setTimeout(showPage,50);}
 ['rot','variance','bri','con','blur','noise','yellow','ppi','wmAlpha'].forEach(function(id){
   $(id).addEventListener('input',function(){
     document.querySelectorAll('.preset button').forEach(function(b){b.classList.remove('on');});changed();});});
-['colorspace','paper','orient','place','sigPos'].forEach(function(id){$(id).addEventListener('change',changed);});
-['border','sigOn','wmOn'].forEach(function(id){$(id).addEventListener('change',changed);});
-['sigText','wmText'].forEach(function(id){$(id).addEventListener('input',changed);});
+['colorspace','paper','orient','place','stampShape','stampColor'].forEach(function(id){$(id).addEventListener('change',changed);});
+$('sigPos').addEventListener('change',function(){if(PRESET_XY[this.value]){sigXY.x=PRESET_XY[this.value].x;sigXY.y=PRESET_XY[this.value].y;}changed();});
+$('stampPos').addEventListener('change',function(){if(PRESET_XY[this.value]){stampXY.x=PRESET_XY[this.value].x;stampXY.y=PRESET_XY[this.value].y;}changed();});
+['sigSize','stampSize'].forEach(function(id){$(id).addEventListener('input',changed);});
+['border','sigOn','stampOn','wmOn'].forEach(function(id){$(id).addEventListener('change',changed);});
+['sigText','stampText','wmText'].forEach(function(id){$(id).addEventListener('input',changed);});
 document.querySelectorAll('.preset button').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('.preset button').forEach(function(x){x.classList.remove('on');});
@@ -519,7 +600,7 @@ document.querySelectorAll('.toolbar button').forEach(function(b){
     b.classList.add('on');var v=b.dataset.view;
     $('figOrig').style.display=v==='scan'?'none':'';
     $('figScan').style.display=v==='orig'?'none':'';
-    $('previews').classList.toggle('single',v!=='both');
+    $('previews').classList.toggle('single',v!=='both');updateDragBoxes();
   };
 });
 $('prevPg').onclick=function(){if(cur>0){cur--;showPage();}};
@@ -584,7 +665,8 @@ $('installClose').onclick=function(){$('installHelp').style.display='none';};
 $('installHelp').addEventListener('click',function(e){if(e.target===this)this.style.display='none';});
 refreshInstallBtn();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('scan-sw.js',{scope:'/scan'}).catch(function(){});});}
-applyLang(LANG);labels();
+makeDraggable($('sigDrag'),sigXY,'sigPos');makeDraggable($('stampDrag'),stampXY,'stampPos');
+applyLang(LANG);labels();updateDragBoxes();
 })();
 </script>
 </body>
